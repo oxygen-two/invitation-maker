@@ -808,12 +808,19 @@ body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
    they had never applied at any width; reviving them here would have been a
    visual change rather than a cleanup. */
 @media (max-width: 900px) {
-  /* Top bar */
-  .studio-bar { padding: 16px 20px; }
-  .studio-bar a { font-size: 18px; }
+  /* Top bar. One row on a phone (U4 in the 2026-09-18 service review): the
+     logo on the left, then status, guide and language side by side on the
+     right. The desktop stack — status over guide over language, beside a
+     two-line logo — spent about 165px of a 390px phone before the step bar.
+     The tagline goes at every stage here, not just in 편집, because it was
+     the second line that set the row's height. `flex-wrap` is the 320px
+     fallback: the meta group drops under the logo instead of overflowing. */
+  .studio-bar { padding: 4px 12px; gap: 4px 8px; flex-wrap: wrap; }
+  .studio-bar a { font-size: 16px; letter-spacing: -.5px; white-space: nowrap; }
+  .studio-bar a span { display: none; }
   .studio-bar a.studio-guide-link { font-size: 12px; }
-  body[data-studio-stage="edit"] .studio-bar { padding-block: 10px; }
-  body[data-studio-stage="edit"] .studio-bar a span,
+  .studio-bar-meta { flex-direction: row; align-items: center; gap: 4px 6px; margin-left: auto; }
+  .studio-language { gap: 2px; }
   body[data-studio-stage="edit"] .maker-header .eyebrow,
   body[data-studio-stage="edit"] .maker-header > p:last-child { display: none; }
   .studio-language::before { font-size: 12px; }
@@ -821,7 +828,7 @@ body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
      itself reads small; padding carries the height, not the font size. 12px is
      the floor for phone chrome text — the first copy of this rule set 11px,
      under the floor the later copy was there to establish. */
-  #language-select { min-height: 44px; padding: 3px 8px; font-size: 12px; }
+  #language-select { min-height: 44px; padding: 3px 6px; font-size: 12px; }
 
   /* B-10: "Draft saved on this device" folded to two lines at 11px. An icon
      plus a fixed short label reads at a glance and never wraps. */

@@ -2162,6 +2162,15 @@ test("the library upload input becomes a styled, drag-and-drop dropzone that sta
   assert.match(app, /registerUploadedHtml\(/g);
 });
 
+test("phone top bar keeps logo, status, guide and language on one row", () => {
+  const css = read("assets/studio/studio.css");
+  // U4 (2026-09-18 review): the desktop column stack cost ~165px at 390px.
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.studio-bar-meta\s*\{[^}]*flex-direction:\s*row/);
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.studio-bar a span\s*\{[^}]*display:\s*none/);
+  // Wrap, not overflow, on the narrowest phones.
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.studio-bar\s*\{[^}]*flex-wrap:\s*wrap/);
+});
+
 test("draft status collapses to an icon and a short label on phones, and the language select stays legible", () => {
   const index = read("studio.html");
   const css = read("assets/studio/studio.css");
