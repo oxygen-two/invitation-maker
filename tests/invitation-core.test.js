@@ -423,6 +423,76 @@ test("renders new item text escaped and unsafe links as non-clickable informatio
   assert.doesNotMatch(html, /href="javascript:/);
 });
 
+/* RSVP phase one: a contact item turns into buttons a guest can tap. */
+const contactActionsFrom = (html, label) => {
+  const match = html.match(new RegExp(`<section class="invite-link-info invite-contact">\\s*<p class="invite-item-eyebrow">${label}</p>[\\s\\S]*?</section>`));
+  return match ? match[0] : "";
+};
+const hrefOf = (block, kind) => block.match(new RegExp(`data-contact="${kind}" href="([^"]+)"`))?.[1] ?? "";
+
+test("a reply item with a phone number gets call and text buttons with a drafted reply", () => {
+  const html = buildStandaloneHtml({ title: "민준 & 서연 결혼합니다", items: [
+    { id: "link-1", type: "link", label: "참석 회신", value: "신랑 010-1234-5678", url: "" }
+  ] });
+  const block = contactActionsFrom(html, "참석 회신");
+
+  assert.ok(block, "contact block not rendered");
+  assert.equal(hrefOf(block, "call"), "tel:01012345678");
+  const sms = hrefOf(block, "sms").replace(/&amp;/g, "&");
+  assert.match(sms, /^sms:01012345678\?&body=/);
+  const body = decodeURIComponent(sms.split("body=")[1]);
+  assert.match(body, /민준 & 서연 결혼합니다/);
+  assert.match(body, /참석 여부/);
+  assert.match(block, />문자로 회신</);
+});
+
+test("a contact that does not ask for a reply opens an empty text", () => {
+  const html = buildStandaloneHtml({ items: [
+    { id: "link-1", type: "link", label: "문의", value: "전화", url: "tel:02-123-4567" }
+  ] });
+  const block = contactActionsFrom(html, "문의");
+
+  assert.equal(hrefOf(block, "call"), "tel:021234567");
+  assert.equal(hrefOf(block, "sms"), "sms:021234567");
+  assert.match(block, />문자 보내기</);
+});
+
+test("a KakaoTalk link becomes a KakaoTalk button and other links keep their card", () => {
+  const html = buildStandaloneHtml({ items: [
+    { id: "kakao", type: "link", label: "참석 회신", value: "오픈채팅", url: "https://open.kakao.com/o/abc" },
+    { id: "web", type: "link", label: "참석 여부", value: "9월 30일까지", url: "https://example.com/rsvp" },
+    { id: "fake", type: "link", label: "연락", value: "카카오", url: "https://kakao.com.evil.example/o/abc" },
+    { id: "date", type: "link", label: "일정", value: "2026-09-30", url: "" }
+  ] });
+
+  const kakao = contactActionsFrom(html, "참석 회신");
+  assert.equal(hrefOf(kakao, "kakao"), "https://open.kakao.com/o/abc");
+  assert.match(kakao, />카카오톡으로 회신</);
+  assert.match(html, /<a class="invite-link-action" href="https:\/\/example\.com\/rsvp"/);
+  assert.equal(contactActionsFrom(html, "연락"), "");
+  assert.equal(contactActionsFrom(html, "일정"), "");
+});
+
+test("a phone number beside a web link keeps the link as its own button", () => {
+  const html = buildStandaloneHtml({ items: [
+    { id: "link-1", type: "link", label: "연락처", value: "+82 10-1234-5678", url: "https://example.com/form" }
+  ] });
+  const block = contactActionsFrom(html, "연락처");
+
+  assert.equal(hrefOf(block, "call"), "tel:+821012345678");
+  assert.equal(hrefOf(block, "link"), "https://example.com/form");
+});
+
+test("contact buttons follow the invitation's language", () => {
+  const html = buildStandaloneHtml({ title: "Our day", items: [
+    { id: "link-1", type: "link", label: "RSVP", value: "010-1234-5678", url: "" }
+  ] }, { language: "en" });
+  const block = contactActionsFrom(html, "RSVP");
+
+  assert.match(block, />Reply by text</);
+  assert.match(decodeURIComponent(hrefOf(block, "sms").split("body=")[1]), /Replying to "Our day"/);
+});
+
 test("normalizeInvitation migrates legacy stops to course items only when items are absent", () => {
   const legacy = normalizeInvitation({ stops: [{ place: "성수역" }] });
   const canonical = normalizeInvitation({

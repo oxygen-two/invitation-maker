@@ -678,6 +678,89 @@
         : "";
   };
 
+  /* RSVP, phase one (service review F1): a contact item becomes buttons a
+     guest can tap, and nothing is stored anywhere. A phone number, written in
+     the shown value or as a tel:/sms: link, gives a call button and a text
+     button; a KakaoTalk link gives a KakaoTalk button. When the item reads as
+     a request for a reply, the text opens with a reply already drafted, so
+     the guest only fills in the blanks and sends it to the host.
+
+     The pattern is the studio's own (0X0-XXXX-XXXX, 02-XXX-XXXX, +82 ...), so
+     a value the studio accepts as "has a way to reply" is one that renders as
+     a button here. A date like 2026-09-30 does not start with 0 and is left
+     alone. */
+  const CONTACT_PHONE_PATTERN = /(?:\b0[1-9]\d?[ .-]?\d{3,4}[ .-]?\d{4}\b|\+[1-9][\d ().-]{7,}\d\b)/;
+  const KAKAO_HOSTS = ["kakao.com", "kko.to"];
+
+  const findContactPhone = (item) => {
+    const fromUrl = String(item.url || "").match(/^(?:tel|sms):([^?&]*)/i)?.[1];
+    const source = fromUrl ? decodeURIComponentSafe(fromUrl) : String(item.value || "");
+    const match = source.match(CONTACT_PHONE_PATTERN);
+    if (!match) return "";
+    const digits = match[0].replace(/[^\d+]/g, "");
+    return digits.length >= 8 ? digits : "";
+  };
+
+  const isKakaoUrl = (url) => {
+    try {
+      const parsed = new URL(String(url || ""));
+      const host = parsed.hostname.toLowerCase();
+      return parsed.protocol === "https:"
+        && KAKAO_HOSTS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+    } catch {
+      return false;
+    }
+  };
+
+  function decodeURIComponentSafe(value) {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+
+  const isReplyRequest = (item, language) => {
+    try {
+      return new RegExp(t("finish.replyContactPattern", language), "i").test(`${item.label} ${item.value}`);
+    } catch {
+      return false;
+    }
+  };
+
+  /* iOS reads the body after "&", Android after "?": "?&body=" is the form
+     both accept, and the empty first parameter is ignored by each. */
+  const buildReplySmsUrl = (phone, body) => body
+    ? `sms:${phone}?&body=${encodeURIComponent(body)}`
+    : `sms:${phone}`;
+
+  const renderContactActions = (item, invitation, language) => {
+    const phone = findContactPhone(item);
+    const kakao = isKakaoUrl(item.url) ? item.url : "";
+    if (!phone && !kakao) return "";
+
+    const chrome = chromeLanguage(language);
+    const reply = isReplyRequest(item, chrome);
+    const title = String(invitation.title || "").trim();
+    const body = reply ? t("invitation.replyDraft", chrome, { title: title || t("invitation.replyDraftUntitled", chrome) }) : "";
+    const button = (href, label, kind, external = false) =>
+      `<a class="invite-contact-button" data-contact="${kind}" href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(label)}</a>`;
+
+    const buttons = [];
+    if (phone) {
+      buttons.push(button(`tel:${phone}`, t("invitation.contactCall", chrome), "call"));
+      buttons.push(button(buildReplySmsUrl(phone, body), t(reply ? "invitation.contactSmsReply" : "invitation.contactSms", chrome), "sms"));
+    }
+    if (kakao) {
+      buttons.push(button(kakao, t(reply ? "invitation.contactKakaoReply" : "invitation.contactKakao", chrome), "kakao", true));
+    } else if (/^https?:/i.test(item.url || "")) {
+      // A web link next to a phone number keeps its own button rather than
+      // being dropped for the new ones.
+      buttons.push(button(item.url, t("invitation.contactOpenLink", chrome), "link", true));
+    }
+    return `<div class="invite-contact-actions">${buttons.join("")}</div>`;
+  };
+
   const renderInvitationItems = (invitation, language = DEFAULT_CHROME_LANGUAGE) => {
     let courseNumber = 0;
     return invitation.items.map((item) => {
@@ -718,6 +801,10 @@
           <p class="invite-item-eyebrow">${escapeHtml(item.label)}</p>
           <strong>${escapeHtml(item.value)}</strong>
         `;
+        const contactActions = renderContactActions(item, invitation, language);
+        if (contactActions) {
+          return `<section class="invite-link-info invite-contact">${content}${contactActions}</section>`;
+        }
         return item.url
           ? `<a class="invite-link-action" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${content}</a>`
           : `<section class="invite-link-info">${content}</section>`;
@@ -946,6 +1033,7 @@
     .invitation-card{position:relative;isolation:isolate}.particle-layer{position:absolute;z-index:10;inset:0;overflow:hidden;pointer-events:none}.particle-layer span{position:absolute;top:0;left:var(--x);display:block;width:calc(var(--size) * var(--particle-scale));height:100%;opacity:0;animation:particle-fall var(--duration) linear var(--delay) infinite;will-change:transform}.particle-layer span::before{display:block;width:100%;height:calc(var(--size) * var(--particle-scale));animation:particle-spin 5s linear var(--delay) infinite;filter:drop-shadow(0 1px 1px var(--particle-edge));content:""}.particle-layer[data-effect="fireflies"] span,.particle-layer[data-effect="bubbles"] span{animation-name:particle-rise}.particle-layer[data-effect="snow"] span{animation-duration:calc(var(--duration) * 1.35)}.particle-layer[data-effect="sparkle"] span::before{border:1px solid var(--particle-edge);border-radius:50%;background:var(--particle-light);box-shadow:0 0 8px 2px var(--particle-glow)}.particle-layer[data-effect="petals"] span::before{border:1px solid var(--particle-edge);border-radius:70% 0 70% 0;background:var(--tone)}.particle-layer[data-effect="hearts"] span::before{display:grid;place-items:center;color:var(--tone);font-size:calc(var(--size) * var(--particle-scale) * 1.55);line-height:1;text-shadow:0 2px 8px var(--particle-edge);content:"❤"}.particle-layer[data-effect="fireflies"] span::before{border-radius:50%;background:var(--tone);box-shadow:0 0 12px 4px var(--tone);animation:particle-spin 6s linear var(--delay) infinite,particle-pulse var(--pulse-duration) ease-in-out var(--pulse-delay) infinite}.particle-layer[data-effect="bubbles"] span::before{border:1px solid var(--particle-edge);border-radius:50%;background:rgba(255,255,255,.2);box-shadow:inset -3px -4px 8px rgba(255,255,255,.28);animation:particle-pulse 5.6s ease-in-out var(--pulse-delay) infinite}.particle-layer[data-effect="snow"] span::before{border:1px solid var(--particle-edge);border-radius:50%;background:var(--tone);box-shadow:0 0 7px var(--particle-glow);animation:none}.particle-layer[data-effect="leaves"] span::before{border-radius:80% 0 70% 10%;background:var(--tone);box-shadow:inset -3px -2px 0 rgba(42,23,32,.12);animation:particle-spin 3.8s linear var(--delay) infinite}.particle-layer[data-effect="confetti"] span::before{height:calc(var(--size) * var(--particle-scale) * .48);border-radius:1px;background:var(--tone)}@keyframes particle-fall{0%{opacity:0;transform:translate3d(0,-24px,0)}12%,84%{opacity:.78}50%{transform:translate3d(var(--sway),48%,0)}100%{opacity:0;transform:translate3d(var(--drift),calc(100% + 24px),0)}}@keyframes particle-rise{0%{opacity:0;transform:translate3d(0,calc(100% + 24px),0)}14%,82%{opacity:.74}50%{transform:translate3d(var(--sway),42%,0)}100%{opacity:0;transform:translate3d(var(--drift),-32px,0)}}@keyframes particle-spin{from{transform:rotate(var(--turn))}to{transform:rotate(calc(var(--turn) + 480deg))}}@keyframes particle-pulse{0%,100%{opacity:.45;transform:scale(.72)}50%{opacity:1;transform:scale(1.18)}}@media(prefers-reduced-motion:reduce){.particle-layer{display:none}}
     .invite-map-panel{position:relative;height:260px;margin:24px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#eee7df}.invite-map-panel.is-stop-map{height:180px;margin:14px 0 0}.invite-map-canvas{width:100%;height:100%}.invite-map-status{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;color:var(--soft);background:rgba(255,250,242,.94);text-align:center;font-size:13px}.invite-map-canvas[data-map-state="ready"]+.invite-map-status{display:none}.invite-stop-map-link{display:inline-flex;min-height:44px;align-items:center;margin-top:4px;color:var(--mid);font-size:13px;font-weight:700}@media(max-width:480px){.invite-map-panel{height:220px;margin:18px}.invite-map-panel.is-stop-map{height:170px;margin:12px 0 0}}
     .invite-timezone-note{margin:4px 0 0;color:var(--soft);font-size:12px;letter-spacing:0;text-transform:none}.invite-calendar-link{display:inline-flex;min-height:44px;align-items:center;margin-top:2px;color:var(--mid);font-size:13px;font-weight:700;letter-spacing:0;text-decoration:underline;text-transform:none;text-underline-offset:3px}.invite-calendar-link:hover,.invite-calendar-link:focus-visible{color:var(--deep)}
+    .invite-contact-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.invite-contact-button{display:inline-flex;flex:1 1 auto;min-height:44px;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--mid);border-radius:999px;background:transparent;color:var(--mid);font-size:14px;font-weight:700;letter-spacing:0;text-decoration:none;text-transform:none}.invite-contact-button[data-contact="sms"]{background:var(--mid);color:var(--paper)}.invite-contact-button[data-contact="kakao"]{border-color:#fee500;background:#fee500;color:#191919}.invite-contact-button:hover,.invite-contact-button:focus-visible{border-color:var(--deep);color:var(--deep)}.invite-contact-button[data-contact="sms"]:hover,.invite-contact-button[data-contact="sms"]:focus-visible{background:var(--deep);color:var(--paper)}.invite-contact-button[data-contact="kakao"]:hover,.invite-contact-button[data-contact="kakao"]:focus-visible{border-color:#191919;color:#191919}
   `;
 
   const standaloneTemplatePaletteCss = `

@@ -447,7 +447,8 @@ body[data-studio-stage="library"] .studio-footer {
 .editor-form .map-provider-option:has(input:focus-visible) { outline-color: var(--studio-focus); }
 .map-settings { border-left-color: var(--studio-line-strong); background: var(--studio-surface-alt); }
 .map-message,
-.stop-map-message { color: var(--studio-ink-muted); }
+.stop-map-message,
+.link-editor-hint { color: var(--studio-ink-muted); }
 
 /* Hero image picker */
 .hero-image-frame { background: var(--studio-surface-alt); }
