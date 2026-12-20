@@ -1,28 +1,23 @@
 // The one synthetic check that writes to production: publish -> read back ->
 // revoke, against the real API and the real database.
 //
-// WHY IT IS RARE, AND WHY IT CANNOT BE MADE CHEAP
+// WHAT IT COSTS
 //
-// Publishing permanently consumes quota that real users share, and revoking
-// does NOT give it back. Three counters are incremented on every successful
-// publish (server/storage/mongo-publications.cjs):
+// Publishing draws on quota that real users share. Three counters are
+// incremented on every successful publish (server/storage/mongo-publications.cjs):
 //
 //     hour:<clientKeyHash>:<hour>   PUBLISH_RATE_LIMIT_PER_HOUR, default 10
 //     day:<day>                     PUBLISH_TOTAL_DAILY_LIMIT,   default 100
-//     lifetime                      PUBLISH_LIFETIME_LIMIT,      default 1000
+//     month:<YYYY-MM>               PUBLISH_MONTHLY_LIMIT,       default 1000
 //
-// releaseCounter() exists, but publish() is its only caller and it only runs on
-// the rollback path of a FAILED publish. remove() deletes the document and
-// touches no counter at all. So a successful canary publish burns one unit of
-// the lifetime budget forever, no matter how promptly it is revoked. The hourly
-// and daily counters expire on their own; `lifetime` has no expiry field, so it
-// only ever goes up.
+// remove() gives the monthly slot back, so a canary that is revoked in the same
+// run costs the monthly budget nothing. The hourly and daily slots are kept
+// (they guard against bursts, not volume) and expire on their own. A run whose
+// revoke step fails keeps its monthly slot until the month ends.
 //
-// That arithmetic is the whole reason for the cadence:
-//
-//     daily   -> 365 of 1000 lifetime units per year (36.5%). Not acceptable.
-//     weekly  ->  52 of 1000 lifetime units per year (5.2%), and 1% of one
-//                 day's quota on the day it runs. Acceptable.
+// The weekly cadence predates the monthly limit, when every run spent one unit
+// of a lifetime cap of 1000 forever. It is still a sensible cadence: one daily
+// slot out of 100 once a week.
 //
 // A permanently-parked canary invitation is not an option either: initialExpiresAt
 // caps every publication at createdAt + PUBLISH_MAX_LIFETIME_DAYS (30), and reads
@@ -89,8 +84,8 @@ const parseJson = (body) => {
 
 const describeQuotaRefusal = (status, code) => {
   if (status !== 429) return null;
-  if (code === "LIFETIME_LIMIT") {
-    return "publish refused with LIFETIME_LIMIT: the service has spent its entire lifetime publishing quota and NO user can publish. This counter is never released.";
+  if (code === "MONTHLY_LIMIT") {
+    return "publish refused with MONTHLY_LIMIT: the service has spent this month's publishing quota and NO user can publish until the 1st (UTC), unless links are revoked.";
   }
   if (code === "TOTAL_DAILY_LIMIT") {
     return "publish refused with TOTAL_DAILY_LIMIT: the shared daily quota is exhausted, so users are being turned away today.";
@@ -278,8 +273,8 @@ const runPublishCycle = async ({
 };
 
 const PUBLISH_CYCLE_FOOTNOTE = [
-  "This cycle spent one unit of the service's lifetime publishing quota",
-  "(`PUBLISH_LIFETIME_LIMIT`, default 1000). Revoking does not give it back —",
+  "A successful revoke returns this cycle's slot of the monthly publishing quota",
+  "(`PUBLISH_MONTHLY_LIMIT`, default 1000); the daily slot it used expires on its own —",
   "see the header comment in `scripts/synthetic/publish-cycle.cjs`.",
   "",
   "If the `revoke` step failed, a canary invitation is publicly readable until it",

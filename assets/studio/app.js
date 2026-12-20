@@ -732,8 +732,9 @@ const renderLinkFields = (item, bodyId, isOpen) => `
     </label>
     <label class="full">
       <span>${escapeHtml(t("content.linkUrl"))}</span>
-      <input data-link-field="url" type="url" value="${escapeHtml(item.url)}" autocomplete="off">
+      <input data-link-field="url" type="url" value="${escapeHtml(item.url)}" autocomplete="off" placeholder="${escapeHtml(t("content.linkUrlPlaceholder"))}">
     </label>
+    <small class="link-editor-hint full">${escapeHtml(t("content.linkHint"))}</small>
   </div>
 `;
 

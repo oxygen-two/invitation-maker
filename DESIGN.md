@@ -146,3 +146,12 @@
 - **A skip link on every page that ships one.** `.skip` is the first focusable element on the page, landing on `#main`. The consent banner deliberately inserts itself just after the skip link rather than at the top, so reaching the content is still one Tab and answering the banner is two.
 - **Confirm in the page, never `window.confirm`.** Every destructive or hard-to-reverse action — deleting an item, deleting a library entry, revoking a publication, or publishing with an unreachable reply-contact — asks through a native `<dialog>` (`#confirm-dialog`, or an item card's own inline confirm row): a stated question, an accept button, and a cancel path (✕, Escape, or the backdrop) that all resolve to "no." A dialog that cannot be shown answers no by default — not being able to ask is not permission to go ahead. `window.confirm` cannot be translated or styled and, as of PR #56, is no longer used anywhere in the studio.
 - **A disclosure menu, not a button row, for secondary per-item actions.** An item card's header collapses "move up / move down / delete" into one `⋯` menu (`.content-item-menu`) instead of a row of buttons that used to wrap onto a second line on narrow cards.
+
+# Refinement pass — 2026-12-20
+
+- Korean labels are never letter-spaced or uppercased; the tracked small-caps look stays for Latin eyebrows only.
+- One filled button per screen: content adders ("+ 코스" …) are dashed outline chips, not primaries.
+- Desktop preview frame is the invitation's own 430px width with a phone-like radius and shadow (no page-background bars beside the card).
+- Finish choices use line SVG icons in the accent colour plus a chevron; no emoji.
+- Phone editor/preview switch is a full-width segmented control; the fixed action bar uses the studio surface, not invitation cream.
+- Invitations: `word-break: keep-all` across the whole card; wider than 480px the card gets 24px corners and more top/bottom room. Phones are unchanged.

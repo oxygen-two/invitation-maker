@@ -1325,6 +1325,12 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   color: var(--wine-700);
 }
 
+.link-editor-hint {
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .content-empty {
   margin: 0;
   padding: 18px;

@@ -4,11 +4,11 @@
 //   node scripts/synthetic-publish-cycle.cjs --origin http://localhost:4173
 //   node scripts/synthetic-publish-cycle.cjs --confirm-quota-spend   (production)
 //
-// THIS SPENDS QUOTA THAT IS NEVER RETURNED. One successful run permanently
-// consumes one of the service's `PUBLISH_LIFETIME_LIMIT` publishes (default
-// 1000) which every real user shares, because remove() does not call
-// releaseCounter(). Read the header comment in scripts/synthetic/publish-cycle.cjs
-// before changing how often this runs.
+// THIS SPENDS QUOTA THAT REAL USERS SHARE. One run takes one slot of the
+// service's daily publishing quota (`PUBLISH_TOTAL_DAILY_LIMIT`, default 100)
+// and, if the revoke step fails, keeps one slot of this month's
+// `PUBLISH_MONTHLY_LIMIT` (default 1000). Read the header comment in
+// scripts/synthetic/publish-cycle.cjs before changing how often this runs.
 //
 // Because of that, running it against a non-loopback origin requires
 // --confirm-quota-spend. The scheduled workflow passes it; a developer who
@@ -41,8 +41,8 @@ const main = async () => {
   if (!isLocalOrigin(origin) && args["confirm-quota-spend"] !== "true") {
     console.error(
       `Refusing to publish to ${origin} without --confirm-quota-spend.\n` +
-      "A successful publish permanently consumes one unit of the shared lifetime\n" +
-      "quota; revoking does not give it back. See scripts/synthetic/publish-cycle.cjs."
+      "A publish takes a slot of the shared daily quota, and of the monthly quota\n" +
+      "if the revoke fails. See scripts/synthetic/publish-cycle.cjs."
     );
     process.exitCode = 2;
     return;
@@ -61,7 +61,9 @@ const main = async () => {
   console.log(`run id: ${runId}`);
   if (publishedId) {
     console.log(`published id: ${publishedId} (${revoked ? "revoked" : "NOT REVOKED — clean this up by hand"})`);
-    console.log("one unit of the lifetime publishing quota was spent and will not be returned");
+    console.log(revoked
+      ? "the revoke returned the monthly publishing slot; one daily slot was used"
+      : "one monthly publishing slot stays spent until this invitation is revoked or the month ends");
   }
 
   const report = formatReport({

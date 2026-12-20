@@ -33,6 +33,7 @@
      use site, where nothing would tie it back to a token. */
   --studio-ink-rgb: 40, 43, 41;          /* = --studio-ink #282b29 */
   --studio-accent-deep-rgb: 40, 61, 50;  /* = --studio-accent-deep #283d32 */
+  --studio-surface-rgb: 255, 255, 255;   /* = --studio-surface #ffffff */
   --studio-scrim: rgba(var(--studio-ink-rgb), .55);
   --studio-shadow: 0 24px 64px rgba(var(--studio-ink-rgb), .28);
 }
@@ -448,7 +449,8 @@ body[data-studio-stage="library"] .studio-footer {
 .editor-form .map-provider-option:has(input:focus-visible) { outline-color: var(--studio-focus); }
 .map-settings { border-left-color: var(--studio-line-strong); background: var(--studio-surface-alt); }
 .map-message,
-.stop-map-message { color: var(--studio-ink-muted); }
+.stop-map-message,
+.link-editor-hint { color: var(--studio-ink-muted); }
 
 /* Hero image picker */
 .hero-image-frame { background: var(--studio-surface-alt); }
@@ -789,6 +791,44 @@ body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
 /* The three stage paddings that spend the same number are in the phone block
    below, with the rest of the phone layout. */
 
+/* Refinement pass (2026-12) ---------------------------------------------
+   A visual polish over the rules above, kept together so it reads as one
+   decision. Three ideas run through it:
+   1. Hangul is never tracked. The uppercase-and-letter-spacing treatment is a
+      Latin small-caps idiom; on Korean it pulls syllables apart
+      ("디 자 인 선 택"). Korean labels sit at normal spacing, a step larger.
+   2. One filled button per screen. The five "+ 코스 / + 사진 …" adders were
+      painted in the same solid green as the primary action below them, so
+      the form had six primaries. They become quiet dashed chips.
+   3. The preview is a phone, not a panel. The frame is exactly the
+      invitation's own 430px width (at 480px the guest stylesheet showed its
+      page background as two pink bars beside the card), with a device-like
+      radius and shadow. */
+.studio-stage-heading { color: var(--studio-ink-muted); font-size: 13px; letter-spacing: 0; text-transform: none; }
+.maker-panel .picker-label,
+.picker-label { margin-bottom: 12px; color: var(--studio-ink); font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -.01em; text-transform: none; }
+.occasion-group-label { letter-spacing: 0; font-size: 12px; font-weight: 700; }
+.editor-group > summary { letter-spacing: 0; }
+
+.add-item-button,
+.content-editor-commands .add-item-button { color: var(--studio-accent); border: 1px dashed var(--studio-control-line); background: var(--studio-surface); font-weight: 700; }
+.add-item-button:hover,
+.content-editor-commands .add-item-button:hover { color: var(--studio-accent-deep); border-color: var(--studio-accent); border-style: solid; background: var(--studio-surface-alt); }
+
+.preview-frame { width: min(430px, 100%); border-radius: 28px; box-shadow: 0 0 0 1px var(--studio-line), 0 30px 60px -24px rgba(var(--studio-ink-rgb), .35); }
+
+/* Finish choices: line icons in the accent colour instead of three emoji that
+   each rendered in a different platform style, and a chevron that says the
+   whole card is the button. */
+body[data-studio-stage="finish"] .finish-choice-card { position: relative; padding-right: 44px; }
+body[data-studio-stage="finish"] .finish-choice-card::after { position: absolute; top: 50%; right: 18px; width: 8px; height: 8px; border-top: 2px solid var(--studio-ink-soft); border-right: 2px solid var(--studio-ink-soft); transform: translateY(-50%) rotate(45deg); content: ""; }
+body[data-studio-stage="finish"] .finish-choice-card:hover { border-color: var(--studio-accent); box-shadow: 0 10px 24px -14px rgba(var(--studio-accent-deep-rgb), .45); }
+body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px; border-radius: 12px; color: var(--studio-accent); background: var(--studio-surface-alt); box-shadow: inset 0 0 0 1px var(--studio-line); }
+.finish-choice-icon svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-studio-stage="finish"] .finish-choice-card { transition: border-color .15s ease, box-shadow .15s ease; }
+}
+
 /* Phone layout (max-width: 900px) ----------------------------------------
    One block, and the only one. This query used to be opened five separate
    times as tasks landed beside each other, and four of the repeats existed
@@ -809,12 +849,19 @@ body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
    they had never applied at any width; reviving them here would have been a
    visual change rather than a cleanup. */
 @media (max-width: 900px) {
-  /* Top bar */
-  .studio-bar { padding: 16px 20px; }
-  .studio-bar a { font-size: 18px; }
+  /* Top bar. One row on a phone (U4 in the 2026-09-18 service review): the
+     logo on the left, then status, guide and language side by side on the
+     right. The desktop stack — status over guide over language, beside a
+     two-line logo — spent about 165px of a 390px phone before the step bar.
+     The tagline goes at every stage here, not just in 편집, because it was
+     the second line that set the row's height. `flex-wrap` is the 320px
+     fallback: the meta group drops under the logo instead of overflowing. */
+  .studio-bar { padding: 4px 12px; gap: 4px 8px; flex-wrap: wrap; }
+  .studio-bar a { font-size: 16px; letter-spacing: -.5px; white-space: nowrap; }
+  .studio-bar a span { display: none; }
   .studio-bar a.studio-guide-link { font-size: 12px; }
-  body[data-studio-stage="edit"] .studio-bar { padding-block: 10px; }
-  body[data-studio-stage="edit"] .studio-bar a span,
+  .studio-bar-meta { flex-direction: row; align-items: center; gap: 4px 6px; margin-left: auto; }
+  .studio-language { gap: 2px; }
   body[data-studio-stage="edit"] .maker-header .eyebrow,
   body[data-studio-stage="edit"] .maker-header > p:last-child { display: none; }
   .studio-language::before { font-size: 12px; }
@@ -822,7 +869,7 @@ body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
      itself reads small; padding carries the height, not the font size. 12px is
      the floor for phone chrome text — the first copy of this rule set 11px,
      under the floor the later copy was there to establish. */
-  #language-select { min-height: 44px; padding: 3px 8px; font-size: 12px; }
+  #language-select { min-height: 44px; padding: 3px 6px; font-size: 12px; }
 
   /* B-10: "Draft saved on this device" folded to two lines at 11px. An icon
      plus a fixed short label reads at a glance and never wraps. */
@@ -952,4 +999,15 @@ body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
   body[data-studio-stage="gallery"] { padding-bottom: calc(120px + env(safe-area-inset-bottom) + var(--consent-height, 0px)); }
   body[data-studio-stage="edit"] { padding-bottom: calc(100px + env(safe-area-inset-bottom) + var(--consent-height, 0px)); }
   body[data-studio-stage="finish"] { padding-bottom: calc(40px + var(--consent-height, 0px)); }
+
+  /* Refinement pass (2026-12), phone half. The editor/preview switch was two
+     left-packed buttons in a wide white box; it is a real segmented control
+     now, each half taking its share. The fixed action bar keeps the studio's
+     white instead of style.css's invitation cream. */
+  body[data-studio-stage="edit"] .mobile-view-tabs { gap: 4px; padding: 4px; border-radius: 12px; background: var(--studio-surface-sunken); border-color: transparent; }
+  body[data-studio-stage="edit"] .mobile-view-tabs button { flex: 1 1 0; border-radius: 9px; }
+  body[data-studio-stage="edit"] .mobile-view-tabs button:not([aria-pressed="true"]) { color: var(--studio-ink-muted); background: transparent; }
+  body[data-studio-stage="edit"] .mobile-view-tabs button[aria-pressed="true"] { color: var(--studio-accent); background: var(--studio-surface); box-shadow: 0 1px 3px rgba(var(--studio-ink-rgb), .14); }
+  body[data-mobile-view="editor"] .action-row { border-top-color: var(--studio-line); background: rgba(var(--studio-surface-rgb), .94); box-shadow: 0 -8px 24px rgba(var(--studio-ink-rgb), .08); }
+  .preview-frame { box-shadow: none; }
 }

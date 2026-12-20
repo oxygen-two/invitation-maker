@@ -299,7 +299,9 @@
       profileDescription: "소개",
       linkLabel: "라벨",
       linkValue: "표시값",
-      linkUrl: "URL"
+      linkUrl: "URL",
+      linkUrlPlaceholder: "https://open.kakao.com/… 또는 tel:010…",
+      linkHint: "표시값이나 URL에 전화번호를 적으면 초대장에 전화·문자 버튼이, 카카오톡 링크를 적으면 카카오톡 버튼이 생겨요. 라벨에 '회신'이나 '참석'이 들어가면 문자에 회신 양식이 미리 채워져요."
     },
 
     /* Failures that reach a person as a sentence. The modules that raise them
@@ -346,6 +348,17 @@
       openMainMap: "대표 지도 열기",
       addToCalendar: "캘린더에 추가",
       addToGoogleCalendar: "Google 캘린더",
+      /* Contact buttons on a link item (RSVP phase one). replyDraft is the
+         text a guest's message app opens with when the item asks for a
+         reply; {title} is the invitation's title. */
+      contactCall: "전화하기",
+      contactSms: "문자 보내기",
+      contactSmsReply: "문자로 회신",
+      contactKakao: "카카오톡 열기",
+      contactKakaoReply: "카카오톡으로 회신",
+      contactOpenLink: "링크 열기",
+      replyDraft: "[{title}] 참석 회신드려요.\n이름: \n참석 여부: 참석 / 불참\n인원: ",
+      replyDraftUntitled: "초대장",
       /* Shown only to a guest whose own device sits in another zone. {zone} is
          an IANA name and stays untranslated — it is what their calendar app
          calls the same place. */

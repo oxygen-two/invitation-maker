@@ -486,7 +486,20 @@
     .invitation-card[data-template="bloom-portrait"] .invite-map{background:var(--deep)}
     .invitation-card[data-layout-family][data-design] .invite-kicker,.invitation-card[data-layout-family][data-design] .invite-hero h1,.invitation-card[data-layout-family][data-design] .invite-subtitle,.invitation-card[data-layout-family][data-design] .invite-hero-details{color:inherit}
     @media(max-width:480px){.invitation-card[data-layout-family="wedding-editorial"] .invite-meta,.invitation-card[data-layout-family="kids-storybook"] .invite-meta,.invitation-card[data-layout-family="wedding-editorial"] .invite-profile{grid-template-columns:1fr}.invitation-card[data-layout-family][data-design="memory-film"] .invite-hero,.invitation-card[data-layout-family][data-design="golden-years"] .invite-hero{padding-inline:24px}.invitation-card[data-layout-family][data-design="cherry-muse"] .invite-hero{padding-inline:28px}.invitation-card[data-layout-family][data-design="silver-afterglow"] .invite-hero,.invitation-card[data-layout-family][data-design="peach-table"] .invite-hero{padding-inline:24px}.invitation-card[data-layout-family][data-design="bloom-portrait"] .invite-hero{padding-inline:22px}.invitation-card[data-layout-family][data-design="signature-birthday"] .invite-hero{padding-inline:32px}}
+    .invitation-card[data-layout-family]{word-break:keep-all}
+    @media(min-width:481px){body:has(> .invitation-card[data-layout-family]){padding:56px 20px 72px}.invitation-card[data-layout-family]{border-radius:24px}}
   `;
+  /* Guest-page refinement (2026-12), the two rules just above:
+     - `keep-all` on the whole card, not only the hero title, so body copy,
+       the date/place/host cells and stop notes wrap between Korean words
+       instead of between syllables ("스튜/디오", a lone "요." on the last
+       line). The card's own `overflow-wrap:anywhere` stays the last resort
+       for an unspaced run, exactly as the hero title rule above relies on.
+     - On a screen wider than a phone the card floats on its page background,
+       so it gets rounded corners and real breathing room above and below.
+       `body:has(> card)` keeps the padding to the standalone document: these
+       styles are also injected into the studio page, whose body must not
+       move. Phones (<=480px) keep the full-bleed card unchanged. */
 
   const birthdayBodyStyles = `
     .invitation-card[data-layout-family][data-design="bloom-portrait"] .invite-hero h1[data-title-script="ko"],.invitation-card[data-layout-family][data-design="signature-birthday"] .invite-hero h1[data-title-script="ko"],.invitation-card[data-layout-family][data-design="cherry-muse"] .invite-hero h1[data-title-script="ko"],.invitation-card[data-layout-family][data-design="peach-table"] .invite-hero h1[data-title-script="ko"]{font-style:normal;letter-spacing:-.04em;line-height:1.2;word-break:keep-all}

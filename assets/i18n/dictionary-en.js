@@ -301,7 +301,9 @@
       profileDescription: "About",
       linkLabel: "Label",
       linkValue: "Shown as",
-      linkUrl: "URL"
+      linkUrl: "URL",
+      linkUrlPlaceholder: "https://open.kakao.com/… or tel:+1…",
+      linkHint: "Put a phone number in Shown as or URL and the invitation gets Call and Text buttons; a KakaoTalk link gets a KakaoTalk button. If the label says RSVP or reply, the text opens with a reply already drafted."
     },
 
     /* Failures that reach a person as a sentence. The modules that raise them
@@ -343,6 +345,14 @@
       openMainMap: "Open the venue in maps",
       addToCalendar: "Add to calendar",
       addToGoogleCalendar: "Google Calendar",
+      contactCall: "Call",
+      contactSms: "Text",
+      contactSmsReply: "Reply by text",
+      contactKakao: "Open KakaoTalk",
+      contactKakaoReply: "Reply on KakaoTalk",
+      contactOpenLink: "Open link",
+      replyDraft: "Replying to \"{title}\".\nName: \nAttending: yes / no\nParty size: ",
+      replyDraftUntitled: "your invitation",
       timeZoneNote: "All times are in {zone}.",
       skipIntro: "Skip",
       skipIntroLabel: "Skip the intro",
