@@ -189,12 +189,42 @@
     });
   };
 
-  const resolve = (maps, value, mapUrl = "", { provider, timeoutMs = DEFAULT_LOOKUP_TIMEOUT_MS } = {}) => {
+  /* A share link (naver.me, maps.app.goo.gl, a NAVER place page) names a
+     place without carrying its position. `expandLink` asks the studio's
+     server where it points (see server/maps/link-resolver.cjs): it answers
+     with the place's coordinates for NAVER, or the full Google URL, which is
+     read here with the same rules as any pasted Google link. Without a
+     server, or when it cannot tell, the link stays "unavailable" and still
+     becomes the guest's button. */
+  const expandAndRead = async (url, expandLink, timeoutMs) => {
+    let expanded;
+    try {
+      expanded = await withDeadline(Promise.resolve(expandLink(url)), timeoutMs);
+    } catch {
+      throw locationError("URL_LOCATION_UNAVAILABLE");
+    }
+    const latitude = Number(expanded?.latitude);
+    const longitude = Number(expanded?.longitude);
+    if (expanded?.latitude != null && expanded?.longitude != null && inRange(latitude, longitude)) {
+      return { latitude, longitude };
+    }
+    if (expanded?.url && expanded.url !== url) {
+      try { return coordinatesFromUrl(expanded.url); } catch { /* fall through */ }
+    }
+    throw locationError("URL_LOCATION_UNAVAILABLE");
+  };
+
+  const resolve = (maps, value, mapUrl = "", { provider, timeoutMs = DEFAULT_LOOKUP_TIMEOUT_MS, expandLink } = {}) => {
     const query = String(value || "").trim();
     const preferredUrl = String(mapUrl || "").trim() || (/^https?:\/\//i.test(query) ? query : "");
     if (preferredUrl) {
       try { return Promise.resolve(coordinatesFromUrl(preferredUrl)); }
-      catch (error) { return Promise.reject(error); }
+      catch (error) {
+        if (error.code === "URL_LOCATION_UNAVAILABLE" && typeof expandLink === "function") {
+          return expandAndRead(preferredUrl, expandLink, timeoutMs);
+        }
+        return Promise.reject(error);
+      }
     }
     if (!query) return Promise.reject(locationError("EMPTY_QUERY"));
     return withDeadline(normalizeProvider(provider) === "google"

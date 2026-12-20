@@ -4,13 +4,40 @@ The URL field now takes priority over the display name for representative and co
 
 Supported automatic positioning is limited to allowed Naver map hosts with explicit valid `lat` and `lng` query parameters. A map camera centre is not a place marker. Enable the dynamic-map checkbox to display the map; the Naver SDK still requires an authorized client/domain configuration.
 
-## Not yet supported
+## Share links (resolved on the server)
 
-`https://map.naver.com/p/entry/place/1266673496` (살롱순라 서순라길점), mobile place links, and `naver.me` short links do not supply trusted coordinates to the current static implementation. They show an explicit unavailable message and retain the external map button. This is **not** a complete fix for automatic positioning from those links.
+Share links from the apps (`naver.me/…`, `maps.app.goo.gl/…`) and NAVER place
+pages (`map.naver.com/p/entry/place/<id>`, `m.place.naver.com/…/<id>`) carry
+no coordinates. When the studio meets one, it asks `GET /api/map-link?url=…`
+(`server/maps/link-resolver.cjs`):
 
-Completion requires a supported place-ID-to-coordinate data source/API and, if required by that source, a server-side resolver. Do not hardcode one restaurant, silently geocode a different label, use a camera centre, or assume embedding the Naver place page works. The inspected Naver page returned `X-Frame-Options: DENY`.
+- Only NAVER and Google map hosts are ever requested, every redirect hop is
+  checked against that list, and a chain is at most five hops.
+- Google: the short link's single redirect is returned; the studio reads the
+  pinned place (`!3d`/`!4d`) from it with the rules below. A link whose full
+  URL has only a camera centre stays unavailable.
+- NAVER: the place id is looked up on the mobile place page, whose embedded
+  record carries the place's own `coordinate`. That page is not a documented
+  API; if NAVER changes it, links fall back to "unavailable" and still become
+  the guest's button.
+- Lookups are capped at 60 per client per hour (when a repository is
+  configured). A studio served as plain static files has no endpoint and keeps
+  the old behaviour.
 
-Without a URL, existing address geocoding remains available. Previous production verification resolved `서울 종로구 율곡로10길 75` to latitude `37.5741694`, longitude `126.9916905`; this is evidence for that address, not a general place-ID resolver.
+Verified on 2026-12-20 against live links: `naver.me/xAtWyIdS` →
+37.5741979, 126.9916936 (살롱순라 서순라길점), `naver.me/xGIPCJhK` →
+37.5556083, 126.9206539, and `maps.app.goo.gl/XGoNpjJvSEnaEB5j7` →
+37.5555419, 126.9206626.
+
+## Guest buttons that open the apps
+
+Every place in an invitation shows "네이버 지도" and "구글 지도" buttons after
+the main map link. On Android they are rewritten at load to Chrome intents for
+`com.nhn.android.nmap` (`nmap://place?lat&lng&name` or `nmap://search`) and
+`com.google.android.apps.maps`, with the web map as `browser_fallback_url`.
+On iPhone, Google's https link is a universal link that opens the app; NAVER
+stays on its mobile web map, because `nmap://` has no fallback when the app
+is missing. An author's link from either service is that service's target.
 
 ## Verification
 
