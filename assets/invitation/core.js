@@ -678,6 +678,115 @@
         : "";
   };
 
+  /* "Open in NAVER Map / Google Maps" for the guest. Each button is an
+     ordinary https link, so it works everywhere a link works, including a
+     downloaded file and a desktop browser. On a phone, the document's own
+     script (renderStandaloneMapAppScript) turns it into an app launch:
+     - Android: a Chrome intent URL naming the app's package, with the https
+       page as browser_fallback_url, so a phone without the app still lands
+       on the web map instead of an error.
+     - iPhone: Google's https URL is a universal link and opens the app by
+       itself. NAVER's nmap:// scheme has no fallback on iOS, so the NAVER
+       button stays on the mobile web map, which offers its own "open in app".
+     An author's own link from one service stays that service's web target,
+     so a pasted naver.me or maps.app.goo.gl link is what the guest gets. */
+  const NAVER_MAP_APP_NAME = "invitation-maker";
+  const MAP_HOSTS = Object.freeze({
+    naver: ["naver.me", "naver.com"],
+    google: ["google.com", "goo.gl", "google.co.kr"]
+  });
+  const mapUrlService = (url) => {
+    try {
+      const { hostname } = new URL(url);
+      const host = hostname.toLowerCase();
+      const matches = (list) => list.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+      if (matches(MAP_HOSTS.naver)) return "naver";
+      if (matches(MAP_HOSTS.google) && (host.startsWith("maps.") || /\/maps(?:\/|$|\?)/.test(new URL(url).pathname) || host.endsWith("goo.gl"))) return "google";
+    } catch {
+      return "";
+    }
+    return "";
+  };
+
+  const buildMapAppTargets = (mapSettings = {}, place = "") => {
+    const name = String(place || "").trim();
+    const hasCoordinates = Number.isFinite(mapSettings.mapLatitude) && Number.isFinite(mapSettings.mapLongitude)
+      && mapSettings.mapLatitude !== null && mapSettings.mapLongitude !== null;
+    const authorUrl = normalizeMapUrl(mapSettings.mapUrl);
+    const authorService = authorUrl ? mapUrlService(authorUrl) : "";
+    if (!name && !hasCoordinates && !authorService) return null;
+
+    const lat = hasCoordinates ? String(mapSettings.mapLatitude) : "";
+    const lng = hasCoordinates ? String(mapSettings.mapLongitude) : "";
+
+    let naverWeb = authorService === "naver" ? authorUrl : "";
+    if (!naverWeb) naverWeb = name ? `https://map.naver.com/p/search/${encodeURIComponent(name)}` : "";
+    if (!naverWeb && hasCoordinates) naverWeb = `https://map.naver.com/p?c=${lng},${lat},16,0,0,0,dh`;
+    const query = (pairs) => pairs.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join("&");
+    let naverApp = "";
+    if (hasCoordinates) {
+      naverApp = `nmap://place?${query([["lat", lat], ["lng", lng], ...(name ? [["name", name]] : []), ["appname", NAVER_MAP_APP_NAME]])}`;
+    } else if (name) {
+      naverApp = `nmap://search?${query([["query", name], ["appname", NAVER_MAP_APP_NAME]])}`;
+    }
+
+    let googleWeb = authorService === "google" ? authorUrl : "";
+    if (!googleWeb) {
+      const query = hasCoordinates ? `${lat},${lng}` : name;
+      googleWeb = query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : "";
+    }
+
+    return {
+      naver: naverWeb ? { web: naverWeb, app: naverApp } : null,
+      google: googleWeb ? { web: googleWeb } : null
+    };
+  };
+
+  const renderMapAppLinks = (mapSettings, place, language = DEFAULT_CHROME_LANGUAGE, variant = "global") => {
+    const targets = buildMapAppTargets(mapSettings, place);
+    if (!targets || (!targets.naver && !targets.google)) return "";
+    const chrome = chromeLanguage(language);
+    const links = [];
+    if (targets.naver) {
+      const app = targets.naver.app
+        ? ` data-map-app="naver" data-app-url="${escapeHtml(targets.naver.app)}" data-android-package="com.nhn.android.nmap"`
+        : "";
+      links.push(`<a class="invite-map-app" data-service="naver" href="${escapeHtml(targets.naver.web)}" target="_blank" rel="noopener noreferrer"${app}>${escapeHtml(t("invitation.openNaverMap", chrome))}</a>`);
+    }
+    if (targets.google) {
+      links.push(`<a class="invite-map-app" data-service="google" href="${escapeHtml(targets.google.web)}" target="_blank" rel="noopener noreferrer" data-map-app="google" data-app-url="${escapeHtml(targets.google.web)}" data-android-package="com.google.android.apps.maps">${escapeHtml(t("invitation.openGoogleMap", chrome))}</a>`);
+    }
+    const variantClass = variant === "stop" ? " is-stop" : "";
+    return `<p class="invite-map-apps${variantClass}">${links.join("")}</p>`;
+  };
+
+  /* Runs in the guest's document. Android only: rewrite each app button to
+     a Chrome intent URL. Chrome, Samsung Internet and KakaoTalk's in-app
+     browser all honour intent://, and S.browser_fallback_url sends a phone
+     without the app to the same web map the plain link would have opened. */
+  const renderStandaloneMapAppScript = () => `<script>
+(() => {
+  if (!/Android/i.test(navigator.userAgent || "")) return;
+  document.querySelectorAll("a[data-map-app][data-app-url][data-android-package]").forEach((link) => {
+    const app = link.getAttribute("data-app-url");
+    const web = link.href;
+    const match = /^([a-z][a-z0-9+.-]*):\\/\\/(.*)$/i.exec(app || "");
+    if (!match) return;
+    link.href = "intent://" + match[2] + "#Intent;scheme=" + match[1]
+      + ";package=" + link.getAttribute("data-android-package")
+      + ";S.browser_fallback_url=" + encodeURIComponent(web)
+      + ";end";
+  });
+})();
+</script>`;
+
+  /* The "open map" link (the author's attached link when there is one)
+     followed by the per-service app buttons. */
+  const renderMapLinks = (mapSettings, place, provider, className, label, language, variant) => {
+    const apps = renderMapAppLinks(mapSettings, place, language, variant);
+    return `${renderMapLink(getMapFallbackUrl(mapSettings, place, provider), className, label)}${apps}`;
+  };
+
   /* RSVP, phase one (service review F1): a contact item becomes buttons a
      guest can tap, and nothing is stored anywhere. A phone number, written in
      the shown value or as a tel:/sms: link, gives a call button and a text
@@ -820,7 +929,7 @@
           <h3>${escapeHtml(item.place)}</h3>
           <p>${escapeHtml(item.note)}</p>
           ${renderDynamicMap({ ...item, naverMapClientId: invitation.naverMapClientId, googleMapsApiKey: invitation.googleMapsApiKey, mapProvider: invitation.mapProvider }, "stop", `stop-${courseIndex}`, language)}
-          ${renderMapLink(getMapFallbackUrl(item, item.place, invitation.mapProvider), "invite-stop-map-link", escapeHtml(t("invitation.openMap", language)))}
+          ${renderMapLinks(item, item.place, invitation.mapProvider, "invite-stop-map-link", escapeHtml(t("invitation.openMap", language)), language, "stop")}
         </div>
       </article>
       `;
@@ -1040,7 +1149,7 @@
       `,
       items: renderInvitationItems(invitation, chrome),
       map: renderDynamicMap(invitation, "global", "representative", chrome),
-      mapLink: renderMapLink(getMapFallbackUrl(invitation, invitation.location, invitation.mapProvider), "invite-map", escapeHtml(t("invitation.openMainMap", chrome)))
+      mapLink: renderMapLinks(invitation, invitation.location, invitation.mapProvider, "invite-map", escapeHtml(t("invitation.openMainMap", chrome)), chrome, "global")
     };
 
     return TemplateRenderers.render(invitation.layoutFamily, slots);
@@ -1057,6 +1166,7 @@
     .invitation-card{position:relative;isolation:isolate}.particle-layer{position:absolute;z-index:10;inset:0;overflow:hidden;pointer-events:none}.particle-layer span{position:absolute;top:0;left:var(--x);display:block;width:calc(var(--size) * var(--particle-scale));height:100%;opacity:0;animation:particle-fall var(--duration) linear var(--delay) infinite;will-change:transform}.particle-layer span::before{display:block;width:100%;height:calc(var(--size) * var(--particle-scale));animation:particle-spin 5s linear var(--delay) infinite;filter:drop-shadow(0 1px 1px var(--particle-edge));content:""}.particle-layer[data-effect="fireflies"] span,.particle-layer[data-effect="bubbles"] span{animation-name:particle-rise}.particle-layer[data-effect="snow"] span{animation-duration:calc(var(--duration) * 1.35)}.particle-layer[data-effect="sparkle"] span::before{border:1px solid var(--particle-edge);border-radius:50%;background:var(--particle-light);box-shadow:0 0 8px 2px var(--particle-glow)}.particle-layer[data-effect="petals"] span::before{border:1px solid var(--particle-edge);border-radius:70% 0 70% 0;background:var(--tone)}.particle-layer[data-effect="hearts"] span::before{display:grid;place-items:center;color:var(--tone);font-size:calc(var(--size) * var(--particle-scale) * 1.55);line-height:1;text-shadow:0 2px 8px var(--particle-edge);content:"❤"}.particle-layer[data-effect="fireflies"] span::before{border-radius:50%;background:var(--tone);box-shadow:0 0 12px 4px var(--tone);animation:particle-spin 6s linear var(--delay) infinite,particle-pulse var(--pulse-duration) ease-in-out var(--pulse-delay) infinite}.particle-layer[data-effect="bubbles"] span::before{border:1px solid var(--particle-edge);border-radius:50%;background:rgba(255,255,255,.2);box-shadow:inset -3px -4px 8px rgba(255,255,255,.28);animation:particle-pulse 5.6s ease-in-out var(--pulse-delay) infinite}.particle-layer[data-effect="snow"] span::before{border:1px solid var(--particle-edge);border-radius:50%;background:var(--tone);box-shadow:0 0 7px var(--particle-glow);animation:none}.particle-layer[data-effect="leaves"] span::before{border-radius:80% 0 70% 10%;background:var(--tone);box-shadow:inset -3px -2px 0 rgba(42,23,32,.12);animation:particle-spin 3.8s linear var(--delay) infinite}.particle-layer[data-effect="confetti"] span::before{height:calc(var(--size) * var(--particle-scale) * .48);border-radius:1px;background:var(--tone)}@keyframes particle-fall{0%{opacity:0;transform:translate3d(0,-24px,0)}12%,84%{opacity:.78}50%{transform:translate3d(var(--sway),48%,0)}100%{opacity:0;transform:translate3d(var(--drift),calc(100% + 24px),0)}}@keyframes particle-rise{0%{opacity:0;transform:translate3d(0,calc(100% + 24px),0)}14%,82%{opacity:.74}50%{transform:translate3d(var(--sway),42%,0)}100%{opacity:0;transform:translate3d(var(--drift),-32px,0)}}@keyframes particle-spin{from{transform:rotate(var(--turn))}to{transform:rotate(calc(var(--turn) + 480deg))}}@keyframes particle-pulse{0%,100%{opacity:.45;transform:scale(.72)}50%{opacity:1;transform:scale(1.18)}}@media(prefers-reduced-motion:reduce){.particle-layer{display:none}}
     .invite-map-panel{position:relative;height:260px;margin:24px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#eee7df}.invite-map-panel.is-stop-map{height:180px;margin:14px 0 0}.invite-map-canvas{width:100%;height:100%}.invite-map-status{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;color:var(--soft);background:rgba(255,250,242,.94);text-align:center;font-size:13px}.invite-map-canvas[data-map-state="ready"]+.invite-map-status{display:none}.invite-stop-map-link{display:inline-flex;min-height:44px;align-items:center;margin-top:4px;color:var(--mid);font-size:13px;font-weight:700}@media(max-width:480px){.invite-map-panel{height:220px;margin:18px}.invite-map-panel.is-stop-map{height:170px;margin:12px 0 0}}
     .invite-timezone-note{margin:4px 0 0;color:var(--soft);font-size:12px;letter-spacing:0;text-transform:none}.invite-calendar-links{display:flex;flex-wrap:wrap;column-gap:16px;margin:0}.invite-calendar-link{display:inline-flex;min-height:44px;align-items:center;margin-top:2px;color:var(--mid);font-size:13px;font-weight:700;letter-spacing:0;text-decoration:underline;text-transform:none;text-underline-offset:3px}.invite-calendar-link:hover,.invite-calendar-link:focus-visible{color:var(--deep)}
+    .invite-map-apps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px}.invite-map+.invite-map-apps{margin-top:-12px}.invite-map-apps.is-stop{justify-content:flex-start;margin:8px 0 0}.invite-map-app{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;letter-spacing:0;text-decoration:none;text-transform:none}.invite-map-app::before{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;content:""}.invite-map-app[data-service="naver"]::before{background:#03c75a}.invite-map-app[data-service="google"]::before{background:#4285f4}.invite-map-app:hover,.invite-map-app:focus-visible{border-color:var(--mid);color:var(--deep)}
     .invite-contact-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.invite-contact-button{display:inline-flex;flex:1 1 auto;min-height:44px;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--mid);border-radius:999px;background:transparent;color:var(--mid);font-size:14px;font-weight:700;letter-spacing:0;text-decoration:none;text-transform:none}.invite-contact-button[data-contact="sms"]{background:var(--mid);color:var(--paper)}.invite-contact-button[data-contact="kakao"]{border-color:#fee500;background:#fee500;color:#191919}.invite-contact-button:hover,.invite-contact-button:focus-visible{border-color:var(--deep);color:var(--deep)}.invite-contact-button[data-contact="sms"]:hover,.invite-contact-button[data-contact="sms"]:focus-visible{background:var(--deep);color:var(--paper)}.invite-contact-button[data-contact="kakao"]:hover,.invite-contact-button[data-contact="kakao"]:focus-visible{border-color:#191919;color:#191919}
   `;
 
@@ -1210,6 +1320,7 @@ ${renderInvitationBody(invitation, { language: language || chrome, artSrc })}
 <script id="invitation-data" type="application/json">${invitationData}</script>
 ${renderStandaloneTimeZoneScript(invitation)}
 ${renderStandaloneMapScript(invitation, chrome)}
+${renderStandaloneMapAppScript()}
 ${introRuntime}
 </body>
 </html>`;
@@ -1239,6 +1350,8 @@ ${introRuntime}
     normalizeInvitation,
     readStandaloneLanguage,
     renderCalendarLink,
+    buildMapAppTargets,
+    renderMapAppLinks,
     renderInvitationBody,
     buildStandaloneHtml,
     buildFontsUrl,

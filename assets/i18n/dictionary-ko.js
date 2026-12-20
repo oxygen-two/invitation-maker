@@ -346,6 +346,8 @@
       mapRegionLabel: "약속 장소 지도",
       openMap: "장소 지도 열기",
       openMainMap: "대표 지도 열기",
+      openNaverMap: "네이버 지도",
+      openGoogleMap: "구글 지도",
       addToCalendar: "캘린더에 추가",
       addToGoogleCalendar: "Google 캘린더",
       /* Contact buttons on a link item (RSVP phase one). replyDraft is the
