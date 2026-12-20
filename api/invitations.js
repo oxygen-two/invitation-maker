@@ -6,6 +6,7 @@ const { readAssistantConfigFromEnv } = require("../server/config/assistant.cjs")
 const { createHandler } = require("../server/http.cjs");
 const { createReporter } = require("../server/observability.cjs");
 const { createAssistantFromConfig } = require("../server/assistant/bootstrap.cjs");
+const { createQuotaAlerts } = require("../server/quota-alerts.cjs");
 const { createMongoPublicationsRepository } = require("../server/storage/mongo-publications.cjs");
 
 let cached;
@@ -19,16 +20,17 @@ const getHandler = () => {
     ...readAssistantConfigFromEnv(),
     staticRoot: path.resolve(__dirname, "..")
   };
+  const report = createReporter(config.logSink);
   const repository = config.mongoUri
     ? createMongoPublicationsRepository({
       uri: config.mongoUri,
       dbName: config.mongoDbName,
       rateLimitPerHour: config.rateLimitPerHour,
       totalDailyLimit: config.totalDailyLimit,
-      lifetimeLimit: config.lifetimeLimit
+      monthlyLimit: config.monthlyLimit,
+      onQuotaUsage: createQuotaAlerts({ report })
     })
     : null;
-  const report = createReporter(config.logSink);
   const assistant = createAssistantFromConfig({ config, repository, report });
   cached = createHandler({ repository, config, assistant });
   return cached;

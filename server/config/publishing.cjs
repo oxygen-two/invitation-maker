@@ -9,9 +9,12 @@ const DEFAULT_PUBLISHING_CONFIG = Object.freeze({
   expiryRefreshThrottleHours: 6,
   idleWindowDays: 7,
   maxEventLeadDays: 400,
-  lifetimeLimit: 1000,
   maxLifetimeDays: 30,
   maxPayloadBytes: 2_000_000,
+  // Service-wide publications per calendar month (UTC). Replaces the retired
+  // lifetime cap: it resets on the 1st, and revoking a link in the month it was
+  // published gives its slot back.
+  monthlyLimit: 1000,
   publicIdLength: 22,
   rateLimitPerHour: 10,
   tokenBytes: 32,
@@ -24,7 +27,7 @@ const PUBLISHING_ERROR_MESSAGES = Object.freeze({
   BODY_TOO_LARGE: "Invitation payload is too large.",
   FORBIDDEN_ORIGIN: "This origin is not allowed to publish invitations.",
   IDEMPOTENCY_CONFLICT: "This idempotency key was already used with different content.",
-  LIFETIME_LIMIT: "The service lifetime publishing quota has been reached.",
+  MONTHLY_LIMIT: "The service monthly publishing quota has been reached.",
   METHOD_NOT_ALLOWED: "This method is not allowed for the requested resource.",
   NOT_FOUND: "Invitation was not found.",
   RATE_LIMIT: "Too many invitations were published from this client.",
@@ -45,9 +48,9 @@ const readPublishingConfigFromEnv = (env = process.env) => ({
   expiryRefreshThrottleHours: integerFromEnv(env, "PUBLISH_EXPIRY_REFRESH_HOURS", DEFAULT_PUBLISHING_CONFIG.expiryRefreshThrottleHours),
   maxEventLeadDays: integerFromEnv(env, "PUBLISH_MAX_EVENT_LEAD_DAYS", DEFAULT_PUBLISHING_CONFIG.maxEventLeadDays),
   idleWindowDays: integerFromEnv(env, "PUBLISH_IDLE_WINDOW_DAYS", DEFAULT_PUBLISHING_CONFIG.idleWindowDays),
-  lifetimeLimit: integerFromEnv(env, "PUBLISH_LIFETIME_LIMIT", DEFAULT_PUBLISHING_CONFIG.lifetimeLimit),
   maxLifetimeDays: integerFromEnv(env, "PUBLISH_MAX_LIFETIME_DAYS", DEFAULT_PUBLISHING_CONFIG.maxLifetimeDays),
   maxPayloadBytes: integerFromEnv(env, "PUBLISH_MAX_BYTES", DEFAULT_PUBLISHING_CONFIG.maxPayloadBytes),
+  monthlyLimit: integerFromEnv(env, "PUBLISH_MONTHLY_LIMIT", DEFAULT_PUBLISHING_CONFIG.monthlyLimit),
   rateLimitPerHour: integerFromEnv(env, "PUBLISH_RATE_LIMIT_PER_HOUR", DEFAULT_PUBLISHING_CONFIG.rateLimitPerHour),
   totalDailyLimit: integerFromEnv(env, "PUBLISH_TOTAL_DAILY_LIMIT", DEFAULT_PUBLISHING_CONFIG.totalDailyLimit)
 });

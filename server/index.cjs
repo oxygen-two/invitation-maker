@@ -8,6 +8,7 @@ const { logConnectionTarget } = require("./config/connection-info.cjs");
 const { createHandler } = require("./http.cjs");
 const { createReporter } = require("./observability.cjs");
 const { createAssistantFromConfig } = require("./assistant/bootstrap.cjs");
+const { createQuotaAlerts } = require("./quota-alerts.cjs");
 const { createMongoPublicationsRepository } = require("./storage/mongo-publications.cjs");
 
 const config = {
@@ -18,17 +19,18 @@ const config = {
   staticRoot: path.resolve(__dirname, "..")
 };
 
+const report = createReporter(config.logSink);
 const repository = config.mongoUri
   ? createMongoPublicationsRepository({
     uri: config.mongoUri,
     dbName: config.mongoDbName,
     rateLimitPerHour: config.rateLimitPerHour,
     totalDailyLimit: config.totalDailyLimit,
-    lifetimeLimit: config.lifetimeLimit
+    monthlyLimit: config.monthlyLimit,
+    onQuotaUsage: createQuotaAlerts({ report })
   })
   : null;
 
-const report = createReporter(config.logSink);
 const assistant = createAssistantFromConfig({ config, repository, report });
 const server = http.createServer(createHandler({ repository, config, assistant }));
 

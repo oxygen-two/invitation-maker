@@ -198,7 +198,7 @@ const createTestHandler = (repository = new FakeRepository(), config = {}) => cr
     trustProxy: false,
     rateLimitPerHour: 10,
     totalDailyLimit: 100,
-    lifetimeLimit: 1000,
+    monthlyLimit: 1000,
     ...config
   }
 });
@@ -405,7 +405,7 @@ test("POST maps repository replay, quota, and availability failures to stable AP
     ["IDEMPOTENCY_CONFLICT", 409],
     ["RATE_LIMIT", 429],
     ["TOTAL_DAILY_LIMIT", 429],
-    ["LIFETIME_LIMIT", 429],
+    ["MONTHLY_LIMIT", 429],
     ["REPOSITORY_UNAVAILABLE", 503]
   ];
 
@@ -925,7 +925,7 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
     dbName: databaseName,
     rateLimitPerHour: 20,
     totalDailyLimit: 20,
-    lifetimeLimit: 20
+    monthlyLimit: 20
   });
   // These fixtures publish at a fixed instant, so reads have to be judged
   // against that instant too: the repository hides records past their expiry.
@@ -948,7 +948,8 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
     await client.close();
     assert.equal(counterDocs.filter((doc) => doc.key.startsWith("hour:") && doc.expiresAt instanceof Date).length, 1);
     assert.equal(counterDocs.filter((doc) => doc.key.startsWith("day:") && doc.expiresAt instanceof Date).length, 1);
-    assert.equal(counterDocs.filter((doc) => doc.key === "lifetime" && doc.expiresAt).length, 0);
+    assert.equal(counterDocs.filter((doc) => doc.key === "month:2026-09" && doc.expiresAt instanceof Date).length, 1);
+    assert.equal(counterDocs.filter((doc) => doc.key === "lifetime").length, 0, "the retired lifetime counter is never written");
 
     const replay = await repository.publish({
       id: "2222222222222222222222",
@@ -1006,7 +1007,7 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       dbName: databaseName,
       rateLimitPerHour: 20,
       totalDailyLimit: 20,
-      lifetimeLimit: 20
+      monthlyLimit: 20
     });
     assert.equal((await restartedRepository.get(first.id, whilePublished)).invitation.title, "Mongo invite");
     await restartedRepository.close();
@@ -1029,7 +1030,7 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       countersCollectionName: "quota_counters",
       rateLimitPerHour: 10,
       totalDailyLimit: 2,
-      lifetimeLimit: 2
+      monthlyLimit: 2
     });
     const concurrent = await Promise.allSettled([0, 1, 2].map((index) => quotaRepository.publish({
       id: `quota00000000000000000${index}`,
@@ -1050,7 +1051,7 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       dbName: databaseName,
       rateLimitPerHour: 10,
       totalDailyLimit: 10,
-      lifetimeLimit: 10
+      monthlyLimit: 10
     });
     await expiredRepository.publish({
       id: "4444444444444444444444",
@@ -1084,6 +1085,65 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
   }
 });
 
+test("Mongo monthly quota resets each month, returns a slot on revoke, and reports usage", {
+  skip: !process.env.MONGODB_URI && "Set MONGODB_URI for real Mongo integration"
+}, async () => {
+  const databaseName = `publishing_monthly_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  const usage = [];
+  const repository = createMongoPublicationsRepository({
+    uri: process.env.MONGODB_URI,
+    dbName: databaseName,
+    rateLimitPerHour: 100,
+    totalDailyLimit: 100,
+    monthlyLimit: 2,
+    onQuotaUsage: (event) => usage.push(event)
+  });
+  const publishAt = (n, iso) => repository.publish({
+    id: `month0000000000000000${n}`.slice(-22),
+    invitation: { title: `Monthly ${n}` },
+    tokenHash: `month-token-${n}`,
+    idempotencyKeyHash: `month-idem-${n}`,
+    contentHash: `month-content-${n}`,
+    clientKeyHash: "month-client",
+    now: new Date(iso),
+    expiresAt: "2026-12-31T00:00:00.000Z"
+  });
+
+  try {
+    await publishAt(1, "2026-09-10T00:00:00.000Z");
+    await publishAt(2, "2026-09-11T00:00:00.000Z");
+    await assert.rejects(() => publishAt(3, "2026-09-12T00:00:00.000Z"), /MONTHLY_LIMIT/);
+    assert.deepEqual(
+      usage.filter((event) => event.key === "month:2026-09").map((event) => [event.count, event.limit]),
+      [[1, 2], [2, 2]]
+    );
+
+    // Revoking a September link gives a September slot back.
+    assert.equal(await repository.remove({ id: "month00000000000000001", tokenHash: "month-token-1" }), true);
+    await publishAt(4, "2026-09-12T00:00:00.000Z");
+    await assert.rejects(() => publishAt(5, "2026-09-13T00:00:00.000Z"), /MONTHLY_LIMIT/);
+
+    // October starts from zero, and revoking a September link in October
+    // touches only September's bucket.
+    await publishAt(6, "2026-10-01T00:00:00.000Z");
+    assert.equal(await repository.remove({ id: "month00000000000000002", tokenHash: "month-token-2" }), true);
+    await publishAt(7, "2026-10-02T00:00:00.000Z");
+    await assert.rejects(() => publishAt(8, "2026-10-03T00:00:00.000Z"), /MONTHLY_LIMIT/);
+
+    // A failed revoke releases nothing, and a release never drives a count negative.
+    assert.equal(await repository.remove({ id: "month00000000000000004", tokenHash: "wrong" }), false);
+    const client = new MongoClient(process.env.MONGODB_URI);
+    await client.connect();
+    const counters = await client.db(databaseName).collection("publishing_counters").find({ key: /^month:/ }).toArray();
+    await client.close();
+    const byKey = Object.fromEntries(counters.map((doc) => [doc.key, doc.count]));
+    assert.deepEqual(byKey, { "month:2026-09": 1, "month:2026-10": 2 });
+  } finally {
+    await repository.dropDatabase();
+    await repository.close();
+  }
+});
+
 test("Mongo hides expired publications from the public read, keeps them for the operator, and never revives them", {
   skip: !process.env.MONGODB_URI && "Set MONGODB_URI for real Mongo integration"
 }, async () => {
@@ -1093,7 +1153,7 @@ test("Mongo hides expired publications from the public read, keeps them for the 
     dbName: databaseName,
     rateLimitPerHour: 20,
     totalDailyLimit: 20,
-    lifetimeLimit: 20
+    monthlyLimit: 20
   });
   const admin = createAdminMongoPublications({
     uri: process.env.MONGODB_URI,
@@ -1182,7 +1242,7 @@ test("Mongo keeps a legacy record without an expiry marker readable and refresha
     dbName: databaseName,
     rateLimitPerHour: 20,
     totalDailyLimit: 20,
-    lifetimeLimit: 20
+    monthlyLimit: 20
   });
   const id = "8888888888888888888888";
 
