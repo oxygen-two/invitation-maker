@@ -60,9 +60,42 @@
     return { previous, next };
   };
 
+  /* Sample dates are fixed strings in invitation-data.json, so they drift into
+     the past. A design picked today should not arrive dated last autumn — an
+     author who misses the field would publish a party that already happened.
+     The sample keeps its weekday and hour and moves forward by whole weeks
+     until it is at least `leadDays` away. Wall-clock arithmetic in UTC, so the
+     machine's own zone never shifts the hour. */
+  const SAMPLE_LEAD_DAYS = 28;
+  const DAY_MS = 86400000;
+  const upcomingSampleDateTime = (dateTime, now = new Date(), leadDays = SAMPLE_LEAD_DAYS) => {
+    const match = String(dateTime || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(:\d{2})?$/);
+    if (!match) return dateTime;
+    const [, year, month, day, hour, minute, seconds = ""] = match;
+    let at = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const earliest = today + leadDays * DAY_MS;
+    if (at >= earliest) return dateTime;
+    at += Math.ceil((earliest - at) / (7 * DAY_MS)) * 7 * DAY_MS;
+    const iso = new Date(at).toISOString();
+    return `${iso.slice(0, 16)}${seconds}`;
+  };
+
+  /* Whether the picked date and time is already behind the author's own
+     clock. Compared as wall clock against the device's local time: close
+     enough for "did you forget to change the date?". */
+  const isPastDateTime = (dateTime, now = new Date()) => {
+    const match = String(dateTime || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!match) return false;
+    const [, year, month, day, hour, minute] = match.map(Number);
+    return new Date(year, month - 1, day, hour, minute).getTime() < now.getTime();
+  };
+
   return Object.freeze({
     isDirty,
+    isPastDateTime,
     prepare,
-    snapshot
+    snapshot,
+    upcomingSampleDateTime
   });
 });

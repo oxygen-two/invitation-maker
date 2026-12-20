@@ -5,7 +5,7 @@
     { "src": "/api/invitations", "dest": "/api/invitations.js" },
     { "src": "/api/invitations/([0-9A-Za-z]{22})", "dest": "/api/invitations/[id].js?id=$1" },
     { "src": "/mcp", "dest": "/api/mcp.js" },
-    { "src": "/i/([0-9A-Za-z]{22})", "dest": "/shared.html" },
+    { "src": "/i/([0-9A-Za-z]{22})", "dest": "/api/invitations.js?view=page&id=$1" },
     { "src": "/studio", "dest": "/studio.html" },
     { "src": "/welcome", "dest": "/index.html" },
     { "src": "/guide", "dest": "/guide.html" },
@@ -19,6 +19,7 @@
   "functions": {
     "api/**/*.js": {
       "maxDuration": 60,
+      "includeFiles": "shared.html",
       "excludeFiles": "{docs/**,tests/**,public/**,.env,.env.*,output/**,.git/**}"
     }
   }

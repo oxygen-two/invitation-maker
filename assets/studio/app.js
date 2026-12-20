@@ -2922,7 +2922,11 @@ const localizeSampleInvitation = (invitation = {}, overlay) => {
      values are formatted: once an author types into the 일시 / Date and time
      field the invitation carries their dateLabel and no dateTime, so their
      free text survives every language switch untouched. */
-  const sampleDate = invitation.dateTime && I18n?.formatSampleDate(invitation.dateTime);
+  const rollForward = globalThis.PresetApplication?.upcomingSampleDateTime;
+  if (invitation.dateTime && rollForward) {
+    localized.dateTime = rollForward(invitation.dateTime);
+  }
+  const sampleDate = invitation.dateTime && I18n?.formatSampleDate(localized.dateTime);
   if (sampleDate) localized.dateLabel = sampleDate;
   localized.items = (invitation.items || []).map((item) => ({ ...item, ...(overlay?.items?.[item.id] || {}) }));
   return localized;
@@ -3483,6 +3487,15 @@ const bindDialog = (dialog, trigger) => {
   dialog.addEventListener("close", () => { trigger.focus?.(); });
 };
 bindDialog(dom.downloadDialog, dom.openDownloadDialog);
+/* A date left in the past is the one mistake publishing cannot quietly
+   absorb: expiry is extended to a week after the event date, so a past date
+   gets no extension at all. Said, not enforced — the author may mean it. */
+dom.openShareDialog?.addEventListener("click", () => {
+  const warning = dom.shareDialog?.querySelector?.("#share-dialog-past-date");
+  if (!warning) return;
+  const dateTime = dom.form?.elements?.dateTime?.value || "";
+  warning.hidden = !globalThis.PresetApplication?.isPastDateTime?.(dateTime);
+});
 bindDialog(dom.shareDialog, dom.openShareDialog);
 
 /* The sheet is raised by a card tap rather than by one fixed trigger, so it

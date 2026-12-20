@@ -347,6 +347,7 @@
       openMap: "장소 지도 열기",
       openMainMap: "대표 지도 열기",
       addToCalendar: "캘린더에 추가",
+      addToGoogleCalendar: "Google 캘린더",
       /* Contact buttons on a link item (RSVP phase one). replyDraft is the
          text a guest's message app opens with when the item asks for a
          reply; {title} is the invitation's title. */
@@ -408,6 +409,7 @@
       shareDialogStrong: "링크를 내릴 수 있는 권한은 이 브라우저에만 저장",
       shareDialogTail: "되니, 나중에 링크를 내리려면 지금 이 브라우저로 다시 들어와야 해요.",
       shareDialogPanelLabel: "공개 링크 발행",
+      pastDateWarning: "초대장의 일시가 이미 지났어요. 02 내용에서 날짜를 확인해 주세요. 지난 날짜로 발행하면 링크가 오래 열려 있지 않아요.",
       shareDialogPrivacy: "일시를 적은 초대장은 그날이 지나고 일주일 뒤까지 열려요. 일시가 없으면 마지막으로 열린 뒤 7일, 길어도 30일까지 열려요. 그보다 먼저 내리는 건 이 브라우저에서만 할 수 있어요.",
       privacyLink: "개인정보처리방침 보기",
       confirmReplyContact: "회신을 받는 항목에 연락처나 링크가 없어요. 연락할 방법 없이 다운로드할까요?\n취소하면 연락처를 적는 곳으로 돌아가요.",
@@ -514,6 +516,8 @@
       frameTitle: "공개 초대장",
       backToStudio: "스튜디오로 돌아가기",
       expires: "만료: {date}",
+      inAppCalendar: "카카오톡 안에서는 캘린더 파일 저장이 막힐 수 있어요.",
+      openInBrowser: "기본 브라우저로 열기",
 
       /* The eyebrows stay English on purpose, matching the generated error
          pages (scripts/build-error-pages.cjs) and the decorative small-caps

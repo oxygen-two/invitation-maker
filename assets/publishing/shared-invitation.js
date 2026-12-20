@@ -73,16 +73,39 @@
   };
   const renderFrame = (frame, invitation, { language = FRAME_LANGUAGE } = {}) => {
     if (!InvitationCore?.buildStandaloneHtml) throw new Error("InvitationCore is unavailable");
-    frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+    /* allow-downloads is what lets the invitation's "Add to calendar" link
+       work: a sandboxed frame without it has every download silently
+       dropped, so the guest taps the button and nothing happens. It grants
+       downloads only, not same-origin access. */
+    frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads");
     frame.setAttribute("referrerpolicy", "no-referrer");
     frame.srcdoc = InvitationCore.buildStandaloneHtml(invitation, { language });
     frame.hidden = false;
+  };
+  /* KakaoTalk opens shared links in its own in-app browser, which drops file
+     downloads — the .ics behind "Add to calendar" included. Its documented
+     scheme hands the page to the phone's default browser instead. */
+  const isKakaoTalk = (userAgent) => /KAKAOTALK/i.test(String(userAgent || ""));
+  const kakaoExternalUrl = (href) => `kakaotalk://web/openExternal?url=${encodeURIComponent(href)}`;
+  const showInAppNotice = (document, { invitation, userAgent, href, say }) => {
+    const notice = document?.querySelector?.("#shared-invitation-inapp");
+    if (!notice || !isKakaoTalk(userAgent) || !invitation?.dateTime || !href) return false;
+    const text = notice.querySelector?.("[data-inapp-text]");
+    const link = notice.querySelector?.("a");
+    if (text) text.textContent = say("inAppCalendar");
+    if (link) {
+      link.textContent = say("openInBrowser");
+      link.setAttribute("href", kakaoExternalUrl(href));
+    }
+    notice.hidden = false;
+    return true;
   };
   const mount = async ({
     document = root.document,
     fetch = root.fetch?.bind(root),
     language,
-    location = root.location
+    location = root.location,
+    userAgent = root.navigator?.userAgent
   } = {}) => {
     const reader = pageLanguage(language);
     const say = (key, values) => t(`shared.${key}`, values, reader);
@@ -136,6 +159,7 @@
       }
       const data = await response.json();
       renderFrame(frame, data.invitation, { language: data.language || FRAME_LANGUAGE });
+      showInAppNotice(document, { invitation: data.invitation, userAgent, href: location?.href, say });
       // Formatted for the reader — an expiry date is the product telling the
       // guest something, not part of the author's document.
       setStatus(data.expiresAt
@@ -151,7 +175,7 @@
       return null;
     }
   };
-  const api = { mount, renderFrame, resolveId };
+  const api = { mount, renderFrame, resolveId, isKakaoTalk, kakaoExternalUrl };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.SharedInvitation = api;
   /* shared.html resolves and applies the language in <head> so <html lang> and

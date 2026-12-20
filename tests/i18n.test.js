@@ -654,7 +654,9 @@ test("a dateLabel the author typed is never reformatted by a language change", (
   // The only path that writes dateLabel is guarded by the presence of
   // dateTime, which exists only on generated samples — an invitation the
   // author has edited carries their dateLabel and no dateTime.
-  assert.match(localize, /invitation\.dateTime && I18n\?\.formatSampleDate\(invitation\.dateTime\)/);
+  // (formatted from localized.dateTime: the sample's date rolled forward so
+  // a design picked today never arrives dated in the past)
+  assert.match(localize, /invitation\.dateTime && I18n\?\.formatSampleDate\(localized\.dateTime\)/);
   assert.match(localize, /if \(sampleDate\) localized\.dateLabel = sampleDate/);
   assert.equal((localize.match(/localized\.dateLabel\s*=/g) || []).length, 1,
     "dateLabel must be written on exactly one guarded path");

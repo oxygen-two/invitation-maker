@@ -1,3 +1,5 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const { URL } = require("node:url");
 const { createReporter, observeHttp } = require("./observability.cjs");
 const { DEFAULT_HTTP_CONFIG } = require("./config/http.cjs");
@@ -6,6 +8,7 @@ const { serveErrorPage, serveStatic, staticFileFor } = require("./http/static.cj
 const { clientIpFrom, getRequestOrigin } = require("./http/request-info.cjs");
 const { readBody } = require("./http/read-body.cjs");
 const { createMcpHandler } = require("./mcp/handler.cjs");
+const { renderInvitationPage } = require("./publishing/invitation-page.cjs");
 const { mapRepositoryError, publishInvitation, refreshPublicationExpiry } = require("./publishing/use-case.cjs");
 const {
   DEFAULT_PUBLISHED_LANGUAGE,
@@ -142,6 +145,46 @@ const handleDelete = async (req, res, repository, id) => {
   }
 };
 
+/* GET /i/<id>: the shared.html shell with the invitation's link-preview tags
+   written in (see server/publishing/invitation-page.cjs). Anything that goes
+   wrong degrades to the plain shell, never to an error page: the shell is
+   what tells a guest whether the invitation exists. */
+const readShell = async (config) => {
+  if (!config.staticRoot) return null;
+  try {
+    return await fs.promises.readFile(path.join(config.staticRoot, "shared.html"), "utf8");
+  } catch {
+    return null;
+  }
+};
+
+const handleInvitationPage = async (req, res, repository, id, config) => {
+  const shellHtml = await readShell(config);
+  if (shellHtml === null) return false;
+  let html = shellHtml;
+  if (isValidPublicId(id)) {
+    try {
+      html = await renderInvitationPage({
+        shellHtml,
+        repository,
+        id,
+        baseUrl: String(config.publicBaseUrl || config.allowedOrigin || "").replace(/\/+$/, ""),
+        now: nowFrom(config)
+      });
+    } catch {
+      html = shellHtml;
+    }
+  }
+  res.writeHead(200, {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store",
+    "x-robots-tag": "noindex",
+    "referrer-policy": "no-referrer"
+  });
+  res.end(req.method === "HEAD" ? undefined : html);
+  return true;
+};
+
 const createHandler = ({ repository, config = {}, assistant = null } = {}) => {
   const report = createReporter(config.logSink);
   const mergedConfig = {
@@ -158,6 +201,15 @@ const createHandler = ({ repository, config = {}, assistant = null } = {}) => {
       return mcpHandler(req, res);
     }
     const invitationId = req.query?.id || parsed.searchParams.get("id");
+    const isGetLike = req.method === "GET" || req.method === "HEAD";
+    // Production rewrites /i/<id> to /api/invitations.js?view=page&id=<id>
+    // (vercel.json); `npm start` sees the original path.
+    const pageMatch = parsed.pathname.match(/^\/i\/([^/]+)\/?$/);
+    const pageView = (req.query?.view || parsed.searchParams.get("view")) === "page";
+    if (isGetLike && (pageMatch || (pageView && invitationId))) {
+      const served = await handleInvitationPage(req, res, repository, pageMatch ? pageMatch[1] : invitationId, mergedConfig);
+      if (served) return;
+    }
     if (parsed.pathname === "/api/invitations" || parsed.pathname === "/api/invitations.js") {
       if (invitationId) {
         if (req.method === "GET") return handleGet(res, repository, invitationId, mergedConfig);
