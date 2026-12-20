@@ -144,6 +144,8 @@
        successfully loaded invitation is not pushed down by a blank 16px band. */
     #shared-invitation-status { margin: 0; padding: 16px; text-align: center; color: var(--muted); font-size: 14px; }
     #shared-invitation-status:empty { display: none; }
+    .inapp-notice { margin: 0; padding: 10px 16px; text-align: center; font-size: 13px; color: var(--ink); background: var(--halo-bg); border-bottom: 1px solid var(--line); word-break: keep-all; }
+    .inapp-notice a { font-weight: 700; color: var(--green); text-underline-offset: 3px; white-space: nowrap; display: inline-block; min-height: 32px; line-height: 32px; }
     #shared-invitation-frame { display: block; width: 100%; min-height: 100vh; border: 0; background: var(--paper); }
     #shared-invitation-frame[hidden] { display: none; }
 
@@ -201,6 +203,9 @@
          from the first tick and a late applyDom pass would overwrite whatever
          it had already said. -->
     <p id="shared-invitation-status" role="status" aria-live="polite">초대장을 불러오고 있어요.</p>
+    <!-- Shown by shared-invitation.js only inside KakaoTalk, and only for an
+         invitation with a date: that in-app browser cannot save the .ics. -->
+    <p id="shared-invitation-inapp" class="inapp-notice" role="note" hidden><span data-inapp-text></span> <a href="#"></a></p>
     <iframe id="shared-invitation-frame" data-i18n-attr="title:shared.frameTitle" title="공개 초대장" hidden></iframe>
     <section id="shared-invitation-error" class="error-panel" hidden aria-labelledby="shared-invitation-error-title">
       <div class="art" aria-hidden="true">

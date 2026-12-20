@@ -1186,6 +1186,31 @@ test("a date with no time zone becomes a floating calendar entry rather than a w
   assert.doesNotMatch(ics, /TZID=/);
 });
 
+test("the calendar link comes with a Google Calendar route that needs no download", () => {
+  const link = InvitationCore.renderCalendarLink({
+    dateTime: "2026-12-19T17:00",
+    timeZone: "Asia/Seoul",
+    title: "Rin & Jae",
+    location: "Rooftop lounge, 2F"
+  }, "ko");
+  const match = link.match(/<a class="invite-calendar-link invite-calendar-google" href="([^"]*)" target="_blank" rel="noopener noreferrer">/);
+  assert.ok(match, link);
+  const url = new URL(match[1].replace(/&amp;/g, "&"));
+  assert.equal(url.origin + url.pathname, "https://calendar.google.com/calendar/render");
+  assert.equal(url.searchParams.get("action"), "TEMPLATE");
+  assert.equal(url.searchParams.get("text"), "Rin & Jae");
+  assert.equal(url.searchParams.get("dates"), "20261219T170000/20261219T190000");
+  assert.equal(url.searchParams.get("ctz"), "Asia/Seoul");
+  assert.equal(url.searchParams.get("location"), "Rooftop lounge, 2F");
+});
+
+test("a Google Calendar link without a zone leaves the times floating", () => {
+  const link = InvitationCore.renderCalendarLink({ dateTime: "2026-12-19T17:00", title: "Party" }, "en");
+  const href = link.match(/invite-calendar-google" href="([^"]*)"/)[1].replace(/&amp;/g, "&");
+  assert.equal(new URL(href).searchParams.has("ctz"), false);
+  assert.equal(new URL(href).searchParams.has("location"), false);
+});
+
 test("no picked date, no calendar file", () => {
   assert.equal(InvitationCore.renderCalendarLink({ dateLabel: "Some Saturday" }, "en"), "");
   assert.equal(InvitationCore.renderCalendarLink({ dateTime: "not a date" }, "en"), "");

@@ -1031,7 +1031,7 @@ test("public viewer fetches only public invitation data into a sandboxed iframe"
   assert.equal(requests[0].url, "/api/invitations/abc123");
   assert.equal(requests[0].options.cache, "no-store");
   assert.deepEqual(Object.keys(result).sort(), ["expiresAt", "invitation"]);
-  assert.equal(frame.attributes.sandbox, "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+  assert.equal(frame.attributes.sandbox, "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads");
   assert.equal(frame.attributes.referrerpolicy, "no-referrer");
   assert.doesNotMatch(frame.attributes.sandbox, /allow-same-origin/);
   assert.match(frame.srcdoc, /Shared/);
@@ -1364,4 +1364,58 @@ test("revoking the last link leaves focus on the list rather than on nothing", a
   // Which is only reachable because the list can hold focus without being a
   // stop in the Tab order.
   assert.equal(harness.node.getAttribute("tabindex"), "-1");
+});
+
+const mountWithInAppNotice = async ({ userAgent, invitation }) => {
+  const frame = { attributes: {}, hidden: true, setAttribute(name, value) { this.attributes[name] = value; } };
+  const text = { textContent: "" };
+  const link = { textContent: "", attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
+  const notice = {
+    hidden: true,
+    querySelector(selector) {
+      if (selector === "[data-inapp-text]") return text;
+      if (selector === "a") return link;
+      return null;
+    }
+  };
+  const document = {
+    querySelector(selector) {
+      if (selector === "#shared-invitation-root") return {};
+      if (selector === "#shared-invitation-frame") return frame;
+      if (selector === "#shared-invitation-status") return { textContent: "" };
+      if (selector === "#shared-invitation-inapp") return notice;
+      return null;
+    }
+  };
+  await SharedInvitation.mount({
+    document,
+    language: "ko",
+    userAgent,
+    location: { pathname: "/i/abc123", href: "https://example.test/i/abc123" },
+    fetch: async () => ({ ok: true, json: async () => ({ expiresAt: null, invitation }) })
+  });
+  return { notice, text, link };
+};
+
+test("inside KakaoTalk a dated invitation offers to reopen in the default browser", async () => {
+  const { notice, text, link } = await mountWithInAppNotice({
+    userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 KAKAOTALK 10.8.0",
+    invitation: { title: "Shared", dateTime: "2026-12-19T17:00", items: [] }
+  });
+  assert.equal(notice.hidden, false);
+  assert.match(text.textContent, /카카오톡/);
+  assert.equal(link.attributes.href, "kakaotalk://web/openExternal?url=https%3A%2F%2Fexample.test%2Fi%2Fabc123");
+});
+
+test("the KakaoTalk notice stays hidden elsewhere and for undated invitations", async () => {
+  const outside = await mountWithInAppNotice({
+    userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Safari/604.1",
+    invitation: { title: "Shared", dateTime: "2026-12-19T17:00", items: [] }
+  });
+  assert.equal(outside.notice.hidden, true);
+  const undated = await mountWithInAppNotice({
+    userAgent: "KAKAOTALK 10.8.0",
+    invitation: { title: "Shared", items: [] }
+  });
+  assert.equal(undated.notice.hidden, true);
 });

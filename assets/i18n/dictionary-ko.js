@@ -345,6 +345,7 @@
       openMap: "장소 지도 열기",
       openMainMap: "대표 지도 열기",
       addToCalendar: "캘린더에 추가",
+      addToGoogleCalendar: "Google 캘린더",
       /* Shown only to a guest whose own device sits in another zone. {zone} is
          an IANA name and stays untranslated — it is what their calendar app
          calls the same place. */
@@ -501,6 +502,8 @@
       frameTitle: "공개 초대장",
       backToStudio: "스튜디오로 돌아가기",
       expires: "만료: {date}",
+      inAppCalendar: "카카오톡 안에서는 캘린더 파일 저장이 막힐 수 있어요.",
+      openInBrowser: "기본 브라우저로 열기",
 
       /* The eyebrows stay English on purpose, matching the generated error
          pages (scripts/build-error-pages.cjs) and the decorative small-caps

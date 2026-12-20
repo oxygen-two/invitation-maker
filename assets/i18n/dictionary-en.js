@@ -342,6 +342,7 @@
       openMap: "Open in maps",
       openMainMap: "Open the venue in maps",
       addToCalendar: "Add to calendar",
+      addToGoogleCalendar: "Google Calendar",
       timeZoneNote: "All times are in {zone}.",
       skipIntro: "Skip",
       skipIntroLabel: "Skip the intro",
@@ -488,6 +489,8 @@
       frameTitle: "Shared invitation",
       backToStudio: "Back to the studio",
       expires: "Expires: {date}",
+      inAppCalendar: "KakaoTalk may block saving the calendar file.",
+      openInBrowser: "Open in your browser",
 
       notFoundEyebrow: "A LITTLE DETOUR",
       notFoundTitle: "This invitation could not be found.",
