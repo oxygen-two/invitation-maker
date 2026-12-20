@@ -345,6 +345,9 @@ body:not([data-studio-stage="finish"]) #save-button .finish-choice-desc { displa
 /* W2-2. The retention sentence that opens the share dialog, before anything
    has been published. Static markup in studio.html rather than part of the
    panel publishing.js renders, so it is readable the moment the dialog opens. */
+.share-dialog-warning { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid #e3b65c; background: #fff6e0; color: #5a3d00; font-size: 14px; font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .share-dialog-warning { background: #3a2e12; border-color: #8a6a24; color: #f5dc9c; } }
+:root[data-theme="dark"] .share-dialog-warning { background: #3a2e12; border-color: #8a6a24; color: #f5dc9c; }
 .share-dialog-privacy a { color: var(--studio-accent); font-weight: 650; }
 .studio-dialog-body .publishing-panel { padding: 0; border-top: 0; }
 .studio-dialog-primary { width: 100%; }

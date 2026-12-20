@@ -49,3 +49,26 @@ test("applying a design keeps the author's map service and passes the Google key
   assert.equal(next.mapProvider, "google");
   assert.equal(next.googleMapsApiKey, "AIzaPublicKey");
 });
+
+test("a sample dated in the past moves forward by whole weeks, keeping its weekday and hour", () => {
+  const { upcomingSampleDateTime } = require("../assets/studio/preset-application.js");
+  const now = new Date(2026, 11, 20, 9, 0); // Sun 20 Dec 2026, local
+  // Sat 12 Sep 2026 18:30 → first Saturday at least four weeks out.
+  assert.equal(upcomingSampleDateTime("2026-09-12T18:30", now), "2027-01-23T18:30");
+  assert.equal(upcomingSampleDateTime("2026-09-12T14:00:00", now), "2027-01-23T14:00:00");
+  assert.equal(new Date("2027-01-23T00:00Z").getUTCDay(), 6);
+  // Already far enough ahead: untouched.
+  assert.equal(upcomingSampleDateTime("2027-06-05T12:00", now), "2027-06-05T12:00");
+  assert.equal(upcomingSampleDateTime("", now), "");
+  assert.equal(upcomingSampleDateTime("someday", now), "someday");
+});
+
+test("a date behind the author's clock is recognised as past", () => {
+  const { isPastDateTime } = require("../assets/studio/preset-application.js");
+  const now = new Date(2026, 11, 20, 9, 0);
+  assert.equal(isPastDateTime("2026-09-12T18:30", now), true);
+  assert.equal(isPastDateTime("2026-12-20T08:59", now), true);
+  assert.equal(isPastDateTime("2026-12-20T09:30", now), false);
+  assert.equal(isPastDateTime("", now), false);
+  assert.equal(isPastDateTime("someday", now), false);
+});

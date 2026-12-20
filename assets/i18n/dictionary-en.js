@@ -392,6 +392,7 @@
       shareDialogStrong: "only this browser can revoke the link",
       shareDialogTail: ", so come back here on this browser when you want to take it down.",
       shareDialogPanelLabel: "Publish a public link",
+      pastDateWarning: "This invitation's date has already passed. Check the date under 02 Content — a link published with a past date does not stay open for long.",
       shareDialogPrivacy: "An invitation with a date stays open until a week after that date. Without one, it stays open 7 days after it was last opened, and 30 days at the most. Taking it down sooner is something only this browser can do.",
       privacyLink: "Read the privacy policy",
       confirmReplyContact: "This item asks for a reply but has no contact or link. Download it without a way to reply?\nCancel to go back and add one.",
