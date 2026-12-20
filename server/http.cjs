@@ -9,6 +9,8 @@ const { clientIpFrom, getRequestOrigin } = require("./http/request-info.cjs");
 const { readBody } = require("./http/read-body.cjs");
 const { createMcpHandler } = require("./mcp/handler.cjs");
 const { renderInvitationPage } = require("./publishing/invitation-page.cjs");
+const { resolveMapLink } = require("./maps/link-resolver.cjs");
+const { hourBucket } = require("./storage/counter-buckets.cjs");
 const { mapRepositoryError, publishInvitation, refreshPublicationExpiry } = require("./publishing/use-case.cjs");
 const {
   DEFAULT_PUBLISHED_LANGUAGE,
@@ -185,6 +187,38 @@ const handleInvitationPage = async (req, res, repository, id, config) => {
   return true;
 };
 
+/* GET /api/map-link?url=… — see server/maps/link-resolver.cjs. Each lookup
+   costs up to a few outbound requests to NAVER or Google, so it is capped
+   per client per hour when a repository is there to count with. */
+const MAP_LINK_RATE_LIMIT_PER_HOUR = 60;
+const handleMapLink = async (req, res, repository, config, rawUrl) => {
+  if (req.method !== "GET") return sendError(res, 405, "METHOD_NOT_ALLOWED");
+  if (!rawUrl || String(rawUrl).length > 2048) return sendError(res, 400, "BAD_REQUEST");
+  if (repository && typeof repository.reserveQuota === "function") {
+    const now = nowFrom(config);
+    try {
+      await repository.reserveQuota({
+        key: `maplink:hour:${sha256(clientIpFrom(req, config))}:${hourBucket(now)}`,
+        limit: config.mapLinkRateLimitPerHour ?? MAP_LINK_RATE_LIMIT_PER_HOUR,
+        now,
+        expiresAt: new Date(now.getTime() + 2 * 60 * 60 * 1000),
+        errorCode: "RATE_LIMITED"
+      });
+    } catch (error) {
+      if (error?.code === "RATE_LIMITED") return json(res, 429, { error: { code: "RATE_LIMITED", message: "RATE_LIMITED" } });
+      // Counting is a guard, not the feature: a storage hiccup lets it through.
+    }
+  }
+  try {
+    const result = await resolveMapLink(rawUrl, { fetch: config.mapLinkFetch });
+    return json(res, 200, result);
+  } catch (error) {
+    if (error?.code === "INVALID_MAP_URL") return json(res, 400, { error: { code: "INVALID_MAP_URL", message: "INVALID_MAP_URL" } });
+    if (error?.code === "URL_LOCATION_UNAVAILABLE") return json(res, 422, { error: { code: "URL_LOCATION_UNAVAILABLE", message: "URL_LOCATION_UNAVAILABLE" } });
+    return json(res, 502, { error: { code: "SERVICE_UNAVAILABLE", message: "SERVICE_UNAVAILABLE" } });
+  }
+};
+
 const createHandler = ({ repository, config = {}, assistant = null } = {}) => {
   const report = createReporter(config.logSink);
   const mergedConfig = {
@@ -199,6 +233,9 @@ const createHandler = ({ repository, config = {}, assistant = null } = {}) => {
     const parsed = new URL(req.url || "/", "http://localhost");
     if (mcpHandler && (parsed.pathname === "/mcp" || parsed.pathname === "/api/mcp.js")) {
       return mcpHandler(req, res);
+    }
+    if (parsed.pathname === "/api/map-link" || parsed.pathname === "/api/map-link.js") {
+      return handleMapLink(req, res, repository, mergedConfig, req.query?.url || parsed.searchParams.get("url"));
     }
     const invitationId = req.query?.id || parsed.searchParams.get("id");
     const isGetLike = req.method === "GET" || req.method === "HEAD";

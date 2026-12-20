@@ -1534,6 +1534,18 @@ const loadNaverMaps = () => {
   return naverMapsPromise;
 };
 
+/* Where a pasted share link really points, asked of the studio's own
+   server (GET /api/map-link). A studio opened from plain static files has no
+   such endpoint; the lookup then fails and the link stays a button. */
+const expandMapLink = async (url) => {
+  const response = await fetch(`/api/map-link?url=${encodeURIComponent(url)}`, {
+    headers: { Accept: "application/json" },
+    cache: "no-store"
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+};
+
 const resolveMapFields = async ({ key, query, mapUrl, latitude, longitude, message, mapKey }) => {
   const normalizedQuery = String(query || "").trim();
   const version = (mapLookupVersions.get(key) || 0) + 1;
@@ -1549,7 +1561,7 @@ const resolveMapFields = async ({ key, query, mapUrl, latitude, longitude, messa
     const maps = hasUrl || !normalizedQuery
       ? null
       : provider === "google" ? await loadGoogleGeocoder() : await loadNaverMaps();
-    const coordinates = await MapLocation.resolve(maps, normalizedQuery, mapUrl, { provider });
+    const coordinates = await MapLocation.resolve(maps, normalizedQuery, mapUrl, { provider, expandLink: expandMapLink });
     if (mapLookupVersions.get(key) !== version) return;
     latitude.value = String(coordinates.latitude);
     longitude.value = String(coordinates.longitude);

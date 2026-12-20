@@ -1131,7 +1131,10 @@ test("standalone HTML draws Google maps through the real-URL map page, never in 
   assert.equal((html.match(/data-map-provider="google"/g) || []).length, 2);
   assert.match(html, /https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=Tour%20Eiffel/);
   assert.match(html, /https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=Le%20Jules%20Verne/);
-  assert.doesNotMatch(html, /map\.naver\.com\/p\/search/);
+  // The main button follows the provider; the guest's "open in app" row
+  // offers both services on purpose.
+  assert.doesNotMatch(html, /class="invite-map" href="https:\/\/map\.naver\.com/);
+  assert.match(html, /class="invite-map-app" data-service="naver"/);
 });
 
 test("the Google map page keeps one-finger scrolling and reports its state to the invitation", () => {
@@ -1163,8 +1166,10 @@ test("an author's own map link wins over the provider search link", () => {
     location: "Somewhere",
     mapUrl: "https://map.naver.com/?lat=37.5&lng=127"
   });
-  assert.match(html, /https:\/\/map\.naver\.com\/\?lat=37\.5&amp;lng=127/);
-  assert.doesNotMatch(html, /google\.com\/maps\/search\/\?api=1&amp;query=Somewhere/);
+  assert.match(html, /class="invite-map" href="https:\/\/map\.naver\.com\/\?lat=37\.5&amp;lng=127"/);
+  assert.doesNotMatch(html, /class="invite-map" href="https:\/\/www\.google\.com/);
+  // A NAVER link is also what the NAVER app button falls back to.
+  assert.match(html, /data-service="naver" href="https:\/\/map\.naver\.com\/\?lat=37\.5&amp;lng=127"/);
 });
 
 test("the NAVER map page reports authorization failures to the invitation", () => {
@@ -1386,4 +1391,47 @@ test("the art index is small enough to load on every page", () => {
   // The inlined module is ~1.5MB. Pages must not carry it to show one picture.
   assert.ok(index < 8 * 1024, `index is ${index} bytes`);
   assert.ok(inlined > 64 * index);
+});
+
+
+test("the guest gets NAVER Map and Google Maps buttons that launch the apps", () => {
+  const targets = InvitationCore.buildMapAppTargets({ mapLatitude: 37.5741694, mapLongitude: 126.9916905 }, "살롱순라");
+  assert.equal(targets.naver.web, "https://map.naver.com/p/search/%EC%82%B4%EB%A1%B1%EC%88%9C%EB%9D%BC");
+  assert.equal(targets.naver.app, "nmap://place?lat=37.5741694&lng=126.9916905&name=%EC%82%B4%EB%A1%B1%EC%88%9C%EB%9D%BC&appname=invitation-maker");
+  assert.equal(targets.google.web, "https://www.google.com/maps/search/?api=1&query=37.5741694%2C126.9916905");
+
+  const byName = InvitationCore.buildMapAppTargets({ mapLatitude: null, mapLongitude: null }, "Seoul Forest");
+  assert.equal(byName.naver.app, "nmap://search?query=Seoul%20Forest&appname=invitation-maker");
+  assert.equal(byName.google.web, "https://www.google.com/maps/search/?api=1&query=Seoul%20Forest");
+
+  assert.equal(InvitationCore.buildMapAppTargets({ mapLatitude: null, mapLongitude: null }, ""), null);
+  assert.equal(InvitationCore.renderMapAppLinks({}, "", "ko"), "");
+});
+
+test("a pasted share link from either service becomes that service's button", () => {
+  const naver = InvitationCore.buildMapAppTargets({ mapUrl: "https://naver.me/5abcDEF", mapLatitude: null, mapLongitude: null }, "카페");
+  assert.equal(naver.naver.web, "https://naver.me/5abcDEF");
+  assert.match(naver.google.web, /query=%EC%B9%B4%ED%8E%98/);
+  const google = InvitationCore.buildMapAppTargets({ mapUrl: "https://maps.app.goo.gl/AbC123", mapLatitude: null, mapLongitude: null }, "");
+  assert.equal(google.google.web, "https://maps.app.goo.gl/AbC123");
+  assert.equal(google.naver, null);
+  // A look-alike host is not either service.
+  const fake = InvitationCore.buildMapAppTargets({ mapUrl: "https://naver.me.evil.test/x", mapLatitude: null, mapLongitude: null }, "");
+  assert.equal(fake, null);
+});
+
+test("a standalone invitation rewrites the app buttons to intents only on Android", () => {
+  const html = buildStandaloneHtml({ location: "Seoul Forest", mapEnabled: false }, { language: "ko" });
+  assert.match(html, /class="invite-map-app" data-service="naver" href="https:\/\/map\.naver\.com\/p\/search\/Seoul%20Forest"[^>]*data-android-package="com\.nhn\.android\.nmap"/);
+  assert.match(html, /data-service="google"[^>]*data-android-package="com\.google\.android\.apps\.maps"/);
+  assert.match(html, /if \(!\/Android\/i\.test\(navigator\.userAgent/);
+  assert.match(html, /S\.browser_fallback_url=/);
+});
+
+test("every inline script in a standalone invitation parses", () => {
+  const vm = require("node:vm");
+  const html = buildStandaloneHtml({ location: "Seoul Forest", dateTime: "2027-01-23T18:30", timeZone: "Asia/Seoul", mapEnabled: true, mapLatitude: 37.54, mapLongitude: 127.04, naverMapClientId: "id" }, { language: "ko" });
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+  assert.ok(scripts.length >= 2);
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source), source.slice(0, 120));
 });

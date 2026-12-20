@@ -343,6 +343,8 @@
       mapRegionLabel: "Map of the venue",
       openMap: "Open in maps",
       openMainMap: "Open the venue in maps",
+      openNaverMap: "NAVER Map",
+      openGoogleMap: "Google Maps",
       addToCalendar: "Add to calendar",
       addToGoogleCalendar: "Google Calendar",
       contactCall: "Call",
