@@ -132,7 +132,7 @@ The publication manager is a separate local Node service and is not included in 
 | `PUBLISH_EXPIRY_REFRESH_HOURS` | `6` | Minimum expiry movement before a read is allowed to write. |
 | `PUBLISH_RATE_LIMIT_PER_HOUR` | `10` | Per-client publication rate ceiling. |
 | `PUBLISH_TOTAL_DAILY_LIMIT` | `100` | Service-wide daily publication ceiling. |
-| `PUBLISH_LIFETIME_LIMIT` | `1000` | Cumulative publication ceiling, not restored on deletion. |
+| `PUBLISH_MONTHLY_LIMIT` | `1000` | Service-wide publications per calendar month (UTC). Resets on the 1st; revoking a link with its management token returns its slot to the month it was published in. An operator revoke from the admin does not. `0` disables it. Replaces the retired `PUBLISH_LIFETIME_LIMIT`, which is now ignored. |
 | `PUBLISH_ALLOWED_ORIGIN` | unset | Set the exact HTTPS maker origin in production, especially behind a TLS-terminating proxy. |
 | `PUBLISH_TRUST_PROXY` | `false` | Only enable behind a trusted proxy that controls forwarded client-IP headers. |
 | `HOST` / `PORT` | `127.0.0.1` / `4173` | Standalone listener. |

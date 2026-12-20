@@ -49,7 +49,7 @@ const refreshPublicationExpiry = async ({ record, repository, config = {}, now =
 const mapRepositoryError = (error) => {
   const code = error?.code || "REPOSITORY_UNAVAILABLE";
   if (code === "IDEMPOTENCY_CONFLICT") return [409, code];
-  if (["RATE_LIMIT", "TOTAL_DAILY_LIMIT", "LIFETIME_LIMIT"].includes(code)) return [429, code];
+  if (["RATE_LIMIT", "TOTAL_DAILY_LIMIT", "MONTHLY_LIMIT"].includes(code)) return [429, code];
   return [503, "REPOSITORY_UNAVAILABLE"];
 };
 

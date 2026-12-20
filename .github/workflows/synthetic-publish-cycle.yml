@@ -10,16 +10,13 @@ name: Synthetic publish cycle
 # read path can retrieve the same marker. This does not prove that the admin
 # uses the same database, or that previously published invitations still exist.
 #
-# WHY WEEKLY AND NOT HOURLY
+# WHAT IT COSTS
 #
-# A successful publish permanently spends one unit of PUBLISH_LIFETIME_LIMIT
-# (default 1000) that every real user shares. Revoking does not give it back:
-# releaseCounter() is only called on the rollback path of a *failed* publish,
-# and remove() never calls it. So the cadence is a budget decision, not a
-# latency decision:
-#
-#     daily  -> 365 of 1000 lifetime units per year (36.5%). Not acceptable.
-#     weekly ->  52 of 1000 lifetime units per year (5.2%). Acceptable.
+# A successful publish takes one slot of PUBLISH_TOTAL_DAILY_LIMIT (default
+# 100) and one of PUBLISH_MONTHLY_LIMIT (default 1000), both shared with real
+# users. The revoke step returns the monthly slot; the daily one expires on its
+# own. The weekly cadence was chosen when every run spent a unit of a lifetime
+# cap forever; it remains a cheap default.
 #
 # Parking one long-lived canary instead is not possible either: every
 # publication is capped at createdAt + PUBLISH_MAX_LIFETIME_DAYS (30), so it
@@ -77,9 +74,8 @@ jobs:
               echo "did not publish anything and did not spend any quota."
               echo
               echo "This is a clean skip, not a failure. Set the secret to any non-empty value"
-              echo "to enable the weekly publish -> read back -> revoke canary. Each successful"
-              echo "run permanently consumes one of the service's \`PUBLISH_LIFETIME_LIMIT\`"
-              echo "publishes (default 1000), which revoking does not return."
+              echo "to enable the weekly publish -> read back -> revoke canary. Each run takes"
+              echo "one slot of the shared daily quota; the revoke returns its monthly slot."
             } >> "$GITHUB_STEP_SUMMARY"
             echo "SYNTHETIC_PUBLISH_OPT_IN is not set; skipping the publish cycle."
           else

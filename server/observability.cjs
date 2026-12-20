@@ -4,7 +4,18 @@ const { randomUUID } = require('node:crypto');
 // Do not add Error.message/stack, request URLs, headers or database objects.
 const createReporter = (sink = (line) => console.error(line)) => (input = {}) => {
   try {
-    const event = input.event === 'expiry_refresh_failed' ? 'expiry_refresh_failed' : 'server_error';
+    const event = ['expiry_refresh_failed', 'quota_near_limit'].includes(input.event) ? input.event : 'server_error';
+    if (event === 'quota_near_limit') {
+      // Closed vocabulary like everything else here: a counter kind, a
+      // threshold and the configured limit. Never the bucket key or a count
+      // tied to a client.
+      const record = { timestamp: new Date().toISOString(), event, level: 'warn', service: 'public' };
+      if (['publish_day', 'publish_month', 'assist_day'].includes(input.counter)) record.counter = input.counter;
+      if ([80, 95, 100].includes(input.percent)) record.percent = input.percent;
+      if (Number.isInteger(input.limit) && input.limit > 0) record.limit = input.limit;
+      sink(JSON.stringify(record));
+      return;
+    }
     const record = {
       timestamp: new Date().toISOString(),
       event,

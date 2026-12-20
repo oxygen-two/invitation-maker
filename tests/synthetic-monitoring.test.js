@@ -455,7 +455,7 @@ test("a publish refused for quota reports which shared limit was hit and skips t
     "POST /api/invitations": {
       status: 429,
       headers: { "content-type": "application/json; charset=utf-8" },
-      body: JSON.stringify(errorBody("LIFETIME_LIMIT"))
+      body: JSON.stringify(errorBody("MONTHLY_LIMIT"))
     }
   });
   const outcome = await runPublishCycle({ request: deployment.request });
@@ -471,7 +471,7 @@ test("a publish refused for quota reports which shared limit was hit and skips t
 
 test("describeQuotaRefusal only speaks for 429 and names each shared limit", () => {
   assert.equal(describeQuotaRefusal(503, "REPOSITORY_UNAVAILABLE"), null);
-  assert.ok(describeQuotaRefusal(429, "LIFETIME_LIMIT").includes("never released"));
+  assert.ok(describeQuotaRefusal(429, "MONTHLY_LIMIT").includes("this month"));
   assert.ok(describeQuotaRefusal(429, "TOTAL_DAILY_LIMIT").includes("turned away today"));
   assert.ok(describeQuotaRefusal(429, "RATE_LIMIT").includes("hourly allowance"));
   assert.ok(describeQuotaRefusal(429, undefined).includes("unknown code"));

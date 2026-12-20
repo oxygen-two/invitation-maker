@@ -1,5 +1,5 @@
 const { MongoClient } = require("mongodb");
-const { hourBucket, dayBucket } = require("./counter-buckets.cjs");
+const { hourBucket, dayBucket, monthBucket } = require("./counter-buckets.cjs");
 
 const errorWithCode = (code) => Object.assign(new Error(code), { code });
 
@@ -22,6 +22,9 @@ const liveExpiryFilter = (now) => ({
 const counterExpiry = (key, now) => {
   if (key.startsWith("hour:")) return new Date(now.getTime() + 2 * 60 * 60 * 1000);
   if (key.startsWith("day:")) return new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
+  // A month bucket must outlive its month (up to 31 days) so a revoke late in
+  // the month can still find it; 62 days covers that with room to spare.
+  if (key.startsWith("month:")) return new Date(now.getTime() + 62 * 24 * 60 * 60 * 1000);
   return null;
 };
 
@@ -32,7 +35,11 @@ const createMongoPublicationsRepository = ({
   countersCollectionName = "publishing_counters",
   rateLimitPerHour = 10,
   totalDailyLimit = 100,
-  lifetimeLimit = 1000
+  monthlyLimit = 1000,
+  // Called with { key, count, limit } after every successful reservation, so
+  // the caller can warn before a service-wide quota runs out. Never awaited
+  // and never allowed to fail the reservation.
+  onQuotaUsage = null
 } = {}) => {
   let client = null;
   let setupPromise = null;
@@ -109,15 +116,20 @@ const createMongoPublicationsRepository = ({
       throw error;
     });
     if (!result) throw errorWithCode(errorCode);
+    if (typeof onQuotaUsage === "function") {
+      try { onQuotaUsage({ key, count: result.count, limit }); } catch { /* alerts never fail a reservation */ }
+    }
     return key;
   };
 
+  // Never below zero: a release can race a bucket that already expired and was
+  // recreated, and a negative count would hand out extra slots.
   const releaseQuota = async (key) => {
     if (!key) return;
-    await (await counters()).updateOne({ key }, { $inc: { count: -1 } });
+    await (await counters()).updateOne({ key, count: { $gt: 0 } }, { $inc: { count: -1 } });
   };
 
-  const publishingErrorCode = (key) => (key.startsWith("hour:") ? "RATE_LIMIT" : key.startsWith("day:") ? "TOTAL_DAILY_LIMIT" : "LIFETIME_LIMIT");
+  const publishingErrorCode = (key) => (key.startsWith("hour:") ? "RATE_LIMIT" : key.startsWith("day:") ? "TOTAL_DAILY_LIMIT" : "MONTHLY_LIMIT");
   const reserveCounter = (key, limit, now) => reserveQuota({ key, limit, now, expiresAt: counterExpiry(key, now), errorCode: publishingErrorCode(key) });
   const releaseCounter = releaseQuota;
 
@@ -143,7 +155,8 @@ const createMongoPublicationsRepository = ({
       try {
         reserved.push(await reserveCounter(`hour:${input.clientKeyHash}:${hourBucket(now)}`, rateLimitPerHour, now));
         reserved.push(await reserveCounter(`day:${dayBucket(now)}`, totalDailyLimit, now));
-        reserved.push(await reserveCounter("lifetime", lifetimeLimit, now));
+        const monthKey = `month:${monthBucket(now)}`;
+        reserved.push(await reserveCounter(monthKey, monthlyLimit, now));
 
         await invitations.insertOne({
           id,
@@ -157,7 +170,11 @@ const createMongoPublicationsRepository = ({
           clientKeyHash: input.clientKeyHash,
           createdAt: now,
           expiresAt: input.expiresAt || null,
-          expiresAtDate: input.expiresAt ? new Date(input.expiresAt) : null
+          expiresAtDate: input.expiresAt ? new Date(input.expiresAt) : null,
+          // The monthly bucket this publication was counted in, so a revoke
+          // can give the slot back. Absent on records published before the
+          // monthly limit, and null when the limit is disabled.
+          quotaMonthKey: monthlyLimit > 0 ? monthKey : null
         });
         return { id, expiresAt: input.expiresAt || null };
       } catch (error) {
@@ -234,9 +251,17 @@ const createMongoPublicationsRepository = ({
     return result.modifiedCount === 1;
   };
 
+  // Revoking returns the publication's monthly slot. Only the monthly bucket:
+  // the hourly and daily counters are abuse guards and keep counting what was
+  // actually published. A bucket from an earlier month has expired or no
+  // longer limits anyone, so releasing it is harmless.
   const remove = async ({ id, tokenHash }) => {
-    const result = await (await collection()).deleteOne({ id, tokenHash });
-    return result.deletedCount === 1;
+    const removed = await (await collection()).findOneAndDelete({ id, tokenHash }, { projection: { quotaMonthKey: 1 } });
+    if (!removed) return false;
+    if (removed.quotaMonthKey) {
+      try { await releaseQuota(removed.quotaMonthKey); } catch { /* the link is already gone; a lost slot is not an error */ }
+    }
+    return true;
   };
 
   const close = async () => {

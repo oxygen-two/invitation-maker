@@ -21,7 +21,7 @@ const repository = createMongoPublicationsRepository({
   dbName,
   rateLimitPerHour: 5,
   totalDailyLimit: 2,
-  lifetimeLimit: 2
+  monthlyLimit: 2
 });
 
 (async () => {
@@ -56,7 +56,7 @@ const repository = createMongoPublicationsRepository({
       dbName,
           rateLimitPerHour: 5,
       totalDailyLimit: 2,
-      lifetimeLimit: 2
+      monthlyLimit: 2
     });
     assert.equal((await restarted.get(first.id)).invitation.title, "Mongo verification");
     await restarted.close();
