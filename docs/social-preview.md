@@ -30,8 +30,22 @@ References:
 - https://devtalk.kakao.com/t/scrap-url/116202
 - https://developers.facebook.com/tools/debug/
 
-Scope: homepage service sharing only. IndexedDB viewer links cannot expose local
-data to social crawlers. Individual invitation previews require a public HTML URL
-with its own static/server-rendered metadata and a publicly accessible image.
+## Published invitation links
+
+`/i/<id>` is served by the publishing function (`vercel.json` rewrites it to
+`/api/invitations.js?view=page&id=<id>`), which writes the invitation's own
+`og:title` (its title) and `og:description` (date and place, or the subtitle)
+into `shared.html` before sending it — see
+`server/publishing/invitation-page.cjs`. The image is the same brand PNG as the
+homepage, because template art is WebP and authors' photos are inline data,
+neither of which messenger crawlers reliably show. URL tags (`og:url`,
+`og:image`) are written only when `PUBLIC_BASE_URL` or `PUBLISH_ALLOWED_ORIGIN`
+is set; the Host header is never trusted to build them.
+
+The lookup does not refresh the sliding expiry and gives up after 1.5 s, and a
+missing or expired invitation gets the plain shell, which shows the guest the
+error itself. The page stays `noindex`.
+
+IndexedDB viewer links cannot expose local data to social crawlers.
 Actual Kakao/Facebook card rendering and cache refresh are separate from local
 metadata/image checks and must not be reported as verified without observing them.
