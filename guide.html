@@ -1,19 +1,22 @@
 <!doctype html>
 <!-- The user guide. Static, crawlable, and never redirects. -->
-<html lang="ko" data-i18n-title="site.meta.guideTitle">
+<html lang="ko" data-i18n-default="ko" data-i18n-title="site.meta.guideTitle">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f7f7f4">
   <meta name="theme-color" content="#15181a" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="index, follow">
-  <meta name="description" data-i18n-attr="content:site.meta.guideDescription" content="디자인 고르기, 내용 채우기, 완성 방식 세 가지, 내 데이터가 저장되는 곳까지 한 페이지에.">
+  <meta name="description" data-i18n-attr="content:site.meta.guideDescription" content="모바일 초대장을 만드는 세 단계와 링크·파일로 보내는 방법, 공개 링크가 만료되는 시점, 자주 묻는 질문을 한 페이지에 정리했어요.">
   <link rel="canonical" href="https://invitation-maker-one.vercel.app/guide">
+  <link rel="alternate" hreflang="ko" href="https://invitation-maker-one.vercel.app/guide">
+  <link rel="alternate" hreflang="en" href="https://invitation-maker-one.vercel.app/en/guide">
+  <link rel="alternate" hreflang="x-default" href="https://invitation-maker-one.vercel.app/en/guide">
   <meta property="og:type" content="website">
   <meta property="og:locale" data-i18n-attr="content:meta.ogLocale" content="ko_KR">
   <meta property="og:site_name" content="Invitation Studio">
-  <meta property="og:title" data-i18n-attr="content:site.meta.guideTitle" content="사용법 · Invitation Studio">
-  <meta property="og:description" data-i18n-attr="content:site.meta.guideDescription" content="디자인 고르기, 내용 채우기, 완성 방식 세 가지, 내 데이터가 저장되는 곳까지 한 페이지에.">
+  <meta property="og:title" data-i18n-attr="content:site.meta.guideTitle" content="모바일 초대장 만드는 방법 · Invitation Studio">
+  <meta property="og:description" data-i18n-attr="content:site.meta.guideDescription" content="모바일 초대장을 만드는 세 단계와 링크·파일로 보내는 방법, 공개 링크가 만료되는 시점, 자주 묻는 질문을 한 페이지에 정리했어요.">
   <meta property="og:url" content="https://invitation-maker-one.vercel.app/guide">
   <meta property="og:image" content="https://invitation-maker-one.vercel.app/assets/media/social-preview-v1.png">
   <meta property="og:image:type" content="image/png">
@@ -21,11 +24,13 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" data-i18n-attr="content:meta.ogImageAlt" content="봉투 로고와 Invitation Studio — 작은 초대, 소중한 순간">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" data-i18n-attr="content:site.meta.guideTitle" content="사용법 · Invitation Studio">
-  <meta name="twitter:description" data-i18n-attr="content:site.meta.guideDescription" content="디자인 고르기, 내용 채우기, 완성 방식 세 가지, 내 데이터가 저장되는 곳까지 한 페이지에.">
+  <meta name="twitter:title" data-i18n-attr="content:site.meta.guideTitle" content="모바일 초대장 만드는 방법 · Invitation Studio">
+  <meta name="twitter:description" data-i18n-attr="content:site.meta.guideDescription" content="모바일 초대장을 만드는 세 단계와 링크·파일로 보내는 방법, 공개 링크가 만료되는 시점, 자주 묻는 질문을 한 페이지에 정리했어요.">
   <meta name="twitter:image" content="https://invitation-maker-one.vercel.app/assets/media/social-preview-v1.png">
-  <title>사용법 · Invitation Studio</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E%F0%9F%92%8C%3C/text%3E%3C/svg%3E">
+  <title>모바일 초대장 만드는 방법 · Invitation Studio</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" href="/assets/media/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/media/icon-192.png">
   <link rel="stylesheet" href="/assets/site/site.css">
   <!-- The engine sets <html lang> and the title in <head>. Body copy is
        translated by site.js as soon as the document is parsed, so an
@@ -198,7 +203,7 @@
   </main>
   <footer class="site-footer">
     <span data-i18n="site.footer.brand">INVITATION STUDIO</span>
-    <nav aria-label="바닥글 링크" data-i18n-attr="aria-label:site.footer.navLabel"><a href="/welcome" data-i18n="site.footer.about">소개</a><a href="/guide" data-i18n="site.footer.guide">사용법</a><a href="/guide#data" data-i18n="site.footer.data">내 데이터</a><a href="/privacy" data-i18n="site.footer.privacy">개인정보처리방침</a><a href="/terms" data-i18n="site.footer.terms">이용약관</a></nav>
+    <nav aria-label="바닥글 링크" data-i18n-attr="aria-label:site.footer.navLabel"><a href="/welcome" data-i18n="site.footer.about">소개</a><a href="/guide" data-i18n="site.footer.guide">사용법</a><a href="/guide#data" data-i18n="site.footer.data">내 데이터</a><a href="/privacy" data-i18n="site.footer.privacy">개인정보처리방침</a><a href="/terms" data-i18n="site.footer.terms">이용약관</a><a href="/en" hreflang="en" lang="en">English</a></nav>
     <span class="site-footer-note" data-i18n="site.footer.note">작은 초대, 소중한 순간.</span>
   </footer>
   <!-- Analytics first, and error-reporting.js immediately after it, because a

@@ -125,7 +125,8 @@
     if (/viewer\.html$/.test(pathname)) return "viewer";
     if (pathname === "/studio" || /studio\.html$/.test(pathname)) return "studio";
     if (pathname === "" || pathname === "/" || pathname === "/welcome" || /(^|\/)index\.html$/.test(pathname)) return "landing";
-    if (pathname === "/guide" || /guide\.html$/.test(pathname)) return "guide";
+    if (pathname === "/en" || pathname === "/en.html") return "landing";
+    if (pathname === "/en/guide" || pathname === "/guide" || /guide\.html$/.test(pathname)) return "guide";
     if (pathname === "/sample" || /sample\.html$/.test(pathname)) return "sample";
     if (pathname === "/privacy" || /privacy\.html$/.test(pathname)) return "privacy";
     if (pathname === "/terms" || /terms\.html$/.test(pathname)) return "terms";

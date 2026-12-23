@@ -18,7 +18,7 @@ const MIME_TYPES = Object.freeze({
 
 // Clean URLs. Keep this list identical to the `routes` in vercel.json so a
 // page that works under `npm start` also works in production.
-const CLEAN_URLS = Object.freeze({ "/": "/index.html", "": "/index.html", "/welcome": "/index.html", "/studio": "/studio.html", "/guide": "/guide.html", "/sample": "/sample.html", "/privacy": "/privacy.html", "/terms": "/terms.html" });
+const CLEAN_URLS = Object.freeze({ "/": "/index.html", "": "/index.html", "/welcome": "/index.html", "/studio": "/studio.html", "/guide": "/guide.html", "/sample": "/sample.html", "/privacy": "/privacy.html", "/terms": "/terms.html", "/en": "/en.html", "/en/guide": "/en-guide.html", "/wedding": "/wedding.html", "/first-birthday": "/first-birthday.html", "/birthday": "/birthday.html", "/hwangap": "/hwangap.html" });
 
 const staticFileFor = (staticRoot, requestPath) => {
   let decoded;
@@ -35,6 +35,7 @@ const staticFileFor = (staticRoot, requestPath) => {
     /^\/[0-9A-Za-z_-][0-9A-Za-z_.-]*\.html$/.test(decoded)
     || /^\/assets\/[0-9A-Za-z_./-]+\.(?:css|js|json|png|webp|jpe?g|svg|ico)$/.test(decoded)
     || decoded === "/invitation-data.json"
+    || decoded === "/favicon.ico"
     || decoded === "/robots.txt"
     || decoded === "/sitemap.xml"
   )) return null;

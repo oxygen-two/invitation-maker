@@ -110,28 +110,51 @@
     return null;
   };
 
+  /* What the page itself says about its language, on <html>:
+
+     data-i18n-lang="en"     this URL IS the English page (/en). Nothing about
+                             the visitor changes it; the other language has a
+                             URL of its own.
+     data-i18n-default="ko"  this URL is Korean unless the visitor asked
+                             otherwise. The browser's language is not asking.
+
+     Both exist for search. Googlebot renders with an en-US browser, so a
+     search page that follows navigator.languages is indexed in English at its
+     Korean address. See docs/seo.md. */
+  const readPageLanguage = (attribute) =>
+    normalizeLanguage(root.document?.documentElement?.getAttribute?.(attribute));
+
   /* Resolution order, highest first:
 
+     0. The page's own fixed language, where it declares one (see above).
      1. ?lang= in the URL. An explicit instruction attached to THIS page view.
         It is honoured but never written to storage, which is the whole point:
         a link someone shares can show you their language for one visit and
         still leave the choice you made on this device exactly as you left it.
      2. The stored override. The only thing the switcher writes, so it is the
         only signal that represents a decision this person actually made here.
-     3. navigator.languages, first supported entry. The visitor's own
+     3. The page's declared default, where it has one. Stops here: such a
+        page never consults the browser.
+     4. navigator.languages, first supported entry. The visitor's own
         browser-level preference — the best guess available before they
         have told us anything.
-     4. Korean. The product's home language; Korean invitation convention is
+     5. Korean. The product's home language; Korean invitation convention is
         what the templates are designed around.
 
      Returned as {language, source} so callers can behave differently for a
      transient URL choice than for a remembered one. */
   const resolve = ({ search, stored, navigatorLanguages } = {}) => {
+    const fixed = readPageLanguage("data-i18n-lang");
+    if (fixed) return { language: fixed, source: "page" };
+
     const fromQuery = readQueryLanguage(search);
     if (fromQuery) return { language: fromQuery, source: "query" };
 
     const fromStorage = stored === undefined ? readStoredLanguage() : normalizeLanguage(stored);
     if (fromStorage) return { language: fromStorage, source: "stored" };
+
+    const pageDefault = readPageLanguage("data-i18n-default");
+    if (pageDefault) return { language: pageDefault, source: "page" };
 
     const fromNavigator = readNavigatorLanguage(navigatorLanguages);
     if (fromNavigator) return { language: fromNavigator, source: "navigator" };

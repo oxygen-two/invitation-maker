@@ -3,7 +3,7 @@
      studio before is sent to /studio by the inline script below, before any
      stylesheet loads. "/welcome" is the same document without that redirect.
      Crawlers have no localStorage and always see this page. -->
-<html lang="ko" data-i18n-title="site.meta.landingTitle">
+<html lang="ko" data-i18n-default="ko" data-i18n-title="site.meta.landingTitle">
 <head>
   <meta charset="utf-8">
   <script>
@@ -20,18 +20,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f7f7f4">
   <meta name="theme-color" content="#15181a" media="(prefers-color-scheme: dark)">
-  <meta name="description" data-i18n-attr="content:site.meta.landingDescription" content="회원가입 없이 디자인을 고르고 내용을 채워, 파일이나 링크로 보내는 무료 모바일 초대장.">
+  <meta name="description" data-i18n-attr="content:site.meta.landingDescription" content="회원가입 없이 무료로 모바일 초대장을 만드세요. 청첩장, 돌잔치, 생일, 환갑, 모임 디자인을 고르고 내용을 채워 링크나 파일로 바로 보낼 수 있어요.">
   <!-- Ownership proofs for the two search consoles this site is registered
        with. Both are re-checked periodically rather than once, so deleting
        either tag silently drops that verification and the reports with it. -->
   <meta name="google-site-verification" content="k0bGP9otm9hmWB_sAZmrRd4dF6ClSKZCx5s_IkHjVeM">
   <meta name="naver-site-verification" content="323c12e50a81986273c33141f5fcdf9cae3c2ef6">
   <link rel="canonical" href="https://invitation-maker-one.vercel.app/">
+  <link rel="alternate" hreflang="ko" href="https://invitation-maker-one.vercel.app/">
+  <link rel="alternate" hreflang="en" href="https://invitation-maker-one.vercel.app/en">
+  <link rel="alternate" hreflang="x-default" href="https://invitation-maker-one.vercel.app/en">
   <meta property="og:type" content="website">
   <meta property="og:locale" data-i18n-attr="content:meta.ogLocale" content="ko_KR">
   <meta property="og:site_name" content="Invitation Studio">
-  <meta property="og:title" data-i18n-attr="content:site.meta.landingTitle" content="Invitation Studio · 작은 초대, 소중한 순간">
-  <meta property="og:description" data-i18n-attr="content:site.meta.landingDescription" content="회원가입 없이 디자인을 고르고 내용을 채워, 파일이나 링크로 보내는 무료 모바일 초대장.">
+  <meta property="og:title" data-i18n-attr="content:site.meta.landingTitle" content="무료 모바일 초대장 만들기 · Invitation Studio">
+  <meta property="og:description" data-i18n-attr="content:site.meta.landingDescription" content="회원가입 없이 무료로 모바일 초대장을 만드세요. 청첩장, 돌잔치, 생일, 환갑, 모임 디자인을 고르고 내용을 채워 링크나 파일로 바로 보낼 수 있어요.">
   <meta property="og:url" content="https://invitation-maker-one.vercel.app/">
   <meta property="og:image" content="https://invitation-maker-one.vercel.app/assets/media/social-preview-v1.png">
   <meta property="og:image:type" content="image/png">
@@ -39,8 +42,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" data-i18n-attr="content:meta.ogImageAlt" content="봉투 로고와 Invitation Studio — 작은 초대, 소중한 순간">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" data-i18n-attr="content:site.meta.landingTitle" content="Invitation Studio · 작은 초대, 소중한 순간">
-  <meta name="twitter:description" data-i18n-attr="content:site.meta.landingDescription" content="회원가입 없이 디자인을 고르고 내용을 채워, 파일이나 링크로 보내는 무료 모바일 초대장.">
+  <meta name="twitter:title" data-i18n-attr="content:site.meta.landingTitle" content="무료 모바일 초대장 만들기 · Invitation Studio">
+  <meta name="twitter:description" data-i18n-attr="content:site.meta.landingDescription" content="회원가입 없이 무료로 모바일 초대장을 만드세요. 청첩장, 돌잔치, 생일, 환갑, 모임 디자인을 고르고 내용을 채워 링크나 파일로 바로 보낼 수 있어요.">
   <meta name="twitter:image" content="https://invitation-maker-one.vercel.app/assets/media/social-preview-v1.png">
   <meta name="twitter:image:alt" data-i18n-attr="content:meta.twitterImageAlt" content="봉투 로고와 Invitation Studio — 작은 초대, 소중한 순간">
   <!-- Served in the default language, then corrected. A crawler that runs no
@@ -70,8 +73,19 @@
     }
   }
   </script>
-  <title>Invitation Studio · 작은 초대, 소중한 순간</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E%F0%9F%92%8C%3C/text%3E%3C/svg%3E">
+  <!-- The site name Google shows above a result. Only the root may declare it. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Invitation Studio",
+    "url": "https://invitation-maker-one.vercel.app/"
+  }
+  </script>
+  <title>무료 모바일 초대장 만들기 · Invitation Studio</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" href="/assets/media/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/media/icon-192.png">
   <link rel="stylesheet" href="/assets/site/site.css">
   <!-- The engine sets <html lang> and the title in <head>. Body copy is
        translated by site.js as soon as the document is parsed, so an
@@ -179,7 +193,7 @@
   <main id="main" tabindex="-1">
     <section class="hero">
       <div>
-        <p class="eyebrow" data-i18n="site.landing.hero.eyebrow">회원가입 없음 · 무료</p>
+        <p class="eyebrow" data-i18n="site.landing.hero.eyebrow">무료 모바일 초대장 · 회원가입 없음</p>
         <h1 data-i18n="site.landing.hero.title">작은 초대, 소중한 순간.</h1>
         <p class="lead" data-i18n="site.landing.hero.lead">디자인을 고르고, 내용을 채우고, 파일이나 링크로 보내세요.</p>
         <div class="actions">
@@ -220,6 +234,14 @@
         </div>
       </div>
       <div class="actions"><a class="site-cta secondary" href="/studio" data-site-event="landing_cta_clicked" data-site-placement="gallery" data-i18n="site.landing.gallery.cta">디자인 전체 보기</a></div>
+      <!-- ko-only: the occasion pages exist in Korean, so /en leaves this out. -->
+      <ul class="toc occasion-links">
+        <li><a href="/wedding" data-i18n="site.landing.occasions.wedding">모바일 청첩장</a></li>
+        <li><a href="/first-birthday" data-i18n="site.landing.occasions.firstBirthday">돌잔치 초대장</a></li>
+        <li><a href="/birthday" data-i18n="site.landing.occasions.birthday">생일 초대장</a></li>
+        <li><a href="/hwangap" data-i18n="site.landing.occasions.hwangap">환갑 초대장</a></li>
+      </ul>
+      <!-- /ko-only -->
     </section>
     <section aria-labelledby="trust-title">
       <p class="eyebrow" data-i18n="site.landing.trust.eyebrow">PEACE OF MIND</p>
@@ -240,7 +262,7 @@
   </main>
   <footer class="site-footer">
     <span data-i18n="site.footer.brand">INVITATION STUDIO</span>
-    <nav aria-label="바닥글 링크" data-i18n-attr="aria-label:site.footer.navLabel"><a href="/welcome" data-i18n="site.footer.about">소개</a><a href="/guide" data-i18n="site.footer.guide">사용법</a><a href="/guide#data" data-i18n="site.footer.data">내 데이터</a><a href="/privacy" data-i18n="site.footer.privacy">개인정보처리방침</a><a href="/terms" data-i18n="site.footer.terms">이용약관</a></nav>
+    <nav aria-label="바닥글 링크" data-i18n-attr="aria-label:site.footer.navLabel"><a href="/welcome" data-i18n="site.footer.about">소개</a><a href="/guide" data-i18n="site.footer.guide">사용법</a><a href="/guide#data" data-i18n="site.footer.data">내 데이터</a><a href="/privacy" data-i18n="site.footer.privacy">개인정보처리방침</a><a href="/terms" data-i18n="site.footer.terms">이용약관</a><a href="/en" hreflang="en" lang="en">English</a></nav>
     <span class="site-footer-note" data-i18n="site.footer.note">작은 초대, 소중한 순간.</span>
   </footer>
   <!-- Analytics first, and error-reporting.js immediately after it, because a

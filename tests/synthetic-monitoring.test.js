@@ -152,7 +152,7 @@ test("a robots.txt that stopped disallowing /i/ fails", async () => {
 
 test("a truncated sitemap fails on unbalanced tags", async () => {
   const results = await runAgainst(
-    // The sitemap now lists three <url> entries (/, /guide, /studio), so
+    // The sitemap lists several <url> entries, so
     // every </url> close tag has to go to still prove 0 closes against N opens.
     withPatchedBody("GET /sitemap.xml", (body) => body.replace("</urlset>", "").replace(/<\/url>/g, ""))
   );
