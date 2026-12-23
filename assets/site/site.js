@@ -11,7 +11,14 @@
       .map(({ language, label }) => `<option value="${escapeHtml(language)}">${escapeHtml(label)}</option>`)
       .join("");
     select.value = I18n.getLanguage();
-    select.addEventListener("change", () => { I18n.setLanguage(select.value); });
+    /* A page with a fixed language (/en) cannot become the other one in place:
+       its address would then be lying. It remembers the choice and goes to its
+       counterpart instead. */
+    const { i18nLang, i18nAlternate } = root.document.documentElement?.dataset || {};
+    select.addEventListener("change", () => {
+      I18n.setLanguage(select.value);
+      if (i18nLang && i18nAlternate && select.value !== i18nLang) root.location.assign(i18nAlternate);
+    });
     I18n.subscribe(() => { select.value = I18n.getLanguage(); });
   };
 

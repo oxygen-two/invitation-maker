@@ -10,6 +10,7 @@ const shouldCopyRootFile = (name) =>
   /^(?:index|viewer|shared|[0-9A-Za-z_-]+)\.html$/.test(name) ||
   /^[0-9]{3}\.html$/.test(name) ||
   name === "invitation-data.json" ||
+  name === "favicon.ico" ||
   name === "robots.txt" ||
   name === "sitemap.xml";
 

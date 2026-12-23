@@ -18,10 +18,10 @@
   return {
     site: {
       meta: {
-        landingTitle: "Invitation Studio · 작은 초대, 소중한 순간",
-        landingDescription: "회원가입 없이 디자인을 고르고 내용을 채워, 파일이나 링크로 보내는 무료 모바일 초대장.",
-        guideTitle: "사용법 · Invitation Studio",
-        guideDescription: "디자인 고르기, 내용 채우기, 완성 방식 세 가지, 내 데이터가 저장되는 곳까지 한 페이지에.",
+        landingTitle: "무료 모바일 초대장 만들기 · Invitation Studio",
+        landingDescription: "회원가입 없이 무료로 모바일 초대장을 만드세요. 청첩장, 돌잔치, 생일, 환갑, 모임 디자인을 고르고 내용을 채워 링크나 파일로 바로 보낼 수 있어요.",
+        guideTitle: "모바일 초대장 만드는 방법 · Invitation Studio",
+        guideDescription: "모바일 초대장을 만드는 세 단계와 링크·파일로 보내는 방법, 공개 링크가 만료되는 시점, 자주 묻는 질문을 한 페이지에 정리했어요.",
         privacyTitle: "개인정보처리방침 · Invitation Studio",
         privacyDescription: "무엇이 브라우저에 남고 무엇이 서버에 저장되는지, 공개 링크는 언제 만료되는지, 통계와 오류 진단은 어떻게 다루는지 정리했어요.",
         termsTitle: "이용약관 · Invitation Studio",
@@ -47,7 +47,7 @@
       },
       landing: {
         hero: {
-          eyebrow: "회원가입 없음 · 무료",
+          eyebrow: "무료 모바일 초대장 · 회원가입 없음",
           title: "작은 초대, 소중한 순간.",
           lead: "디자인을 고르고, 내용을 채우고, 파일이나 링크로 보내세요.",
           cta: "초대장 만들기",
@@ -73,6 +73,12 @@
           goldenYears: "환갑",
           botanical: "데이트",
           midnightCinema: "행사"
+        },
+        occasions: {
+          wedding: "모바일 청첩장",
+          firstBirthday: "돌잔치 초대장",
+          birthday: "생일 초대장",
+          hwangap: "환갑 초대장"
         },
         designs: {
           alt: {

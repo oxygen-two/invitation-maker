@@ -4,29 +4,44 @@ This is a separate document rather than a section of `docs/publishing.md` becaus
 
 ## What is indexable, and what is not
 
-The landing page (`/`), the guide (`/guide`) and the studio (`/studio`) are indexable; `/sample` carries `noindex`.
+Indexable: the landing page (`/`), the guide (`/guide`), their English versions (`/en`, `/en/guide`), the Korean occasion pages (`/wedding`, `/first-birthday`, `/birthday`, `/hwangap`), the studio (`/studio`), and the two legal pages. `/sample` carries `noindex`.
 
 `robots.txt`:
 
 ```
 User-agent: *
 Allow: /
-Disallow: /i/
 Disallow: /api/
 
 Sitemap: https://invitation-maker-one.vercel.app/sitemap.xml
 ```
 
-`sitemap.xml` lists three URLs — the landing page, the guide, and the studio — with `changefreq: monthly` and priorities `1.0`, `0.7`, and `0.8` respectively. `/sample` is deliberately absent from the sitemap: it is a generated demo page (see [`docs/landing-and-guide.md`](landing-and-guide.md)), not a page meant to rank on its own, and its own `<meta name="robots" content="noindex">` keeps a crawler that finds it anyway from indexing it. There is no per-invitation sitemap and there should never be one.
+`sitemap.xml` lists every indexable page, with `hreflang` alternates on the two that exist in both languages. It carries no `priority` or `changefreq`, which Google ignores. `/sample` is deliberately absent from the sitemap: it is a generated demo page (see [`docs/landing-and-guide.md`](landing-and-guide.md)), not a page meant to rank on its own, and its own `<meta name="robots" content="noindex">` keeps a crawler that finds it anyway from indexing it. There is no per-invitation sitemap and there should never be one.
+
+## One language per URL
+
+Googlebot sends no `Accept-Language` and renders with an en-US browser. The site used to follow `navigator.languages` everywhere, so the Korean landing page turned English in front of Google and its Korean copy was invisible to Korean searches. [Google's advice](https://developers.google.com/search/docs/specialty/international/locale-adaptive-pages) is a separate URL per language, so:
+
+- `/` and `/guide` declare `<html data-i18n-default="ko">`: Korean unless the visitor chose otherwise (`?lang=` or the switcher). The browser's language is not consulted.
+- `/en` and `/en/guide` declare `<html data-i18n-lang="en">`: always English. Their switcher goes to the Korean URL.
+- The studio, the legal pages and `/i/{id}` still follow the browser.
+
+The cost is that a first-time English visitor to `/` sees Korean until they use the switcher or the footer's English link.
+
+## Generated pages
+
+`scripts/build-search-pages.cjs` writes `en.html` and `en-guide.html` from `index.html`, `guide.html` and the English dictionary, and the occasion pages from `scripts/search-pages/occasions.cjs` wrapped in the landing's header and footer. **Rerun it after changing any of those** and commit the output; `tests/search-pages.test.js` fails if you forget. Occasion pages must each say something of their own (what to write, how to word it). Pages that differ only by the occasion's name are doorway pages.
 
 ## Why published invitations stay noindex
 
-`/i/{id}` pages carry real names, dates, venues, and phone numbers that a guest chose to share with the people they invited — not with a search engine. Keeping them out of search results is a deliberate privacy decision, enforced in two independent places so a single oversight can't undo it:
+`/i/{id}` pages carry real names, dates, venues, and phone numbers that a guest chose to share with the people they invited — not with a search engine. Keeping them out of search results is a deliberate privacy decision, carried by two signals:
 
-1. **`robots.txt`** disallows the `/i/` path as a crawling instruction (a well-behaved crawler won't even fetch the page).
-2. **`shared.html`** carries `<meta name="robots" content="noindex">`, and the publishing API responds to `GET /api/invitations/:id` with an `x-robots-tag: noindex` header (`server/http.cjs`). This is the layer that actually matters: `robots.txt` only asks a crawler not to *visit* a disallowed path, but a search engine that already has a link to a specific `/i/{id}` from somewhere else could still choose to index the page it fetches. The per-page `noindex` signal tells it not to, regardless of how it got there.
+1. **`shared.html`** has `<meta name="robots" content="noindex">`.
+2. **The `/i/{id}` response** (and the publishing API) sends `x-robots-tag: noindex` (`server/http.cjs`).
 
-`tests/social-preview.test.js` asserts `shared.html` still contains the `noindex` meta tag, and `tests/publishing-server.test.js` asserts the live API response carries the `x-robots-tag` header. Both exist so this decision can't be quietly reverted by an edit that "cleans up" a meta tag or a response header without realizing what it was protecting — if you're reading this because one of those tests just failed on a change you made, that's the test working as intended, not a false positive to silence.
+`robots.txt` deliberately does **not** disallow `/i/`. It used to, as an extra layer, but [a crawler that may not fetch a page never sees its `noindex`](https://developers.google.com/search/docs/crawling-indexing/block-indexing), so a link posted somewhere public could still be listed by its address. The owner chose this on 2026-12-23. `/api/` stays disallowed, so a crawler reading `/i/{id}` gets the shell and its link-preview tags but cannot fetch the full invitation.
+
+`tests/social-preview.test.js` asserts `shared.html` still contains the `noindex` meta tag and `robots.txt` does not block `/i/`, and `tests/publishing-server.test.js` asserts the live API response carries the `x-robots-tag` header. Both exist so this decision can't be quietly reverted by an edit that "cleans up" a meta tag or a response header without realizing what it was protecting — if you're reading this because one of those tests just failed on a change you made, that's the test working as intended, not a false positive to silence.
 
 ## Building the static files into `public/`
 

@@ -59,12 +59,13 @@ test('initial HTML exposes one complete social card without running JavaScript',
   assert.ok(png.length < 1024 * 1024);
 });
 
-test('robots.txt allows the landing page and blocks individual invitations and the API', () => {
+test('robots.txt blocks the API but not invitations, whose noindex must stay readable', () => {
   const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
 
   assert.match(robots, /^User-agent:\s*\*/m);
   assert.match(robots, /^Allow:\s*\/\s*$/m);
-  assert.match(robots, /^Disallow:\s*\/i\/\s*$/m);
+  assert.match(robots, /^Disallow:\s*\/api\/\s*$/m);
+  assert.doesNotMatch(robots, /^Disallow:\s*\/i\b/m, 'a blocked page never shows a crawler its noindex');
   assert.match(robots, /^Sitemap:\s*https:\/\/invitation-maker-one\.vercel\.app\/sitemap\.xml\s*$/m);
 });
 
@@ -99,6 +100,5 @@ test('build:public ships robots.txt and sitemap.xml to the deployed output', () 
 
   assert.equal(publicRobots, fs.readFileSync(path.join(root, 'robots.txt'), 'utf8'));
   assert.equal(publicSitemap, fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8'));
-  assert.match(publicRobots, /Disallow:\s*\/i\//);
   assertWellFormedXml(publicSitemap);
 });

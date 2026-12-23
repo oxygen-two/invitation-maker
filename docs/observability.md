@@ -17,7 +17,7 @@ The eight checks (see `scripts/synthetic/checks.cjs`):
 
 1. The landing page returns 200, is HTML, and renders the landing page rather than an error shell.
 2. Both search-console verification `<meta>` tags are present *and still carry their verified token* — a tag that is still there but holding somebody else's token fails as silently as a deleted one.
-3. `robots.txt` still disallows `/i/` and `/api/`.
+3. `robots.txt` disallows `/api/` and does not block `/i/`, whose `noindex` a crawler has to be able to read (see [`docs/seo.md`](seo.md)).
 4. `sitemap.xml` parses (a shape check: declaration present, `urlset`/`url`/`loc` tags balanced).
 5. `GET /i/{unknown-id}` serves the HTML viewer shell with its error panel, never a raw JSON body — a guest must never see a JSON blob.
 6. `GET /api/invitations/{unknown-id}` answers `404 NOT_FOUND`, not `503 REPOSITORY_UNAVAILABLE`.

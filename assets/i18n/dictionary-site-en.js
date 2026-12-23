@@ -18,9 +18,9 @@
   return {
     site: {
       meta: {
-        landingTitle: "Invitation Studio · Small invitations, lasting moments",
-        landingDescription: "Free mobile invitations with no sign-up: pick a design, fill it in, send it as a file or a link.",
-        guideTitle: "How it works · Invitation Studio",
+        landingTitle: "Free online invitation maker, no sign-up · Invitation Studio",
+        landingDescription: "Make a free online invitation with no sign-up. Pick a birthday, wedding, first birthday or party design, fill it in, and send it as a link or a file.",
+        guideTitle: "How to make an online invitation · Invitation Studio",
         guideDescription: "Choosing a design, filling it in, the three ways to finish, and where your data lives — on one page.",
         privacyTitle: "Privacy Policy · Invitation Studio",
         privacyDescription: "What stays in your browser, what is stored on the server, when a public link expires, and how analytics and error diagnostics are handled.",
@@ -31,7 +31,7 @@
       footer: { brand: "INVITATION STUDIO", about: "About", guide: "How it works", data: "Your data", privacy: "Privacy", terms: "Terms", note: "Small invitations, lasting moments.", navLabel: "Footer links" },
       landing: {
         hero: {
-          eyebrow: "No sign-up · Free",
+          eyebrow: "Free online invitations · No sign-up",
           title: "Small invitations, lasting moments.",
           lead: "Pick a design, fill it in, send it as a file or a link.",
           cta: "Make an invitation",
@@ -57,6 +57,12 @@
           goldenYears: "60th birthday",
           botanical: "Date",
           midnightCinema: "Event"
+        },
+        occasions: {
+          wedding: "Wedding (Korean)",
+          firstBirthday: "First birthday (Korean)",
+          birthday: "Birthday (Korean)",
+          hwangap: "60th birthday (Korean)"
         },
         designs: {
           alt: {

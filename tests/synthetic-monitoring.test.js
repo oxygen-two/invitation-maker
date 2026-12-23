@@ -47,7 +47,7 @@ const healthyResponses = () => ({
   },
   [`GET /i/${MISSING_PUBLIC_ID}`]: {
     status: 200,
-    headers: { "content-type": "text/html; charset=utf-8" },
+    headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" },
     body: readRepoFile("shared.html")
   },
   [`GET /api/invitations/${MISSING_PUBLIC_ID}`]: {
@@ -142,17 +142,17 @@ test("a verification tag that is present but carries the wrong token fails", asy
   assert.deepEqual(failures, ['<meta name="google-site-verification"> is present but no longer carries the verified token']);
 });
 
-test("a robots.txt that stopped disallowing /i/ fails", async () => {
+test("a robots.txt that blocks /i/ fails, because it would hide the noindex there", async () => {
   const results = await runAgainst(
-    withPatchedBody("GET /robots.txt", (body) => body.replace("Disallow: /i/\n", ""))
+    withPatchedBody("GET /robots.txt", (body) => body.replace("Disallow: /api/\n", "Disallow: /i/\nDisallow: /api/\n"))
   );
 
-  assert.deepEqual(failuresFor(results, "robots-txt-protects-invitations"), ["response body is missing Disallow: /i/"]);
+  assert.deepEqual(failuresFor(results, "robots-txt-lets-noindex-be-read"), ["robots.txt blocks /i/, which hides the noindex on published invitations"]);
 });
 
 test("a truncated sitemap fails on unbalanced tags", async () => {
   const results = await runAgainst(
-    // The sitemap now lists three <url> entries (/, /guide, /studio), so
+    // The sitemap lists several <url> entries, so
     // every </url> close tag has to go to still prove 0 closes against N opens.
     withPatchedBody("GET /sitemap.xml", (body) => body.replace("</urlset>", "").replace(/<\/url>/g, ""))
   );
@@ -243,7 +243,7 @@ test("a transport failure is reported as a failed check rather than crashing the
   const results = await runAgainst(responses);
 
   assert.equal(results.length, READ_ONLY_CHECKS.length);
-  assert.deepEqual(failuresFor(results, "robots-txt-protects-invitations"), ["request failed: connect ETIMEDOUT"]);
+  assert.deepEqual(failuresFor(results, "robots-txt-lets-noindex-be-read"), ["request failed: connect ETIMEDOUT"]);
 });
 
 test("the report carries a sorted signature so alerting can tell one incident from another", async () => {
@@ -252,7 +252,7 @@ test("the report carries a sorted signature so alerting can tell one incident fr
   responses["GET /4asd"] = { ...responses["GET /4asd"], status: 200 };
   const results = await runAgainst(responses);
 
-  assert.equal(signatureOf(results), "robots-txt-protects-invitations,unknown-path-serves-designed-404");
+  assert.equal(signatureOf(results), "robots-txt-lets-noindex-be-read,unknown-path-serves-designed-404");
 
   const report = formatReport({
     results,
@@ -260,7 +260,7 @@ test("the report carries a sorted signature so alerting can tell one incident fr
     checkedAt: "2026-01-01T00:00:00.000Z",
     footnote: "read this"
   });
-  assert.ok(report.startsWith("<!-- synthetic-signature: robots-txt-protects-invitations,unknown-path-serves-designed-404 -->"));
+  assert.ok(report.startsWith("<!-- synthetic-signature: robots-txt-lets-noindex-be-read,unknown-path-serves-designed-404 -->"));
   assert.ok(report.includes("2 of 8 checks failed"));
   assert.ok(report.includes("read this"));
 });
