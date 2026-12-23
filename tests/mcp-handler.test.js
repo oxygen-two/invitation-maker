@@ -22,7 +22,10 @@ const needsInfoDraft = { ...readyDraft, host: null, missing: [{ field: "host", q
 const modelReturning = (draft) => async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ draft, summary: "요약문" }) }] });
 
 const buildHandler = ({ createMessage = modelReturning(readyDraft), repository = new FakePublicationsRepository(), config = {} } = {}) => {
-  const merged = { ...DEFAULT_PUBLISHING_CONFIG, ...DEFAULT_ASSISTANT_CONFIG, trustProxy: false, ...config };
+  // The handler reads its own clock, and quota slots are counted per hour: on
+  // the real one, a run that crosses the top of an hour splits its two drafts
+  // over two buckets and fails.
+  const merged = { ...DEFAULT_PUBLISHING_CONFIG, ...DEFAULT_ASSISTANT_CONFIG, trustProxy: false, clock: () => NOW, ...config };
   const engine = createMessage ? createAssistantEngine({ createMessage, catalog, config: merged, now: () => NOW }) : null;
   const quota = createAssistantQuota({ repository, rateLimitPerHour: merged.assistantRateLimitPerHour, totalDailyLimit: merged.assistantTotalDailyLimit });
   const assistant = createAssistant({ engine, quota, catalog, repository, config: merged, now: () => NOW });
