@@ -810,8 +810,8 @@
   const renderStandaloneMapAppScript = () => `<script>
 (() => {
   if (!/Android/i.test(navigator.userAgent || "")) return;
-  const links = document.querySelectorAll("a[data-map-app][data-app-url][data-android-package]");
   if (window.parent !== window) {
+    const links = document.querySelectorAll("a.invite-map-app, a.invite-map, a.invite-stop-map-link");
     let hosted = false;
     window.addEventListener("message", (event) => {
       if (event.source === window.parent && event.data && event.data.type === "invitation:map-app-host") hosted = true;
@@ -821,7 +821,7 @@
       event.preventDefault();
       window.parent.postMessage({
         type: "invitation:map-app-open",
-        service: link.getAttribute("data-map-app"),
+        service: link.getAttribute("data-service"),
         app: link.getAttribute("data-app-url"),
         web: link.href
       }, "*");
@@ -829,7 +829,7 @@
     if (links.length) window.parent.postMessage({ type: "invitation:map-app-ready" }, "*");
     return;
   }
-  links.forEach((link) => {
+  document.querySelectorAll("a[data-map-app][data-app-url][data-android-package]").forEach((link) => {
     const app = link.getAttribute("data-app-url");
     const web = link.href;
     const match = /^([a-z][a-z0-9+.-]*):\\/\\/(.*)$/i.exec(app || "");
