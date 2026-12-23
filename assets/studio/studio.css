@@ -36,6 +36,17 @@
   --studio-surface-rgb: 255, 255, 255;   /* = --studio-surface #ffffff */
   --studio-scrim: rgba(var(--studio-ink-rgb), .55);
   --studio-shadow: 0 24px 64px rgba(var(--studio-ink-rgb), .28);
+  /* Soft tints for the dialogs' action tiles: each tile pairs a ground with
+     an ink that clears 4.5:1 on it. Colour here is a wayfinding aid — which
+     tile opens, copies, shares — and stays this quiet on purpose. */
+  --studio-tint-rose: #fbe9ee;
+  --studio-tint-rose-ink: #8a2148;
+  --studio-tint-sky: #e7eff8;
+  --studio-tint-sky-ink: #254f7a;
+  --studio-tint-sage: #e8f1ea;
+  --studio-tint-sage-ink: #2f5b41;
+  --studio-tint-sand: #f7efdf;
+  --studio-tint-sand-ink: #6b5216;
 }
 
 /* B-1. The invitation palette painted the document itself: <html> takes
@@ -1011,3 +1022,42 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
   body[data-mobile-view="editor"] .action-row { border-top-color: var(--studio-line); background: rgba(var(--studio-surface-rgb), .94); box-shadow: 0 -8px 24px rgba(var(--studio-ink-rgb), .08); }
   .preview-frame { box-shadow: none; }
 }
+
+/* Dialogs, second pass (2026-12) -----------------------------------------
+   The owner asked for the pop-ups to carry more colour and shape than six
+   look-alike outline buttons over a full-width QR code. Same markup, same
+   ids; everything here is paint. Icons are masks over a token colour, so
+   they follow the palette and add no image requests. */
+.studio-dialog { width: min(460px, calc(100vw - 32px)); border-radius: 26px; }
+.studio-dialog-header { padding: 20px 16px 16px 22px; border-bottom: 0; background: linear-gradient(var(--studio-tint-rose), var(--studio-surface)); }
+.studio-dialog-header h2 { position: relative; display: flex; align-items: center; gap: 12px; font-size: 19px; }
+.studio-dialog-header h2::before { content: ""; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 14px; background: var(--studio-accent); }
+.studio-dialog-header h2::after { content: ""; position: absolute; left: 10px; width: 20px; height: 20px; background: var(--studio-accent-ink); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3'/%3E%3C/svg%3E"); }
+#share-dialog .studio-dialog-header h2::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); }
+#download-dialog .studio-dialog-header h2::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 11 5 5 5-5'/%3E%3Cpath d='M5 21h14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 11 5 5 5-5'/%3E%3Cpath d='M5 21h14'/%3E%3C/svg%3E"); }
+#confirm-dialog .studio-dialog-header h2::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E"); }
+.studio-dialog-body { padding-top: 6px; }
+.studio-dialog-primary, .studio-confirm-actions > button { border-radius: 999px; min-height: 50px; }
+
+/* The share panel: one full-width primary, then a grid of tinted tiles. */
+.studio-dialog .publishing-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.studio-dialog .publishing-actions > #publish-button { grid-column: 1 / -1; min-height: 54px; border-radius: 999px; font-size: 15px; }
+.studio-dialog .publishing-actions > :is(.publication-link, .secondary-button) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 16px; font-size: 13px; font-weight: 700; text-align: left; text-decoration: none; line-height: 1.3; }
+.studio-dialog .publishing-actions > [hidden] { display: none; }
+.studio-dialog .publishing-actions > :is(.publication-link, .secondary-button)::before { content: ""; flex: 0 0 auto; width: 20px; height: 20px; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+.studio-dialog #publish-result-link { background: var(--studio-tint-sky); color: var(--studio-tint-sky-ink); }
+.studio-dialog #publish-result-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); }
+.studio-dialog #copy-publication-link { background: var(--studio-tint-rose); color: var(--studio-tint-rose-ink); }
+.studio-dialog #copy-publication-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E"); }
+.studio-dialog #share-publication-link { background: var(--studio-tint-sage); color: var(--studio-tint-sage-ink); }
+.studio-dialog #share-publication-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='m8 7 4-4 4 4'/%3E%3Cpath d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='m8 7 4-4 4 4'/%3E%3Cpath d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7'/%3E%3C/svg%3E"); }
+.studio-dialog #copy-publication-message { background: var(--studio-tint-sand); color: var(--studio-tint-sand-ink); }
+.studio-dialog #copy-publication-message::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3Cpath d='M8 9h8M8 12h5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3Cpath d='M8 9h8M8 12h5'/%3E%3C/svg%3E"); }
+.studio-dialog #revoke-publication-link { background: var(--studio-surface); color: var(--studio-danger); box-shadow: inset 0 0 0 1px var(--studio-line-strong); }
+.studio-dialog #revoke-publication-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); }
+.studio-dialog .publishing-actions > :is(.publication-link, .secondary-button):hover { filter: brightness(.97); }
+.studio-dialog .publishing-status:not(:empty) { padding: 10px 14px; border-radius: 12px; background: var(--studio-surface-alt); color: var(--studio-ink); font-weight: 600; }
+.studio-dialog .publishing-qr { width: fit-content; margin: 16px auto 4px; padding: 16px; border: 0; border-radius: 22px; background: var(--studio-tint-rose); }
+.studio-dialog .publishing-qr-canvas { width: min(100%, 208px); border-radius: 10px; border: 8px solid var(--studio-surface); background: var(--studio-surface); }
+.studio-dialog .publication-card { border-radius: 16px; }
+.studio-dialog .publication-card-actions :is(a, button) { border-radius: 999px; }
