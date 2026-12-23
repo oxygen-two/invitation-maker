@@ -4,22 +4,34 @@
    generated error pages. */
 :root {
   color-scheme: light;
-  --paper: #f7f7f4;
-  --ink: #282b29;
-  --green: #314e41;
+  --paper: #f8b4c6;
+  --ink: #4a0822;
+  --green: #5a0a2b;
   /* Text/icon colour for anything painted on top of --green (buttons, the
      seal). Only needed as its own token because the dark palette below
      lightens --green for contrast, and white-on-light-green fails WCAG. */
   --accent-ink: #ffffff;
-  --muted: #59645e;
-  --line: #dce1d8;
-  --tint: #e9eee6;
+  --muted: #6b2840;
+  --line: #ec9db3;
+  --tint: #fbd3dd;
   /* Card/surface white — was a bare #fff at each call site; tokenised so the
      dark palette can swap every "card" at once. */
   --card: #ffffff;
-  --card-border: #e0e6dc;
-  --ring: #b7c3b5;
-  --green-glow: #314e4125;
+  --card-border: #f3b9c8;
+  --ring: #d98aa1;
+  --green-glow: #5a0a2b30;
+  /* "Peony in bloom" (2026-12). --green keeps its name — every rule reads it
+     as "the accent" — but is now the deep wine. --rose is the louder second
+     accent for the one primary action; it fails 4.5:1 as small text on
+     --paper, so it only ever sits under --rose-ink or on --card. --band is
+     the full-bleed wine strip behind the design shelf. */
+  --rose: #b3124a;
+  --rose-ink: #ffffff;
+  --band: #5a0a2b;
+  --band-ink: #fde3ea;
+  /* Headlines. The site chrome loads no web fonts (tested), so the display
+     face is the system one at its heaviest weight. */
+  --display: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
 }
 
 /* B-12: dark mode for this chrome only (the invitation itself keeps its own
@@ -29,34 +41,42 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #15181a;
-    --ink: #eef1ee;
-    /* Lightened so it still passes 4.5:1 as text on --paper/--card; the raw
-       studio green (#314e41) is close to black-on-black up here. */
-    --green: #8fb3a2;
-    --accent-ink: #12211c;
-    --muted: #a7b0ab;
-    --line: #2b3230;
-    --tint: #1c2321;
-    --card: #1e2224;
-    --card-border: #2b3230;
-    --ring: #3a423d;
-    --green-glow: #8fb3a233;
+    --paper: #2a0614;
+    --ink: #fde3ea;
+    /* Lightened so the accent still passes 4.5:1 as text on the wine ground. */
+    --green: #ff9fbb;
+    --accent-ink: #2a0614;
+    --muted: #e3a3b4;
+    --line: #5a1a31;
+    --tint: #3d0b1f;
+    --card: #3d0b1f;
+    --card-border: #5a1a31;
+    --ring: #7a2848;
+    --green-glow: #ff9fbb33;
+    --rose: #ff9fbb;
+    --rose-ink: #2a0614;
+    --band: #1c030d;
+    --band-ink: #fde3ea;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #15181a;
-  --ink: #eef1ee;
-  --green: #8fb3a2;
-  --accent-ink: #12211c;
-  --muted: #a7b0ab;
-  --line: #2b3230;
-  --tint: #1c2321;
-  --card: #1e2224;
-  --card-border: #2b3230;
-  --ring: #3a423d;
-  --green-glow: #8fb3a233;
+  --paper: #2a0614;
+  --ink: #fde3ea;
+  /* Lightened so the accent still passes 4.5:1 as text on the wine ground. */
+  --green: #ff9fbb;
+  --accent-ink: #2a0614;
+  --muted: #e3a3b4;
+  --line: #5a1a31;
+  --tint: #3d0b1f;
+  --card: #3d0b1f;
+  --card-border: #5a1a31;
+  --ring: #7a2848;
+  --green-glow: #ff9fbb33;
+  --rose: #ff9fbb;
+  --rose-ink: #2a0614;
+  --band: #1c030d;
+  --band-ink: #fde3ea;
 }
 
 * { box-sizing: border-box; }
@@ -66,7 +86,7 @@ html { background: var(--paper); }
    --consent-height while it is open. Without the property this is exactly 0,
    so a visitor who has already answered pays nothing; with it the footer —
    including the privacy link the banner points at — stays reachable. */
-body { margin: 0; padding-bottom: var(--consent-height, 0px); background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.7; min-height: 100svh; display: flex; flex-direction: column; word-break: keep-all; }
+body { margin: 0; padding-bottom: var(--consent-height, 0px); background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.7; min-height: 100svh; display: flex; flex-direction: column; word-break: keep-all; overflow-x: clip; }
 a { color: inherit; }
 a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 .skip { position: absolute; left: 20px; top: -80px; background: var(--card); color: var(--ink); padding: 10px; z-index: 5; }
@@ -82,10 +102,12 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid
 .site-nav a:not(.site-cta) { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; font-size: 14px; font-weight: 600; }
 .site-language { display: flex; align-items: center; gap: 6px; }
 .site-language label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.site-language select { min-height: 44px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); padding: 0 10px; }
-.site-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 11px 22px; border-radius: 9px; background: var(--green); color: var(--accent-ink); font-size: 15px; font-weight: 650; text-decoration: none; }
+.site-language select { min-height: 44px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); padding: 0 12px; }
+.site-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 11px 26px; border-radius: 999px; background: var(--green); color: var(--accent-ink); font-size: 15px; font-weight: 650; text-decoration: none; }
 .site-cta:hover { box-shadow: 0 0 0 2px var(--green-glow); }
 .site-cta.secondary { background: transparent; color: var(--green); border: 1px solid var(--ring); }
+/* The one primary action of a page: the hero and closing buttons. */
+.hero .site-cta, .closing .site-cta { background: var(--rose); color: var(--rose-ink); min-height: 54px; padding-inline: 32px; font-size: 16px; box-shadow: 0 14px 24px -14px var(--rose); }
 .site-footer { border-top: 1px solid var(--line); margin-top: auto; font-size: 12px; letter-spacing: 1px; color: var(--muted); padding-bottom: max(24px, env(safe-area-inset-bottom)); flex-wrap: wrap; }
 .site-footer nav { display: flex; flex-wrap: wrap; column-gap: 18px; letter-spacing: 0; }
 .site-footer nav a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
@@ -94,9 +116,9 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid
 main { width: min(1100px, 100%); margin-inline: auto; padding: 0 32px 64px; }
 section { padding-block: 48px; }
 section + section { border-top: 1px solid var(--line); }
-h1, h2, h3 { letter-spacing: -.8px; line-height: 1.35; margin: 0 0 14px; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.8px; line-height: 1.35; margin: 0 0 14px; }
 h1 { font-size: clamp(30px, 4.5vw, 52px); }
-h2 { font-size: clamp(22px, 2.6vw, 30px); }
+h2 { font-size: clamp(24px, 3vw, 36px); font-weight: 800; }
 h3 { font-size: 18px; }
 .eyebrow { font-size: 11px; letter-spacing: 2.2px; font-weight: 700; color: var(--green); margin: 0 0 12px; text-transform: uppercase; }
 .lead { color: var(--muted); font-size: 17px; max-width: 520px; margin: 0 0 24px; }
@@ -104,54 +126,60 @@ h3 { font-size: 18px; }
 .text-link { color: var(--green); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* Landing */
-.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; padding-top: 32px; }
-.hero h1 { font-weight: 800; letter-spacing: -1.4px; line-height: 1.2; }
+.hero { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; padding-top: 32px; }
+.hero h1 { font-size: clamp(34px, 4.6vw, 56px); font-weight: 900; letter-spacing: -1.4px; line-height: 1.16; color: var(--green); }
+/* The landing's own line is short enough to be set as a poster. The cap on
+   its width is what breaks it after the comma instead of mid-phrase. */
+body[data-site-page="landing"] .hero h1 { font-size: clamp(44px, 6.2vw, 84px); letter-spacing: -2px; line-height: 1.12; max-width: 6.8em; }
 .hero .lead { font-size: 18px; }
-/* Backdrop echoes the error pages' .halo/.halo:after (circle + dashed inner
-   ring): a 1:1 circle can't use a plain percentage inset for the ring here
-   because .hero-media isn't square (its height follows the tall portrait
-   phone image), so the ring is sized as a fraction of the circle's own
-   diameter instead of the literal "inset: 8%" box-inset, which on this
-   non-square box drew a stretched ellipse rather than a ring nested in the
-   circle. The circle itself is sized well within the column (88%, capped at
-   460px) rather than 120% of it: at 120% the circle was wider than the
-   column and taller than comfortably fit once the tilted phone's shadow and
-   the seal needed room too, so overflow:hidden was clipping it into a
-   squared-off blob instead of a full circle. Vertical padding (not
-   horizontal — the grid gap already spaces this column from its sibling)
-   keeps the tilted phone's shadow and the seal clear of that same clip. */
-.hero-media { position: relative; display: grid; place-items: center; overflow: hidden; padding: 32px 0; }
-.hero-media::before { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); aspect-ratio: 1; width: min(88%, 460px); border-radius: 50%; background: var(--tint); border: 1px solid var(--card-border); }
-.hero-media::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); aspect-ratio: 1; width: calc(min(88%, 460px) * 0.84); border: 1px dashed var(--ring); border-radius: 50%; }
-.phone { position: relative; width: min(300px, 100%); border-radius: 36px; padding: 12px; background: var(--ink); box-shadow: 0 30px 40px -24px #283d3260; transform: rotate(-4deg); }
-.phone img { display: block; width: 100%; height: auto; border-radius: 26px; background: #fff; }
-/* Positive insets (matching the error pages' own .seal) rather than the
-   earlier negative right/bottom offset: those were measured against
-   .hero-media's own padding box (its positioned ancestor), not against
-   .phone, so "right: -8px" placed the seal 8px past .hero-media's right
-   edge — past the overflow:hidden clip that also contains the backdrop
-   circle — clipping about a third of it off. A positive percentage inset
-   can't ever exceed the containing box on that axis. */
-.seal { position: absolute; right: 4%; bottom: 10%; width: 48px; height: 48px; border-radius: 50%; background: var(--green); color: var(--accent-ink); display: grid; place-items: center; font-size: 19px; border: 4px solid var(--paper); }
-.step-number { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 44px; line-height: 1; color: var(--green); margin-bottom: 6px; }
+/* Peonies. Three cut-outs from the peony-tribute template art, placed where
+   no copy ever sits: one bleeding off the top-right corner of the viewport,
+   and a bloom tucked under the foot of the arch that holds the phone. They
+   are backgrounds on pseudo-elements, so they are decoration to every
+   reader and cost nothing when images are off. body clips the horizontal
+   bleed (overflow-x: clip), which is why none of these boxes need their own
+   overflow:hidden — the old circle did, and it clipped the tilted phone. */
+.hero::after { content: ""; position: absolute; top: -24px; right: calc((100% - 100vw) / 2); width: clamp(120px, 17vw, 250px); aspect-ratio: 320 / 330; background: url("/assets/media/site/peony-corner.webp") right top / contain no-repeat; pointer-events: none; }
+.hero-media { position: relative; display: grid; place-items: center; padding: 56px 0 40px; }
+.hero-media::before { content: ""; position: absolute; inset: 0 50% 0 auto; transform: translateX(50%); width: min(92%, 430px); border-radius: 999px 999px 28px 28px; background: var(--card); box-shadow: 0 30px 60px -36px var(--green); }
+.hero-media::after { content: ""; position: absolute; left: -9%; bottom: -34px; width: min(64%, 300px); aspect-ratio: 640 / 720; -webkit-mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to top, transparent, #000 14%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to top, transparent, #000 14%); mask-composite: intersect; background: url("/assets/media/site/peony-bloom.webp") left bottom / contain no-repeat; pointer-events: none; z-index: 2; }
+.phone { position: relative; width: min(270px, 78%); border-radius: 36px; padding: 10px; background: var(--green); box-shadow: 0 30px 40px -24px var(--green); transform: rotate(-3deg); }
+.phone img { display: block; width: 100%; height: auto; border-radius: 27px; background: #fff; }
+/* Positive insets so the seal can never leave .hero-media's box. */
+.seal { position: absolute; right: 6%; bottom: 12%; z-index: 3; width: 52px; height: 52px; border-radius: 50%; background: var(--rose); color: var(--rose-ink); display: grid; place-items: center; font-size: 20px; border: 4px solid var(--card); }
+.step-number { display: block; font-family: var(--display); font-weight: 900; font-size: 44px; line-height: 1; color: var(--green); margin-bottom: 6px; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.step { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); border-top: 3px solid var(--green); }
+.step { padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); border-top: 4px solid var(--rose); box-shadow: 0 18px 30px -26px var(--green); }
 .step h3 { color: var(--green); font-size: 17px; }
 .step p { margin: 0; color: var(--muted); font-size: 15px; }
+/* The design shelf sits on a full-bleed wine band. The section is only as
+   wide as <main>; the spread shadow paints the band out to both viewport
+   edges and clip-path trims it back to the section's own height. */
+.shelf { background: var(--band); color: var(--band-ink); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); border-top: 0; }
+.shelf + section { border-top: 0; }
+.shelf .eyebrow, .shelf .lead, .shelf .design figcaption { color: var(--band-ink); }
+.shelf .site-cta.secondary { color: var(--band-ink); border-color: var(--band-ink); }
+.shelf :is(a, [tabindex]):focus-visible { outline-color: var(--band-ink); }
+.shelf .toc a { color: var(--ink); }
 .designs-wrap { position: relative; }
 .designs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 28px; }
 .design { margin: 0; }
 .design:nth-child(even) { margin-top: 24px; }
-.design img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
-.design img:hover { box-shadow: 0 0 0 3px var(--green-glow); }
-.design figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.design img { display: block; width: 100%; height: auto; border-radius: 999px 999px 14px 14px; background: var(--card); }
+.design img:hover { box-shadow: 0 0 0 3px var(--band-ink); }
+.design figcaption { margin-top: 10px; font-size: 13px; font-weight: 600; text-align: center; color: var(--muted); }
 .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 20px; }
-.trust article { padding: 20px; border-radius: 14px; background: var(--tint); }
+.trust article { padding: 22px; border-radius: 22px; background: var(--tint); }
 .trust-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--green); margin-bottom: 14px; }
 .trust-icon svg { width: 24px; height: 24px; }
 .trust p { margin: 0; color: var(--muted); font-size: 15px; }
-.closing { text-align: center; }
-.closing-mark { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--tint); color: var(--green); margin-bottom: 16px; }
+.closing { position: relative; text-align: center; }
+/* A bloom on each side of the closing call, mirrored. Hidden on phones,
+   where the column is the full width and there is no side to stand in. */
+.closing::before, .closing::after { content: ""; position: absolute; bottom: 0; width: clamp(150px, 20vw, 250px); aspect-ratio: 640 / 720; -webkit-mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to top, transparent, #000 14%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to top, transparent, #000 14%); mask-composite: intersect; background: url("/assets/media/site/peony-bloom.webp") left bottom / contain no-repeat; pointer-events: none; }
+.closing::before { left: 0; }
+.closing::after { right: 0; transform: scaleX(-1); }
+.closing-mark { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--card); color: var(--green); margin-bottom: 16px; }
 .closing-mark svg { width: 40px; height: 40px; }
 .closing .actions { justify-content: center; }
 
@@ -159,7 +187,7 @@ h3 { font-size: 18px; }
 .toc.occasion-links { margin-top: 20px; }
 
 /* Occasion pages (/wedding, /birthday, …). */
-.wording { margin: 0 0 12px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.wording { margin: 0 0 12px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
 .wording figcaption { margin-bottom: 6px; font-size: 13px; font-weight: 650; color: var(--green); }
 .wording blockquote { margin: 0; white-space: pre-line; }
 
@@ -200,6 +228,7 @@ body[data-site-page="terms"] main { width: min(820px, 100%); }
 @media (max-width: 900px) {
   .hero, .steps, .trust, .guide-step { grid-template-columns: 1fr; }
   .phone { transform: none; }
+  .closing::before, .closing::after { display: none; }
   .designs { grid-template-columns: repeat(3, 1fr); }
   .design:nth-child(even) { margin-top: 0; }
   .data-list { grid-template-columns: 1fr; }
@@ -241,7 +270,7 @@ body[data-site-page="terms"] main { width: min(820px, 100%); }
 
   /* Design shelf becomes a horizontal snap strip; the cut-off card at the
      right edge is the "more to see" affordance, reinforced by the fade. */
-  .designs-wrap::after { content: ""; position: absolute; top: 0; right: 0; bottom: 8px; width: 48px; background: linear-gradient(to right, transparent, var(--paper)); pointer-events: none; }
+  .designs-wrap::after { content: ""; position: absolute; top: 0; right: 0; bottom: 8px; width: 48px; background: linear-gradient(to right, transparent, var(--band)); pointer-events: none; }
   .designs { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
   .design { flex: 0 0 62%; scroll-snap-align: start; }
 

@@ -1,28 +1,28 @@
 /* Studio chrome tokens ---------------------------------------------------
    The studio is a workshop, not an invitation. Everything an author builds
    *with* — panels, labels, buttons, dividers, status lines — is painted from
-   this one warm paper / ink / green scale, declared here and nowhere else.
+   this one peony pink / wine scale, declared here and nowhere else.
    The invitation's own palette lives in style.css as `--wine-*`, `--gold-*`,
    `--cream-*` and is re-declared per `body[data-template]`, which is exactly
    why no chrome rule may read it: choosing a loud design must change the
    invitation and nothing else on screen. Later studio work reads these names,
    so add a role here rather than re-introducing a literal further down. */
 :root {
-  --studio-paper: #f7f7f4;           /* the document ground: html and body */
+  --studio-paper: #f8b4c6;           /* the document ground: html and body */
   --studio-surface: #ffffff;         /* panels, cards, inputs, dialogs */
-  --studio-surface-alt: #f6f7f3;     /* recessed rows: summaries, chips, hovers */
-  --studio-surface-sunken: #eaece6;  /* the bed the preview and icons sit in */
-  --studio-ink: #282b29;             /* body copy and headings */
-  --studio-ink-muted: #59645e;       /* secondary copy and status lines */
-  --studio-ink-soft: #647168;        /* tertiary copy: eyebrows, meta, footer */
-  --studio-accent: #314e41;          /* the one action colour */
-  --studio-accent-deep: #283d32;     /* the accent used as a heading ink */
+  --studio-surface-alt: #fdeef2;     /* recessed rows: summaries, chips, hovers */
+  --studio-surface-sunken: #fbd3dd;  /* the bed the preview and icons sit in */
+  --studio-ink: #4a0822;             /* body copy and headings */
+  --studio-ink-muted: #6b2840;       /* secondary copy and status lines */
+  --studio-ink-soft: #742f49;        /* tertiary copy: eyebrows, meta, footer */
+  --studio-accent: #5a0a2b;          /* the one action colour */
+  --studio-accent-deep: #4a0822;     /* the accent used as a heading ink */
   --studio-accent-ink: #ffffff;      /* copy set on top of the accent */
-  --studio-line: #e3e5df;            /* hairlines: panel edges, dividers */
-  --studio-line-strong: #dce1d8;     /* card and group edges that must read */
-  --studio-control-line: #cdd3cb;    /* borders of things you can touch */
-  --studio-focus: #668575;           /* focus-visible ring */
-  --studio-focus-ring: rgba(102, 133, 117, .28);
+  --studio-line: #f6cdd8;            /* hairlines: panel edges, dividers */
+  --studio-line-strong: #ec9db3;     /* card and group edges that must read */
+  --studio-control-line: #d98aa1;    /* borders of things you can touch */
+  --studio-focus: #b3124a;           /* focus-visible ring */
+  --studio-focus-ring: rgba(179, 18, 74, .28);
   --studio-warn-bg: #fbf6ea;         /* "this only lives in this browser" */
   --studio-warn-line: #e7dcc0;
   --studio-warn-ink: #5b4c26;
@@ -31,11 +31,17 @@
      shadows, glows. A translucent colour is still one of the roles above, so
      it reads the channels from here instead of re-typing the literal at the
      use site, where nothing would tie it back to a token. */
-  --studio-ink-rgb: 40, 43, 41;          /* = --studio-ink #282b29 */
-  --studio-accent-deep-rgb: 40, 61, 50;  /* = --studio-accent-deep #283d32 */
+  --studio-ink-rgb: 74, 8, 34;           /* = --studio-ink #4a0822 */
+  --studio-accent-deep-rgb: 74, 8, 34;   /* = --studio-accent-deep #4a0822 */
   --studio-surface-rgb: 255, 255, 255;   /* = --studio-surface #ffffff */
   --studio-scrim: rgba(var(--studio-ink-rgb), .55);
   --studio-shadow: 0 24px 64px rgba(var(--studio-ink-rgb), .28);
+  /* "Peony in bloom" (2026-12): the louder rose for the one primary action
+     of a stage, and the two cut-outs that stand in the page margins. */
+  --studio-rose: #b3124a;
+  --studio-rose-ink: #ffffff;
+  --studio-peony-corner: url("/assets/media/site/peony-corner.webp");
+  --studio-peony-bloom: url("/assets/media/site/peony-bloom.webp");
 }
 
 /* B-1. The invitation palette painted the document itself: <html> takes
@@ -49,7 +55,9 @@ html { background: var(--studio-paper); }
    studio.html links style.css first and this file second, so a rule here of
    equal specificity already wins: beating style.css's own `body` needs no
    !important, and carrying one only hid that. */
-body { background: var(--studio-paper); color: var(--studio-ink); font-family: 'Noto Sans KR', sans-serif; padding: 0 0 40px; }
+/* The peonies are two background layers on the body: they sit in the page
+   margins behind every panel, never over a control or a line of copy. */
+body { background: var(--studio-peony-corner) right -18px top -14px / clamp(120px, 15vw, 220px) auto no-repeat, var(--studio-peony-bloom) left -40px bottom -30px / clamp(180px, 22vw, 320px) auto no-repeat fixed, var(--studio-paper); color: var(--studio-ink); font-family: 'Noto Sans KR', sans-serif; padding: 0 0 40px; }
 body::before, body::after { display: none; }
 .studio-bar { max-width: 1320px; margin: auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .studio-bar a { color: var(--studio-accent-deep); font-size: 22px; font-weight: 700; text-decoration: none; letter-spacing: -.8px; }
@@ -1011,3 +1019,14 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
   body[data-mobile-view="editor"] .action-row { border-top-color: var(--studio-line); background: rgba(var(--studio-surface-rgb), .94); box-shadow: 0 -8px 24px rgba(var(--studio-ink-rgb), .08); }
   .preview-frame { box-shadow: none; }
 }
+
+/* Peony theme: the one primary action of each stage wears the rose rather
+   than the wine every other pressed control uses, so "what do I press next"
+   is the loudest thing on the page. Last in the file and one `body` more
+   specific than the rules above, so it wins without !important. */
+body .action-row .primary-button:not(:disabled),
+body #apply-template-button:not(:disabled),
+body .studio-dialog-primary:not(:disabled),
+body .publishing-panel .primary-button:not(:disabled),
+body .template-apply-row button:not(:disabled),
+body #gallery-dock #gallery-create:not(:disabled) { background: var(--studio-rose); color: var(--studio-rose-ink); border-color: var(--studio-rose); }
