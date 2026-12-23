@@ -8,19 +8,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f8b4c6">
-  <meta name="theme-color" content="#2a0614" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#161214" media="(prefers-color-scheme: dark)">
   <title>초대장 열기</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E%F0%9F%92%8C%3C/text%3E%3C/svg%3E">
   <style>
     :root {
-      --paper: #f8b4c6;
+      --paper: #ffffff;
       --card: #fffdf9;
-      --card-border: rgba(90, 10, 43, .18);
-      --ink: #4a0822;
-      --muted: #6b2840;
-      --footer-muted: #6b2840;
-      --accent: #b3124a;
+      --card-border: rgba(31, 26, 28, .12);
+      --ink: #1f1a1c;
+      --muted: #6a5f63;
+      --footer-muted: #6a5f63;
+      --accent: #5a0a2b;
       --accent-ink: #ffffff;
     }
     /* B-12: dark mode for this loading card. This page only ever shows an
@@ -32,27 +32,27 @@
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --paper: #2a0614;
-        --card: #3d0b1f;
+        --paper: #161214;
+        --card: #1f191b;
         --card-border: rgba(255, 255, 255, .14);
-        --ink: #fde3ea;
-        --muted: #e3a3b4;
-        --footer-muted: #e3a3b4;
+        --ink: #f3eced;
+        --muted: #b9aeb1;
+        --footer-muted: #b9aeb1;
         /* Lightened so it still reads as an accent on a dark card instead of
            near-black; the button text flips to a dark ink to stay legible. */
-        --accent: #ff9fbb;
+        --accent: #f0a9bd;
         --accent-ink: #2a0614;
       }
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --paper: #2a0614;
-      --card: #3d0b1f;
+      --paper: #161214;
+      --card: #1f191b;
       --card-border: rgba(255, 255, 255, .14);
-      --ink: #fde3ea;
-      --muted: #e3a3b4;
-      --footer-muted: #e3a3b4;
-      --accent: #ff9fbb;
+      --ink: #f3eced;
+      --muted: #b9aeb1;
+      --footer-muted: #b9aeb1;
+      --accent: #f0a9bd;
       --accent-ink: #2a0614;
     }
     * { box-sizing: border-box; }

@@ -29,7 +29,7 @@ flowchart TB
 | 초대장 도메인 | `assets/invitation/` (`core.js`, `template-catalog.js`, `template-renderers.js`, `template-art.js`, `intro-effects.js`, `viewer.js`) | 정규화, 템플릿, HTML 렌더링 | 공유 규칙이 가장 많은 핵심. `assets/invitation-core.js`는 `./invitation/core.js`를 재노출하는 호환 shim으로만 남음 |
 | 로컬 데이터 | `assets/storage/invitation-storage.js` | IndexedDB 초안/라이브러리 | 브라우저 저장소 어댑터 |
 | 공개 발행 클라이언트 | `assets/publishing/` (`publishing.js`, `shared-invitation.js`) | 토큰 보관, 재시도, 발행/삭제 | 공개 API와 강하게 연결 |
-| 분석/연동/미디어 | `assets/analytics/` (`analytics.js`, `ga4.js`, `config.js`), `assets/integrations/map-location.js`, `assets/media/` (`hero-image.js`, `image-tools.js`, `social-preview-v1.png`) | GA4 연동, 지도, 이미지 처리 | 도메인별 디렉토리로 이동 완료 |
+| 분석/연동/미디어 | `assets/analytics/` (`analytics.js`, `ga4.js`, `config.js`), `assets/integrations/map-location.js`, `assets/media/` (`hero-image.js`, `image-tools.js`, `social-preview-v3.png`) | GA4 연동, 지도, 이미지 처리 | 도메인별 디렉토리로 이동 완료 |
 | 다국어 (i18n) | `assets/i18n/` (`i18n.js`, `dictionary-ko.js`, `dictionary-en.js`, `content-en.json`) | 언어 해석·저장, `data-i18n` DOM 적용, Intl 포맷, 샘플 콘텐츠 오버레이 | 엔진과 사전 분리 완료. 제작기·공개 뷰어·standalone export가 모두 로드. 자세한 내용은 [`docs/i18n.md`](../i18n.md) |
 | 공개 API (HTTP 어댑터) | `api/`, `server/http.cjs`, `server/http/static.cjs` | Vercel 어댑터, HTTP 계약, 정적 파일 응답 | `static.cjs` 분리 완료 (`server/http.cjs`가 require) |
 | 발행 유스케이스 | `server/publishing/use-case.cjs`, `server/validation.cjs` | 발행 유스케이스, 오류 매핑, 입력 검증 | 추출 완료 (`server/http.cjs`가 `publishInvitation`/`mapRepositoryError`를 require) |
@@ -141,7 +141,7 @@ assets/
 
 이 작업은 HTML의 `<script>` 순서와 상대경로를 모두 바꾸므로 1차 서버 리팩토링과 분리한다. 먼저 각 도메인의 공개 전역과 의존 순서를 문서화하고, 파일 이동은 한 도메인씩 진행한다.
 
-> **실제 구현 경로**: 위 배치는 대체로 그대로 반영되었다 — `assets/studio/`, `assets/invitation/`, `assets/publishing/`, `assets/storage/`, `assets/analytics/`로 이동했다. 다만 `integrations/`에는 `map-location.js`만 남았고, `image-tools.js`·`hero-image.js`·`social-preview-v1.png`는 계획에 없던 `assets/media/`로 묶였다. 또한 `assets/invitation-core.js`는 삭제되지 않고 `./invitation/core.js`를 재노출하는 호환 shim으로 남아 있다 (남은 작업 절 참고). 자세한 반영 상태는 "실행 순서와 진척 현황"의 5단계를 참고한다.
+> **실제 구현 경로**: 위 배치는 대체로 그대로 반영되었다 — `assets/studio/`, `assets/invitation/`, `assets/publishing/`, `assets/storage/`, `assets/analytics/`로 이동했다. 다만 `integrations/`에는 `map-location.js`만 남았고, `image-tools.js`·`hero-image.js`·`social-preview-v3.png`는 계획에 없던 `assets/media/`로 묶였다. 또한 `assets/invitation-core.js`는 삭제되지 않고 `./invitation/core.js`를 재노출하는 호환 shim으로 남아 있다 (남은 작업 절 참고). 자세한 반영 상태는 "실행 순서와 진척 현황"의 5단계를 참고한다.
 
 ### 5. 관리자 서비스의 독립성 유지
 

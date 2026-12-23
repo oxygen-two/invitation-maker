@@ -1,28 +1,28 @@
 /* Studio chrome tokens ---------------------------------------------------
    The studio is a workshop, not an invitation. Everything an author builds
    *with* — panels, labels, buttons, dividers, status lines — is painted from
-   this one peony pink / wine scale, declared here and nowhere else.
+   this one white / ink / wine scale, declared here and nowhere else.
    The invitation's own palette lives in style.css as `--wine-*`, `--gold-*`,
    `--cream-*` and is re-declared per `body[data-template]`, which is exactly
    why no chrome rule may read it: choosing a loud design must change the
    invitation and nothing else on screen. Later studio work reads these names,
    so add a role here rather than re-introducing a literal further down. */
 :root {
-  --studio-paper: #f8b4c6;           /* the document ground: html and body */
+  --studio-paper: #ffffff;           /* the document ground: html and body */
   --studio-surface: #ffffff;         /* panels, cards, inputs, dialogs */
-  --studio-surface-alt: #fdeef2;     /* recessed rows: summaries, chips, hovers */
-  --studio-surface-sunken: #fbd3dd;  /* the bed the preview and icons sit in */
-  --studio-ink: #4a0822;             /* body copy and headings */
-  --studio-ink-muted: #6b2840;       /* secondary copy and status lines */
-  --studio-ink-soft: #742f49;        /* tertiary copy: eyebrows, meta, footer */
+  --studio-surface-alt: #faf5f6;     /* recessed rows: summaries, chips, hovers */
+  --studio-surface-sunken: #f4eef0;  /* the bed the preview and icons sit in */
+  --studio-ink: #1f1a1c;             /* body copy and headings */
+  --studio-ink-muted: #6a5f63;       /* secondary copy and status lines */
+  --studio-ink-soft: #776b70;        /* tertiary copy: eyebrows, meta, footer */
   --studio-accent: #5a0a2b;          /* the one action colour */
-  --studio-accent-deep: #4a0822;     /* the accent used as a heading ink */
+  --studio-accent-deep: #3d0a1f;     /* the accent used as a heading ink */
   --studio-accent-ink: #ffffff;      /* copy set on top of the accent */
-  --studio-line: #f6cdd8;            /* hairlines: panel edges, dividers */
-  --studio-line-strong: #ec9db3;     /* card and group edges that must read */
-  --studio-control-line: #d98aa1;    /* borders of things you can touch */
-  --studio-focus: #b3124a;           /* focus-visible ring */
-  --studio-focus-ring: rgba(179, 18, 74, .28);
+  --studio-line: #eee7e9;            /* hairlines: panel edges, dividers */
+  --studio-line-strong: #e2d8db;     /* card and group edges that must read */
+  --studio-control-line: #cfc3c7;    /* borders of things you can touch */
+  --studio-focus: #8a3552;           /* focus-visible ring */
+  --studio-focus-ring: rgba(138, 53, 82, .28);
   --studio-warn-bg: #fbf6ea;         /* "this only lives in this browser" */
   --studio-warn-line: #e7dcc0;
   --studio-warn-ink: #5b4c26;
@@ -31,17 +31,22 @@
      shadows, glows. A translucent colour is still one of the roles above, so
      it reads the channels from here instead of re-typing the literal at the
      use site, where nothing would tie it back to a token. */
-  --studio-ink-rgb: 74, 8, 34;           /* = --studio-ink #4a0822 */
-  --studio-accent-deep-rgb: 74, 8, 34;   /* = --studio-accent-deep #4a0822 */
+  --studio-ink-rgb: 31, 26, 28;          /* = --studio-ink #1f1a1c */
+  --studio-accent-deep-rgb: 61, 10, 31;  /* = --studio-accent-deep #3d0a1f */
   --studio-surface-rgb: 255, 255, 255;   /* = --studio-surface #ffffff */
   --studio-scrim: rgba(var(--studio-ink-rgb), .55);
   --studio-shadow: 0 24px 64px rgba(var(--studio-ink-rgb), .28);
-  /* "Peony in bloom" (2026-12): the louder rose for the one primary action
-     of a stage, and the two cut-outs that stand in the page margins. */
-  --studio-rose: #b3124a;
-  --studio-rose-ink: #ffffff;
-  --studio-peony-corner: url("/assets/media/site/peony-corner.webp");
-  --studio-peony-bloom: url("/assets/media/site/peony-bloom.webp");
+  /* Soft tints for the dialogs' action tiles: each tile pairs a ground with
+     an ink that clears 4.5:1 on it. Colour here is a wayfinding aid — which
+     tile opens, copies, shares — and stays this quiet on purpose. */
+  --studio-tint-rose: #fbe9ee;
+  --studio-tint-rose-ink: #8a2148;
+  --studio-tint-sky: #e7eff8;
+  --studio-tint-sky-ink: #254f7a;
+  --studio-tint-sage: #e8f1ea;
+  --studio-tint-sage-ink: #2f5b41;
+  --studio-tint-sand: #f7efdf;
+  --studio-tint-sand-ink: #6b5216;
 }
 
 /* B-1. The invitation palette painted the document itself: <html> takes
@@ -55,9 +60,7 @@ html { background: var(--studio-paper); }
    studio.html links style.css first and this file second, so a rule here of
    equal specificity already wins: beating style.css's own `body` needs no
    !important, and carrying one only hid that. */
-/* The peonies are two background layers on the body: they sit in the page
-   margins behind every panel, never over a control or a line of copy. */
-body { background: var(--studio-peony-corner) right -18px top -14px / clamp(120px, 15vw, 220px) auto no-repeat, var(--studio-peony-bloom) left -40px bottom -30px / clamp(180px, 22vw, 320px) auto no-repeat fixed, var(--studio-paper); color: var(--studio-ink); font-family: 'Noto Sans KR', sans-serif; padding: 0 0 40px; }
+body { background: var(--studio-paper); color: var(--studio-ink); font-family: 'Noto Sans KR', sans-serif; padding: 0 0 40px; }
 body::before, body::after { display: none; }
 .studio-bar { max-width: 1320px; margin: auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .studio-bar a { color: var(--studio-accent-deep); font-size: 22px; font-weight: 700; text-decoration: none; letter-spacing: -.8px; }
@@ -1020,13 +1023,41 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
   .preview-frame { box-shadow: none; }
 }
 
-/* Peony theme: the one primary action of each stage wears the rose rather
-   than the wine every other pressed control uses, so "what do I press next"
-   is the loudest thing on the page. Last in the file and one `body` more
-   specific than the rules above, so it wins without !important. */
-body .action-row .primary-button:not(:disabled),
-body #apply-template-button:not(:disabled),
-body .studio-dialog-primary:not(:disabled),
-body .publishing-panel .primary-button:not(:disabled),
-body .template-apply-row button:not(:disabled),
-body #gallery-dock #gallery-create:not(:disabled) { background: var(--studio-rose); color: var(--studio-rose-ink); border-color: var(--studio-rose); }
+/* Dialogs, second pass (2026-12) -----------------------------------------
+   The owner asked for the pop-ups to carry more colour and shape than six
+   look-alike outline buttons over a full-width QR code. Same markup, same
+   ids; everything here is paint. Icons are masks over a token colour, so
+   they follow the palette and add no image requests. */
+.studio-dialog { width: min(460px, calc(100vw - 32px)); border-radius: 26px; }
+.studio-dialog-header { padding: 20px 16px 16px 22px; border-bottom: 0; background: linear-gradient(var(--studio-tint-rose), var(--studio-surface)); }
+.studio-dialog-header h2 { position: relative; display: flex; align-items: center; gap: 12px; font-size: 19px; }
+.studio-dialog-header h2::before { content: ""; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 14px; background: var(--studio-accent); }
+.studio-dialog-header h2::after { content: ""; position: absolute; left: 10px; width: 20px; height: 20px; background: var(--studio-accent-ink); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3'/%3E%3C/svg%3E"); }
+#share-dialog .studio-dialog-header h2::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); }
+#download-dialog .studio-dialog-header h2::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 11 5 5 5-5'/%3E%3Cpath d='M5 21h14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12'/%3E%3Cpath d='m7 11 5 5 5-5'/%3E%3Cpath d='M5 21h14'/%3E%3C/svg%3E"); }
+#confirm-dialog .studio-dialog-header h2::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E"); }
+.studio-dialog-body { padding-top: 6px; }
+.studio-dialog-primary, .studio-confirm-actions > button { border-radius: 999px; min-height: 50px; }
+
+/* The share panel: one full-width primary, then a grid of tinted tiles. */
+.studio-dialog .publishing-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.studio-dialog .publishing-actions > #publish-button { grid-column: 1 / -1; min-height: 54px; border-radius: 999px; font-size: 15px; }
+.studio-dialog .publishing-actions > :is(.publication-link, .secondary-button) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 16px; font-size: 13px; font-weight: 700; text-align: left; text-decoration: none; line-height: 1.3; }
+.studio-dialog .publishing-actions > [hidden] { display: none; }
+.studio-dialog .publishing-actions > :is(.publication-link, .secondary-button)::before { content: ""; flex: 0 0 auto; width: 20px; height: 20px; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+.studio-dialog #publish-result-link { background: var(--studio-tint-sky); color: var(--studio-tint-sky-ink); }
+.studio-dialog #publish-result-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); }
+.studio-dialog #copy-publication-link { background: var(--studio-tint-rose); color: var(--studio-tint-rose-ink); }
+.studio-dialog #copy-publication-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E"); }
+.studio-dialog #share-publication-link { background: var(--studio-tint-sage); color: var(--studio-tint-sage-ink); }
+.studio-dialog #share-publication-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='m8 7 4-4 4 4'/%3E%3Cpath d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='m8 7 4-4 4 4'/%3E%3Cpath d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7'/%3E%3C/svg%3E"); }
+.studio-dialog #copy-publication-message { background: var(--studio-tint-sand); color: var(--studio-tint-sand-ink); }
+.studio-dialog #copy-publication-message::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3Cpath d='M8 9h8M8 12h5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3Cpath d='M8 9h8M8 12h5'/%3E%3C/svg%3E"); }
+.studio-dialog #revoke-publication-link { background: var(--studio-surface); color: var(--studio-danger); box-shadow: inset 0 0 0 1px var(--studio-line-strong); }
+.studio-dialog #revoke-publication-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); }
+.studio-dialog .publishing-actions > :is(.publication-link, .secondary-button):hover { filter: brightness(.97); }
+.studio-dialog .publishing-status:not(:empty) { padding: 10px 14px; border-radius: 12px; background: var(--studio-surface-alt); color: var(--studio-ink); font-weight: 600; }
+.studio-dialog .publishing-qr { width: fit-content; margin: 16px auto 4px; padding: 16px; border: 0; border-radius: 22px; background: var(--studio-tint-rose); }
+.studio-dialog .publishing-qr-canvas { width: min(100%, 208px); border-radius: 10px; border: 8px solid var(--studio-surface); background: var(--studio-surface); }
+.studio-dialog .publication-card { border-radius: 16px; }
+.studio-dialog .publication-card-actions :is(a, button) { border-radius: 999px; }

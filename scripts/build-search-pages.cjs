@@ -115,8 +115,8 @@ ${GENERATED}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f8b4c6">
-  <meta name="theme-color" content="#2a0614" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#161214" media="(prefers-color-scheme: dark)">
   <meta name="description" content="${escapeHtml(page.description)}">
   <link rel="canonical" href="${url}">
   <meta property="og:type" content="website">

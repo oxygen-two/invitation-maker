@@ -4,31 +4,31 @@
    generated error pages. */
 :root {
   color-scheme: light;
-  --paper: #f8b4c6;
-  --ink: #4a0822;
+  --paper: #ffffff;
+  --ink: #1f1a1c;
   --green: #5a0a2b;
   /* Text/icon colour for anything painted on top of --green (buttons, the
      seal). Only needed as its own token because the dark palette below
      lightens --green for contrast, and white-on-light-green fails WCAG. */
   --accent-ink: #ffffff;
-  --muted: #6b2840;
-  --line: #ec9db3;
-  --tint: #fbd3dd;
+  --muted: #6a5f63;
+  --line: #ece5e7;
+  --tint: #faf3f5;
   /* Card/surface white — was a bare #fff at each call site; tokenised so the
      dark palette can swap every "card" at once. */
   --card: #ffffff;
-  --card-border: #f3b9c8;
-  --ring: #d98aa1;
-  --green-glow: #5a0a2b30;
-  /* "Peony in bloom" (2026-12). --green keeps its name — every rule reads it
-     as "the accent" — but is now the deep wine. --rose is the louder second
-     accent for the one primary action; it fails 4.5:1 as small text on
-     --paper, so it only ever sits under --rose-ink or on --card. --band is
-     the full-bleed wine strip behind the design shelf. */
-  --rose: #b3124a;
+  --card-border: #ece5e7;
+  --ring: #d9cdd1;
+  --green-glow: #5a0a2b26;
+  /* White ground, near-black ink, one deep wine accent (2026-12, after the
+     owner found the pink peony version too ornate). --green keeps its name —
+     every rule reads it as "the accent". --rose is the primary action's
+     colour and is currently the same wine. --band is the full-bleed blush
+     strip behind the design shelf. */
+  --rose: #5a0a2b;
   --rose-ink: #ffffff;
-  --band: #5a0a2b;
-  --band-ink: #fde3ea;
+  --band: #faf3f5;
+  --band-ink: #1f1a1c;
   /* Headlines. The site chrome loads no web fonts (tested), so the display
      face is the system one at its heaviest weight. */
   --display: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
@@ -41,42 +41,42 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #2a0614;
-    --ink: #fde3ea;
+    --paper: #161214;
+    --ink: #f3eced;
     /* Lightened so the accent still passes 4.5:1 as text on the wine ground. */
-    --green: #ff9fbb;
+    --green: #f0a9bd;
     --accent-ink: #2a0614;
-    --muted: #e3a3b4;
-    --line: #5a1a31;
-    --tint: #3d0b1f;
-    --card: #3d0b1f;
-    --card-border: #5a1a31;
-    --ring: #7a2848;
-    --green-glow: #ff9fbb33;
-    --rose: #ff9fbb;
+    --muted: #b9aeb1;
+    --line: #2e2729;
+    --tint: #1f191b;
+    --card: #1f191b;
+    --card-border: #2e2729;
+    --ring: #453a3e;
+    --green-glow: #f0a9bd33;
+    --rose: #f0a9bd;
     --rose-ink: #2a0614;
-    --band: #1c030d;
-    --band-ink: #fde3ea;
+    --band: #1c1618;
+    --band-ink: #f3eced;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #2a0614;
-  --ink: #fde3ea;
+  --paper: #161214;
+  --ink: #f3eced;
   /* Lightened so the accent still passes 4.5:1 as text on the wine ground. */
-  --green: #ff9fbb;
+  --green: #f0a9bd;
   --accent-ink: #2a0614;
-  --muted: #e3a3b4;
-  --line: #5a1a31;
-  --tint: #3d0b1f;
-  --card: #3d0b1f;
-  --card-border: #5a1a31;
-  --ring: #7a2848;
-  --green-glow: #ff9fbb33;
-  --rose: #ff9fbb;
+  --muted: #b9aeb1;
+  --line: #2e2729;
+  --tint: #1f191b;
+  --card: #1f191b;
+  --card-border: #2e2729;
+  --ring: #453a3e;
+  --green-glow: #f0a9bd33;
+  --rose: #f0a9bd;
   --rose-ink: #2a0614;
-  --band: #1c030d;
-  --band-ink: #fde3ea;
+  --band: #1c1618;
+  --band-ink: #f3eced;
 }
 
 * { box-sizing: border-box; }
@@ -107,7 +107,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid
 .site-cta:hover { box-shadow: 0 0 0 2px var(--green-glow); }
 .site-cta.secondary { background: transparent; color: var(--green); border: 1px solid var(--ring); }
 /* The one primary action of a page: the hero and closing buttons. */
-.hero .site-cta, .closing .site-cta { background: var(--rose); color: var(--rose-ink); min-height: 54px; padding-inline: 32px; font-size: 16px; box-shadow: 0 14px 24px -14px var(--rose); }
+.hero .site-cta, .closing .site-cta { background: var(--rose); color: var(--rose-ink); min-height: 54px; padding-inline: 32px; font-size: 16px; }
 .site-footer { border-top: 1px solid var(--line); margin-top: auto; font-size: 12px; letter-spacing: 1px; color: var(--muted); padding-bottom: max(24px, env(safe-area-inset-bottom)); flex-wrap: wrap; }
 .site-footer nav { display: flex; flex-wrap: wrap; column-gap: 18px; letter-spacing: 0; }
 .site-footer nav a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
@@ -118,7 +118,7 @@ section { padding-block: 48px; }
 section + section { border-top: 1px solid var(--line); }
 h1, h2, h3 { font-family: var(--display); letter-spacing: -.8px; line-height: 1.35; margin: 0 0 14px; }
 h1 { font-size: clamp(30px, 4.5vw, 52px); }
-h2 { font-size: clamp(24px, 3vw, 36px); font-weight: 800; }
+h2 { font-size: clamp(24px, 2.8vw, 34px); font-weight: 750; }
 h3 { font-size: 18px; }
 .eyebrow { font-size: 11px; letter-spacing: 2.2px; font-weight: 700; color: var(--green); margin: 0 0 12px; text-transform: uppercase; }
 .lead { color: var(--muted); font-size: 17px; max-width: 520px; margin: 0 0 24px; }
@@ -126,33 +126,25 @@ h3 { font-size: 18px; }
 .text-link { color: var(--green); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* Landing */
-.hero { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; padding-top: 32px; }
-.hero h1 { font-size: clamp(34px, 4.6vw, 56px); font-weight: 900; letter-spacing: -1.4px; line-height: 1.16; color: var(--green); }
-/* The landing's own line is short enough to be set as a poster. The cap on
-   its width is what breaks it after the comma instead of mid-phrase. */
-body[data-site-page="landing"] .hero h1 { font-size: clamp(44px, 6.2vw, 84px); letter-spacing: -2px; line-height: 1.12; max-width: 6.8em; }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; padding-top: 32px; }
+.hero h1 { font-size: clamp(34px, 4.6vw, 56px); font-weight: 800; letter-spacing: -1.4px; line-height: 1.18; }
+/* The landing's own line is short enough to be set large. The cap on its
+   width is what breaks it after the comma instead of mid-phrase. */
+body[data-site-page="landing"] .hero h1 { font-size: clamp(40px, 5.4vw, 72px); letter-spacing: -2px; line-height: 1.14; max-width: 6.8em; }
 .hero .lead { font-size: 18px; }
-/* Peonies. Three cut-outs from the peony-tribute template art, placed where
-   no copy ever sits: one bleeding off the top-right corner of the viewport,
-   and a bloom tucked under the foot of the arch that holds the phone. They
-   are backgrounds on pseudo-elements, so they are decoration to every
-   reader and cost nothing when images are off. body clips the horizontal
-   bleed (overflow-x: clip), which is why none of these boxes need their own
-   overflow:hidden — the old circle did, and it clipped the tilted phone. */
-.hero::after { content: ""; position: absolute; top: -24px; right: calc((100% - 100vw) / 2); width: clamp(120px, 17vw, 250px); aspect-ratio: 320 / 330; background: url("/assets/media/site/peony-corner.webp") right top / contain no-repeat; pointer-events: none; }
+/* A blush arch stands behind the phone; nothing else decorates the hero. */
 .hero-media { position: relative; display: grid; place-items: center; padding: 56px 0 40px; }
-.hero-media::before { content: ""; position: absolute; inset: 0 50% 0 auto; transform: translateX(50%); width: min(92%, 430px); border-radius: 999px 999px 28px 28px; background: var(--card); box-shadow: 0 30px 60px -36px var(--green); }
-.hero-media::after { content: ""; position: absolute; left: -9%; bottom: -34px; width: min(64%, 300px); aspect-ratio: 640 / 720; -webkit-mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to top, transparent, #000 14%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to top, transparent, #000 14%); mask-composite: intersect; background: url("/assets/media/site/peony-bloom.webp") left bottom / contain no-repeat; pointer-events: none; z-index: 2; }
-.phone { position: relative; width: min(270px, 78%); border-radius: 36px; padding: 10px; background: var(--green); box-shadow: 0 30px 40px -24px var(--green); transform: rotate(-3deg); }
+.hero-media::before { content: ""; position: absolute; inset: 0 50% 0 auto; transform: translateX(50%); width: min(92%, 430px); border-radius: 999px 999px 28px 28px; background: var(--tint); }
+.phone { position: relative; width: min(270px, 78%); border-radius: 36px; padding: 10px; background: var(--ink); box-shadow: 0 30px 40px -26px var(--ink); transform: rotate(-3deg); }
 .phone img { display: block; width: 100%; height: auto; border-radius: 27px; background: #fff; }
 /* Positive insets so the seal can never leave .hero-media's box. */
-.seal { position: absolute; right: 6%; bottom: 12%; z-index: 3; width: 52px; height: 52px; border-radius: 50%; background: var(--rose); color: var(--rose-ink); display: grid; place-items: center; font-size: 20px; border: 4px solid var(--card); }
-.step-number { display: block; font-family: var(--display); font-weight: 900; font-size: 44px; line-height: 1; color: var(--green); margin-bottom: 6px; }
+.seal { position: absolute; right: 6%; bottom: 12%; z-index: 3; width: 52px; height: 52px; border-radius: 50%; background: var(--green); color: var(--accent-ink); display: grid; place-items: center; font-size: 20px; border: 4px solid var(--paper); }
+.step-number { display: block; font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; color: var(--green); margin-bottom: 6px; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.step { padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); border-top: 4px solid var(--rose); box-shadow: 0 18px 30px -26px var(--green); }
+.step { padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); border-top: 3px solid var(--green); }
 .step h3 { color: var(--green); font-size: 17px; }
 .step p { margin: 0; color: var(--muted); font-size: 15px; }
-/* The design shelf sits on a full-bleed wine band. The section is only as
+/* The design shelf sits on a full-bleed blush band. The section is only as
    wide as <main>; the spread shadow paints the band out to both viewport
    edges and clip-path trims it back to the section's own height. */
 .shelf { background: var(--band); color: var(--band-ink); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); border-top: 0; }
@@ -165,7 +157,7 @@ body[data-site-page="landing"] .hero h1 { font-size: clamp(44px, 6.2vw, 84px); l
 .designs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 28px; }
 .design { margin: 0; }
 .design:nth-child(even) { margin-top: 24px; }
-.design img { display: block; width: 100%; height: auto; border-radius: 999px 999px 14px 14px; background: var(--card); }
+.design img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
 .design img:hover { box-shadow: 0 0 0 3px var(--band-ink); }
 .design figcaption { margin-top: 10px; font-size: 13px; font-weight: 600; text-align: center; color: var(--muted); }
 .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 20px; }
@@ -173,13 +165,8 @@ body[data-site-page="landing"] .hero h1 { font-size: clamp(44px, 6.2vw, 84px); l
 .trust-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--green); margin-bottom: 14px; }
 .trust-icon svg { width: 24px; height: 24px; }
 .trust p { margin: 0; color: var(--muted); font-size: 15px; }
-.closing { position: relative; text-align: center; }
-/* A bloom on each side of the closing call, mirrored. Hidden on phones,
-   where the column is the full width and there is no side to stand in. */
-.closing::before, .closing::after { content: ""; position: absolute; bottom: 0; width: clamp(150px, 20vw, 250px); aspect-ratio: 640 / 720; -webkit-mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to top, transparent, #000 14%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 24%), linear-gradient(to top, transparent, #000 14%); mask-composite: intersect; background: url("/assets/media/site/peony-bloom.webp") left bottom / contain no-repeat; pointer-events: none; }
-.closing::before { left: 0; }
-.closing::after { right: 0; transform: scaleX(-1); }
-.closing-mark { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--card); color: var(--green); margin-bottom: 16px; }
+.closing { text-align: center; }
+.closing-mark { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--tint); color: var(--green); margin-bottom: 16px; }
 .closing-mark svg { width: 40px; height: 40px; }
 .closing .actions { justify-content: center; }
 
@@ -228,7 +215,6 @@ body[data-site-page="terms"] main { width: min(820px, 100%); }
 @media (max-width: 900px) {
   .hero, .steps, .trust, .guide-step { grid-template-columns: 1fr; }
   .phone { transform: none; }
-  .closing::before, .closing::after { display: none; }
   .designs { grid-template-columns: repeat(3, 1fr); }
   .design:nth-child(even) { margin-top: 0; }
   .data-list { grid-template-columns: 1fr; }

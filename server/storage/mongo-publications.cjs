@@ -103,17 +103,18 @@ const createMongoPublicationsRepository = ({
   const reserveQuota = async ({ key, limit, now, expiresAt = null, errorCode }) => {
     if (limit <= 0) return null;
     const countersCollection = await counters();
+    const filter = { key, count: { $lt: limit } };
+    const increment = { $set: { updatedAt: now }, $inc: { count: 1 } };
     const result = await countersCollection.findOneAndUpdate(
-      { key, count: { $lt: limit } },
-      {
-        $setOnInsert: { key, createdAt: now, ...(expiresAt ? { expiresAt } : {}) },
-        $set: { updatedAt: now },
-        $inc: { count: 1 }
-      },
+      filter,
+      { ...increment, $setOnInsert: { key, createdAt: now, ...(expiresAt ? { expiresAt } : {}) } },
       { upsert: true, returnDocument: "after" }
     ).catch((error) => {
-      if (error.code === 11000) return null;
-      throw error;
+      if (error.code !== 11000) throw error;
+      // The counter exists, which means either that it is full or that a
+      // concurrent request created it first. Try again without the upsert:
+      // it takes a slot if one is free and returns null only when full.
+      return countersCollection.findOneAndUpdate(filter, increment, { returnDocument: "after" });
     });
     if (!result) throw errorWithCode(errorCode);
     if (typeof onQuotaUsage === "function") {

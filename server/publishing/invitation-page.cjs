@@ -11,7 +11,7 @@
    unfurling a link is not a guest reading it. */
 const { escapeHtml } = require("../../assets/shared/text.js");
 
-const PREVIEW_IMAGE_PATH = "/assets/media/social-preview-v1.png";
+const PREVIEW_IMAGE_PATH = "/assets/media/social-preview-v3.png";
 const DEFAULT_LOOKUP_TIMEOUT_MS = 1500;
 
 const FALLBACK_TITLE = Object.freeze({ ko: "초대장", en: "Invitation" });

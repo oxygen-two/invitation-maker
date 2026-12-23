@@ -141,7 +141,7 @@ test("the landing page owns the root's search metadata", () => {
   assert.match(landing, /<meta name="naver-site-verification" content="323c12e50a81986273c33141f5fcdf9cae3c2ef6">/);
   assert.match(landing, /<link rel="canonical" href="https:\/\/invitation-maker-one\.vercel\.app\/">/);
   assert.match(landing, /"@type": "WebApplication"/);
-  assert.match(landing, /og:image" content="https:\/\/invitation-maker-one\.vercel\.app\/assets\/media\/social-preview-v1\.png"/);
+  assert.match(landing, /og:image" content="https:\/\/invitation-maker-one\.vercel\.app\/assets\/media\/social-preview-v3\.png"/);
 });
 
 test("the structured data is served in Korean and follows the language the engine picks", () => {
