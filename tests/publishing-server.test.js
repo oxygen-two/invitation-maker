@@ -916,6 +916,9 @@ test("unmatched GET paths render the designed 404 page while API 404s stay JSON"
   assert.match(posted.headers.get("content-type") || "", /application\/json/);
 });
 
+// The two tests below count quota slots at fixed instants. Those instants are far
+// in the future because MongoDB's TTL sweep runs on the real clock: once a
+// counter's expiry has passed, the sweep can delete it in the middle of a test.
 test("Mongo repository publishes, replays idempotently, enforces quotas, and deletes by token", {
   skip: !process.env.MONGODB_URI && "Set MONGODB_URI for real Mongo integration"
 }, async () => {
@@ -929,7 +932,7 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
   });
   // These fixtures publish at a fixed instant, so reads have to be judged
   // against that instant too: the repository hides records past their expiry.
-  const whilePublished = { now: new Date("2026-09-10T12:00:00.000Z") };
+  const whilePublished = { now: new Date("2099-09-10T12:00:00.000Z") };
 
   try {
     const first = await repository.publish({
@@ -939,8 +942,8 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       idempotencyKeyHash: "idem-a",
       contentHash: "content-a",
       clientKeyHash: "client-a",
-      now: new Date("2026-09-10T00:00:00.000Z"),
-      expiresAt: "2026-09-11T00:00:00.000Z"
+      now: new Date("2099-09-10T00:00:00.000Z"),
+      expiresAt: "2099-09-11T00:00:00.000Z"
     });
     const client = new MongoClient(process.env.MONGODB_URI);
     await client.connect();
@@ -948,7 +951,7 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
     await client.close();
     assert.equal(counterDocs.filter((doc) => doc.key.startsWith("hour:") && doc.expiresAt instanceof Date).length, 1);
     assert.equal(counterDocs.filter((doc) => doc.key.startsWith("day:") && doc.expiresAt instanceof Date).length, 1);
-    assert.equal(counterDocs.filter((doc) => doc.key === "month:2026-09" && doc.expiresAt instanceof Date).length, 1);
+    assert.equal(counterDocs.filter((doc) => doc.key === "month:2099-09" && doc.expiresAt instanceof Date).length, 1);
     assert.equal(counterDocs.filter((doc) => doc.key === "lifetime").length, 0, "the retired lifetime counter is never written");
 
     const replay = await repository.publish({
@@ -958,8 +961,8 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       idempotencyKeyHash: "idem-a",
       contentHash: "content-a",
       clientKeyHash: "client-a",
-      now: new Date("2026-09-10T00:01:00.000Z"),
-      expiresAt: "2026-09-11T00:01:00.000Z"
+      now: new Date("2099-09-10T00:01:00.000Z"),
+      expiresAt: "2099-09-11T00:01:00.000Z"
     });
     const racingReplays = await Promise.all([
       repository.publish({
@@ -969,8 +972,8 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
         idempotencyKeyHash: "race-idem",
         contentHash: "race-content",
         clientKeyHash: "race-client",
-        now: new Date("2026-09-10T00:01:30.000Z"),
-        expiresAt: "2026-09-11T00:01:30.000Z"
+        now: new Date("2099-09-10T00:01:30.000Z"),
+        expiresAt: "2099-09-11T00:01:30.000Z"
       }),
       repository.publish({
         id: "6666666666666666666666",
@@ -979,8 +982,8 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
         idempotencyKeyHash: "race-idem",
         contentHash: "race-content",
         clientKeyHash: "race-client",
-        now: new Date("2026-09-10T00:01:30.000Z"),
-        expiresAt: "2026-09-11T00:01:30.000Z"
+        now: new Date("2099-09-10T00:01:30.000Z"),
+        expiresAt: "2099-09-11T00:01:30.000Z"
       })
     ]);
     assert.equal(racingReplays[0].id, racingReplays[1].id);
@@ -992,8 +995,8 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       idempotencyKeyHash: "collision-idem",
       contentHash: "collision-content",
       clientKeyHash: "collision-client",
-      now: new Date("2026-09-10T00:01:40.000Z"),
-      expiresAt: "2026-09-11T00:01:40.000Z"
+      now: new Date("2099-09-10T00:01:40.000Z"),
+      expiresAt: "2099-09-11T00:01:40.000Z"
     });
     assert.equal(collision.id, "7777777777777777777777");
 
@@ -1019,8 +1022,8 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       idempotencyKeyHash: "idem-a",
       contentHash: "content-b",
       clientKeyHash: "client-a",
-      now: new Date("2026-09-10T00:02:00.000Z"),
-      expiresAt: "2026-09-11T00:02:00.000Z"
+      now: new Date("2099-09-10T00:02:00.000Z"),
+      expiresAt: "2099-09-11T00:02:00.000Z"
     }), /IDEMPOTENCY_CONFLICT/);
 
     const quotaRepository = createMongoPublicationsRepository({
@@ -1039,8 +1042,8 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       idempotencyKeyHash: `idem-${index}`,
       contentHash: `content-${index}`,
       clientKeyHash: `client-${index}`,
-      now: new Date("2026-09-10T00:03:00.000Z"),
-      expiresAt: "2026-09-11T00:03:00.000Z"
+      now: new Date("2099-09-10T00:03:00.000Z"),
+      expiresAt: "2099-09-11T00:03:00.000Z"
     })));
     assert.equal(concurrent.filter((result) => result.status === "fulfilled").length, 2);
     assert.equal(concurrent.filter((result) => result.status === "rejected").length, 1);
@@ -1060,7 +1063,7 @@ test("Mongo repository publishes, replays idempotently, enforces quotas, and del
       idempotencyKeyHash: "expired-idem",
       contentHash: "expired-content",
       clientKeyHash: "expired-client",
-      now: new Date("2026-09-10T00:04:00.000Z"),
+      now: new Date("2099-09-10T00:04:00.000Z"),
       expiresAt: "2026-09-09T00:00:00.000Z"
     });
     const expiredResponse = await request(createTestHandler(expiredRepository), "/api/invitations/4444444444444444444444");
@@ -1106,29 +1109,29 @@ test("Mongo monthly quota resets each month, returns a slot on revoke, and repor
     contentHash: `month-content-${n}`,
     clientKeyHash: "month-client",
     now: new Date(iso),
-    expiresAt: "2026-12-31T00:00:00.000Z"
+    expiresAt: "2099-12-31T00:00:00.000Z"
   });
 
   try {
-    await publishAt(1, "2026-09-10T00:00:00.000Z");
-    await publishAt(2, "2026-09-11T00:00:00.000Z");
-    await assert.rejects(() => publishAt(3, "2026-09-12T00:00:00.000Z"), /MONTHLY_LIMIT/);
+    await publishAt(1, "2099-09-10T00:00:00.000Z");
+    await publishAt(2, "2099-09-11T00:00:00.000Z");
+    await assert.rejects(() => publishAt(3, "2099-09-12T00:00:00.000Z"), /MONTHLY_LIMIT/);
     assert.deepEqual(
-      usage.filter((event) => event.key === "month:2026-09").map((event) => [event.count, event.limit]),
+      usage.filter((event) => event.key === "month:2099-09").map((event) => [event.count, event.limit]),
       [[1, 2], [2, 2]]
     );
 
     // Revoking a September link gives a September slot back.
     assert.equal(await repository.remove({ id: "month00000000000000001", tokenHash: "month-token-1" }), true);
-    await publishAt(4, "2026-09-12T00:00:00.000Z");
-    await assert.rejects(() => publishAt(5, "2026-09-13T00:00:00.000Z"), /MONTHLY_LIMIT/);
+    await publishAt(4, "2099-09-12T00:00:00.000Z");
+    await assert.rejects(() => publishAt(5, "2099-09-13T00:00:00.000Z"), /MONTHLY_LIMIT/);
 
     // October starts from zero, and revoking a September link in October
     // touches only September's bucket.
-    await publishAt(6, "2026-10-01T00:00:00.000Z");
+    await publishAt(6, "2099-10-01T00:00:00.000Z");
     assert.equal(await repository.remove({ id: "month00000000000000002", tokenHash: "month-token-2" }), true);
-    await publishAt(7, "2026-10-02T00:00:00.000Z");
-    await assert.rejects(() => publishAt(8, "2026-10-03T00:00:00.000Z"), /MONTHLY_LIMIT/);
+    await publishAt(7, "2099-10-02T00:00:00.000Z");
+    await assert.rejects(() => publishAt(8, "2099-10-03T00:00:00.000Z"), /MONTHLY_LIMIT/);
 
     // A failed revoke releases nothing, and a release never drives a count negative.
     assert.equal(await repository.remove({ id: "month00000000000000004", tokenHash: "wrong" }), false);
@@ -1137,7 +1140,38 @@ test("Mongo monthly quota resets each month, returns a slot on revoke, and repor
     const counters = await client.db(databaseName).collection("publishing_counters").find({ key: /^month:/ }).toArray();
     await client.close();
     const byKey = Object.fromEntries(counters.map((doc) => [doc.key, doc.count]));
-    assert.deepEqual(byKey, { "month:2026-09": 1, "month:2026-10": 2 });
+    assert.deepEqual(byKey, { "month:2099-09": 1, "month:2099-10": 2 });
+  } finally {
+    await repository.dropDatabase();
+    await repository.close();
+  }
+});
+
+test("Mongo grants every free slot when requests race to create the same counter", {
+  skip: !process.env.MONGODB_URI && "Set MONGODB_URI for real Mongo integration"
+}, async () => {
+  const databaseName = `publishing_race_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  const repository = createMongoPublicationsRepository({
+    uri: process.env.MONGODB_URI,
+    dbName: databaseName
+  });
+
+  try {
+    // Exactly as many requests as slots, so a single wrongly refused request
+    // shows. A fresh key each round, because only the first requests of a new
+    // bucket race on the insert and one round could pass by luck.
+    const limit = 8;
+    for (let round = 0; round < 20; round += 1) {
+      const reserve = () => repository.reserveQuota({
+        key: `race:${round}`,
+        limit,
+        now: new Date(),
+        errorCode: "RATE_LIMIT"
+      });
+      const results = await Promise.allSettled(Array.from({ length: limit }, reserve));
+      assert.equal(results.filter((result) => result.status === "fulfilled").length, limit, `round ${round} must grant every slot`);
+      await assert.rejects(reserve, /RATE_LIMIT/);
+    }
   } finally {
     await repository.dropDatabase();
     await repository.close();
