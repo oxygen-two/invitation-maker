@@ -71,6 +71,21 @@
     const match = String(location?.pathname || "").match(/\/i\/([A-Za-z0-9]{1,64})\/?$/);
     return match?.[1] || "";
   };
+  /* Android map buttons. An intent opened from inside the sandboxed frame
+     leaves a blank tab when the map app is missing, because Chrome ignores
+     its web fallback there. The frame asks this page instead, and
+     InvitationCore decides which address that request may open. */
+  const hostMapApps = (frame, view = root) => {
+    view.addEventListener?.("message", (event) => {
+      if (!frame.contentWindow || event.source !== frame.contentWindow) return;
+      if (event.data?.type === "invitation:map-app-ready") {
+        frame.contentWindow.postMessage({ type: "invitation:map-app-host" }, "*");
+      } else if (event.data?.type === "invitation:map-app-open") {
+        const url = InvitationCore?.buildMapAppLaunchUrl?.(event.data);
+        if (url) view.open(url, "_blank", "noopener");
+      }
+    });
+  };
   const renderFrame = (frame, invitation, { language = FRAME_LANGUAGE } = {}) => {
     if (!InvitationCore?.buildStandaloneHtml) throw new Error("InvitationCore is unavailable");
     /* allow-downloads is what lets the invitation's "Add to calendar" link
@@ -158,6 +173,7 @@
         return null;
       }
       const data = await response.json();
+      hostMapApps(frame);
       renderFrame(frame, data.invitation, { language: data.language || FRAME_LANGUAGE });
       showInAppNotice(document, { invitation: data.invitation, userAgent, href: location?.href, say });
       // Formatted for the reader — an expiry date is the product telling the
@@ -175,7 +191,7 @@
       return null;
     }
   };
-  const api = { mount, renderFrame, resolveId, isKakaoTalk, kakaoExternalUrl };
+  const api = { mount, renderFrame, hostMapApps, resolveId, isKakaoTalk, kakaoExternalUrl };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.SharedInvitation = api;
   /* shared.html resolves and applies the language in <head> so <html lang> and

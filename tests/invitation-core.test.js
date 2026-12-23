@@ -1428,6 +1428,54 @@ test("a standalone invitation rewrites the app buttons to intents only on Androi
   assert.match(html, /S\.browser_fallback_url=/);
 });
 
+test("a Google short link stays a web link, which is what opens the Google Maps app", () => {
+  const html = InvitationCore.renderMapAppLinks({ mapUrl: "https://maps.app.goo.gl/AbC123" }, "카페", "ko");
+  const google = html.match(/<a[^>]*data-service="google"[^>]*>/)[0];
+  assert.match(google, /href="https:\/\/maps\.app\.goo\.gl\/AbC123"/);
+  assert.doesNotMatch(google, /data-android-package/);
+});
+
+test("a shared page only launches NAVER and Google map addresses for its invitation", () => {
+  const { buildMapAppLaunchUrl } = InvitationCore;
+  const web = "https://map.naver.com/p/search/cafe";
+  assert.equal(
+    buildMapAppLaunchUrl({ service: "naver", app: "nmap://search?query=cafe&appname=invitation-maker", web }),
+    `intent://search?query=cafe&appname=invitation-maker#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=${encodeURIComponent(web)};end`
+  );
+  const googleWeb = "https://www.google.com/maps/search/?api=1&query=cafe";
+  assert.match(
+    buildMapAppLaunchUrl({ service: "google", app: googleWeb, web: googleWeb }),
+    /^intent:\/\/www\.google\.com\/maps\/search\/\?api=1&query=cafe#Intent;scheme=https;package=com\.google\.android\.apps\.maps;/
+  );
+  // Anything else is only ever the web link.
+  assert.equal(buildMapAppLaunchUrl({ service: "naver", app: "nmap://search?query=x#Intent;package=evil;end", web }), web);
+  assert.equal(buildMapAppLaunchUrl({ service: "naver", app: "tel://search?query=1", web }), web);
+  assert.equal(buildMapAppLaunchUrl({ service: "google", app: "https://evil.test/maps", web: googleWeb }), googleWeb);
+  assert.equal(buildMapAppLaunchUrl({ service: "bank", app: "nmap://search?query=x", web }), web);
+  assert.equal(buildMapAppLaunchUrl({ service: "naver", app: "nmap://search?query=x", web: "javascript:alert(1)" }), "");
+  assert.equal(buildMapAppLaunchUrl(), "");
+});
+
+test("a shared page answers only its own invitation frame about map apps", () => {
+  const { hostMapApps } = require("../assets/publishing/shared-invitation.js");
+  const replies = [];
+  const opened = [];
+  const contentWindow = { postMessage: (data) => replies.push(data) };
+  let listener;
+  hostMapApps({ contentWindow }, {
+    addEventListener: (type, handler) => { listener = handler; },
+    open: (...args) => opened.push(args)
+  });
+  const open = { type: "invitation:map-app-open", service: "naver", app: "nmap://search?query=cafe", web: "https://map.naver.com/p/search/cafe" };
+  listener({ source: {}, data: { type: "invitation:map-app-ready" } });
+  listener({ source: {}, data: open });
+  assert.deepEqual([replies, opened], [[], []]);
+  listener({ source: contentWindow, data: { type: "invitation:map-app-ready" } });
+  listener({ source: contentWindow, data: open });
+  assert.deepEqual(replies, [{ type: "invitation:map-app-host" }]);
+  assert.match(opened[0][0], /^intent:\/\/search\?query=cafe#Intent;/);
+});
+
 test("every inline script in a standalone invitation parses", () => {
   const vm = require("node:vm");
   const html = buildStandaloneHtml({ location: "Seoul Forest", dateTime: "2027-01-23T18:30", timeZone: "Asia/Seoul", mapEnabled: true, mapLatitude: 37.54, mapLongitude: 127.04, naverMapClientId: "id" }, { language: "ko" });

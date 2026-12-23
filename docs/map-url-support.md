@@ -39,6 +39,13 @@ On iPhone, Google's https link is a universal link that opens the app; NAVER
 stays on its mobile web map, because `nmap://` has no fallback when the app
 is missing. An author's link from either service is that service's target.
 
+A shared invitation is drawn in a sandboxed frame, and Chrome ignores
+`browser_fallback_url` for an intent that starts there: with no map app the
+guest got a blank tab (Android 16, Chrome 134, 2026-12-23). The frame therefore
+asks the page around it (`hostMapApps` in `shared-invitation.js`) to open the
+intent. `maps.app.goo.gl` links are never made into intents, because the Google
+Maps app does not accept that host by package; the plain link opens the app.
+
 ## Verification
 
 - `node --test tests/map-location.test.js`: URL priority, no name fallback, malformed/foreign URLs, coordinate bounds, existing geocoding behavior.
