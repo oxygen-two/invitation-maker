@@ -101,10 +101,10 @@ const en = require('../assets/i18n/dictionary-en.js').errorPages;
       return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
     };
     const pairs = [
-      ['59645e', 'f7f7f4'], ['314e41', 'f7f7f4'], ['ffffff', '314e41'],
+      ['6b2840', 'f8b4c6'], ['5a0a2b', 'f8b4c6'], ['ffffff', '5a0a2b'],
       // The same three readings again in the dark palette, which the site
       // chrome task does not cover because these pages are standalone.
-      ['a9b5ac', '15181a'], ['9ec9ab', '15181a'], ['10211a', '9ec9ab']
+      ['e3a3b4', '2a0614'], ['ff9fbb', '2a0614'], ['2a0614', 'ff9fbb']
     ];
     for (const [foreground, background] of pairs) {
       const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);

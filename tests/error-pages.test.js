@@ -195,8 +195,8 @@ test("the pages keep their illustration, palette, 48px actions and safe-area foo
   for (const code of STATUSES) {
     const html = documents.get(code);
     assert.match(html, /class="envelope"/, `${code}: envelope illustration`);
-    assert.match(html, /--paper:#f7f7f4/, `${code}: paper`);
-    assert.match(html, /--green:#314e41/, `${code}: accent`);
+    assert.match(html, /--paper:#f8b4c6/, `${code}: paper`);
+    assert.match(html, /--green:#5a0a2b/, `${code}: accent`);
     assert.match(html, /min-height:48px/, `${code}: 48px actions`);
     assert.match(html, /env\(safe-area-inset-bottom\)/, `${code}: safe-area footer`);
     assert.match(html, /data-error-code>\s*\d{3}/, `${code}: status number`);
