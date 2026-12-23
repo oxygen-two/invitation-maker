@@ -65,7 +65,7 @@ test("a published link carries the invitation's own preview card for messenger c
   assert.match(page.body, /<meta property="og:title" content="지수 &amp; 민호 결혼합니다">/);
   assert.match(page.body, /<meta property="og:description" content="2027년 4월 17일 토 오후 12:30 · 더채플 앳 청담">/);
   assert.match(page.body, /<meta property="og:url" content="https:\/\/invite\.example\/i\/AbCdEfGhIjKlMnOpQrStUv">/);
-  assert.match(page.body, /<meta property="og:image" content="https:\/\/invite\.example\/assets\/media\/social-preview-v1\.png">/);
+  assert.match(page.body, /<meta property="og:image" content="https:\/\/invite\.example\/assets\/media\/social-preview-v2\.png">/);
   // Still the guest viewer, still kept out of search.
   assert.match(page.body, /id="shared-invitation-frame"/);
   assert.match(page.body, /<meta name="robots" content="noindex">/);
