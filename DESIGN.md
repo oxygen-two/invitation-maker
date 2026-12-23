@@ -34,7 +34,7 @@
 - Reuse the existing form and renderer across stages; no framework or dependency additions.
 
 ## Visual language
-- Retain invitation palettes and editorial imagery. Since 2026-12 the site and studio chrome wear the owner-chosen "Peony in bloom" look: peony pink ground (#f8b4c6), wine ink and accent (#4a0822 / #5a0a2b), a rose (#b3124a) for the one primary action, and peony cut-outs (assets/media/site/peony-*.webp, cut from the peony-tribute template art) in the margins. Tokens live in assets/site/site.css, assets/studio/studio.css, scripts/build-error-pages.cjs, shared.html and viewer.html. Chrome CSS is not embedded in exports, and published invitations keep their own template design.
+- Retain invitation palettes and editorial imagery. Site and studio chrome: white ground (#ffffff), near-black ink (#1f1a1c), one deep wine accent (#5a0a2b), blush tints (#faf3f5) and no illustration. The owner tried a pink peony version in 2026-12 and found it too ornate, so keep chrome restrained. Tokens live in assets/site/site.css, assets/studio/studio.css, scripts/build-error-pages.cjs, shared.html and viewer.html. Chrome CSS is not embedded in exports, and published invitations keep their own template design.
 - Korean titles must not inherit English decorative italics in the new birthday designs.
 - Important date/place/host text at least14px; normal information text contrast at least4.5:1.
 - Keep existing radii and spacing vocabulary; compact maker header, bounded template gallery.

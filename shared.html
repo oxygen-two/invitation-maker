@@ -20,8 +20,8 @@
        link, a guest's own tap-through) would otherwise hand the address to a
        third party in the Referer header. -->
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#f8b4c6">
-  <meta name="theme-color" content="#2a0614" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#161214" media="(prefers-color-scheme: dark)">
   <title>초대장</title>
   <!-- Empty data URI: suppresses the automatic /favicon.ico request rather than
        shipping an icon a guest never sees. -->
@@ -35,23 +35,23 @@
   <script>InvitationI18n.init();</script>
   <style>
     :root {
-      --paper: #f8b4c6;
-      --ink: #4a0822;
+      --paper: #ffffff;
+      --ink: #1f1a1c;
       --green: #5a0a2b;
       /* Text/icon colour on top of --green (the seal, the action button).
          Its own token because the dark palette lightens --green, and white
          text on a light green fails contrast. */
       --accent-ink: #fff;
-      --muted: #6b2840;
-      --line: #ec9db3;
-      --halo-bg: #fbd3dd;
-      --halo-border: #f3b9c8;
-      --ring: #d98aa1;
+      --muted: #6a5f63;
+      --line: #ece5e7;
+      --halo-bg: #faf3f5;
+      --halo-border: #ece5e7;
+      --ring: #d9cdd1;
       /* Card/surface white — same token name and value as assets/site/site.css,
          so the skip link (and anything else painted as a raised surface) swaps
          with the rest of the palette instead of staying a hardcoded #fff. */
       --card: #fff;
-      --green-glow: #5a0a2b30;
+      --green-glow: #5a0a2b26;
     }
     /* B-12: dark mode for this chrome — the shared-viewer frame around a
        published invitation. The invitation itself (inside the iframe) keeps
@@ -61,32 +61,32 @@
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --paper: #2a0614;
-        --ink: #fde3ea;
-        --green: #ff9fbb;
+        --paper: #161214;
+        --ink: #f3eced;
+        --green: #f0a9bd;
         --accent-ink: #2a0614;
-        --muted: #e3a3b4;
-        --line: #5a1a31;
-        --halo-bg: #3d0b1f;
-        --halo-border: #5a1a31;
-        --ring: #7a2848;
-        --card: #3d0b1f;
-        --green-glow: #ff9fbb33;
+        --muted: #b9aeb1;
+        --line: #2e2729;
+        --halo-bg: #1f191b;
+        --halo-border: #2e2729;
+        --ring: #453a3e;
+        --card: #1f191b;
+        --green-glow: #f0a9bd33;
       }
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --paper: #2a0614;
-      --ink: #fde3ea;
-      --green: #ff9fbb;
+      --paper: #161214;
+      --ink: #f3eced;
+      --green: #f0a9bd;
       --accent-ink: #2a0614;
-      --muted: #e3a3b4;
-      --line: #5a1a31;
-      --halo-bg: #3d0b1f;
-      --halo-border: #5a1a31;
-      --ring: #7a2848;
-      --card: #3d0b1f;
-      --green-glow: #ff9fbb33;
+      --muted: #b9aeb1;
+      --line: #2e2729;
+      --halo-bg: #1f191b;
+      --halo-border: #2e2729;
+      --ring: #453a3e;
+      --card: #1f191b;
+      --green-glow: #f0a9bd33;
     }
     * { box-sizing: border-box; }
     /* Column layout so the footer can be pushed down by `margin-top: auto`
@@ -166,19 +166,19 @@
        (they're the lowest-priority "author" style), so no markup change is
        needed beyond this. */
     @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) .envelope svg [fill="#e58fa8"] { fill: #4a1027; }
-      :root:not([data-theme="light"]) .envelope svg [fill="#fffdf8"] { fill: #3d0b1f; }
-      :root:not([data-theme="light"]) .envelope svg [stroke="#f3b9c8"] { stroke: #6b2840; }
-      :root:not([data-theme="light"]) .envelope svg [stroke="#f6cdd8"] { stroke: #5a1a31; }
-      :root:not([data-theme="light"]) .envelope svg [fill="#f6c3d1"] { fill: #5a1a31; }
-      :root:not([data-theme="light"]) .envelope svg [fill="#fbd9e2"] { fill: #4f1530; }
+      :root:not([data-theme="light"]) .envelope svg [fill="#e9d5db"] { fill: #2b2326; }
+      :root:not([data-theme="light"]) .envelope svg [fill="#fffdf8"] { fill: #1f191b; }
+      :root:not([data-theme="light"]) .envelope svg [stroke="#eadfe2"] { stroke: #453a3e; }
+      :root:not([data-theme="light"]) .envelope svg [stroke="#f1e8ea"] { stroke: #2e2729; }
+      :root:not([data-theme="light"]) .envelope svg [fill="#f6ecef"] { fill: #352b2f; }
+      :root:not([data-theme="light"]) .envelope svg [fill="#fbf4f6"] { fill: #2e2529; }
     }
-    :root[data-theme="dark"] .envelope svg [fill="#e58fa8"] { fill: #4a1027; }
-    :root[data-theme="dark"] .envelope svg [fill="#fffdf8"] { fill: #3d0b1f; }
-    :root[data-theme="dark"] .envelope svg [stroke="#f3b9c8"] { stroke: #6b2840; }
-    :root[data-theme="dark"] .envelope svg [stroke="#f6cdd8"] { stroke: #5a1a31; }
-    :root[data-theme="dark"] .envelope svg [fill="#f6c3d1"] { fill: #5a1a31; }
-    :root[data-theme="dark"] .envelope svg [fill="#fbd9e2"] { fill: #4f1530; }
+    :root[data-theme="dark"] .envelope svg [fill="#e9d5db"] { fill: #2b2326; }
+    :root[data-theme="dark"] .envelope svg [fill="#fffdf8"] { fill: #1f191b; }
+    :root[data-theme="dark"] .envelope svg [stroke="#eadfe2"] { stroke: #453a3e; }
+    :root[data-theme="dark"] .envelope svg [stroke="#f1e8ea"] { stroke: #2e2729; }
+    :root[data-theme="dark"] .envelope svg [fill="#f6ecef"] { fill: #352b2f; }
+    :root[data-theme="dark"] .envelope svg [fill="#fbf4f6"] { fill: #2e2529; }
     .seal { position: absolute; right: 4%; bottom: 12%; border-radius: 50%; background: var(--green); color: var(--accent-ink); width: 44px; height: 44px; display: grid; place-items: center; font-size: 18px; border: 4px solid var(--paper); }
     .eyebrow { font-size: 10px; letter-spacing: 1.8px; font-weight: 700; color: var(--green); text-transform: uppercase; margin: 0 0 12px; }
     .error-panel h1 { font-size: clamp(21px, 5vw, 25px); line-height: 1.45; letter-spacing: -.5px; word-break: keep-all; margin: 0 0 14px; }
@@ -211,7 +211,7 @@
     <section id="shared-invitation-error" class="error-panel" hidden aria-labelledby="shared-invitation-error-title">
       <div class="art" aria-hidden="true">
         <div class="halo"></div>
-        <div class="envelope"><svg viewBox="0 0 360 330" fill="none"><path d="M24 144 180 32l156 112v153H24Z" fill="#e58fa8"/><rect x="61" y="62" width="238" height="222" rx="5" fill="#fffdf8" stroke="#f3b9c8"/><rect x="75" y="76" width="210" height="194" rx="2" stroke="#f6cdd8"/><path d="M180 153c-42-24-26-51-10-35l10 10 10-10c16-16 32 11-10 35Z" fill="#b3124a"/><path d="M133 180h94M152 195h56" stroke="#e3a3b4" stroke-width="2" stroke-linecap="round"/><path d="m24 144 156 96 156-96v153H24Z" fill="#f6c3d1" stroke="#d98aa1"/><path d="m24 297 134-97c13-10 31-10 44 0l134 97" fill="#fbd9e2" stroke="#d98aa1"/></svg></div>
+        <div class="envelope"><svg viewBox="0 0 360 330" fill="none"><path d="M24 144 180 32l156 112v153H24Z" fill="#e9d5db"/><rect x="61" y="62" width="238" height="222" rx="5" fill="#fffdf8" stroke="#eadfe2"/><rect x="75" y="76" width="210" height="194" rx="2" stroke="#f1e8ea"/><path d="M180 153c-42-24-26-51-10-35l10 10 10-10c16-16 32 11-10 35Z" fill="#5a0a2b"/><path d="M133 180h94M152 195h56" stroke="#d9cdd1" stroke-width="2" stroke-linecap="round"/><path d="m24 144 156 96 156-96v153H24Z" fill="#f6ecef" stroke="#dcccd1"/><path d="m24 297 134-97c13-10 31-10 44 0l134 97" fill="#fbf4f6" stroke="#dcccd1"/></svg></div>
         <span class="seal">✳</span>
       </div>
       <p class="eyebrow" id="shared-invitation-error-eyebrow"></p>
