@@ -689,6 +689,7 @@
        shared invitation asks the page around it to open the intent.
      - A maps.app.goo.gl link stays an https link everywhere: Google Maps does
        not accept that host as a package intent, but does open the plain link.
+       A shared page swaps in the link's full address once it knows it.
      - iPhone: Google's https URL is a universal link and opens the app by
        itself. NAVER's nmap:// scheme has no fallback on iOS, so the NAVER
        button stays on the mobile web map, which offers its own "open in app".
@@ -810,8 +811,8 @@
   const renderStandaloneMapAppScript = () => `<script>
 (() => {
   if (!/Android/i.test(navigator.userAgent || "")) return;
-  const links = document.querySelectorAll("a[data-map-app][data-app-url][data-android-package]");
   if (window.parent !== window) {
+    const links = document.querySelectorAll("a.invite-map-app, a.invite-map, a.invite-stop-map-link");
     let hosted = false;
     window.addEventListener("message", (event) => {
       if (event.source === window.parent && event.data && event.data.type === "invitation:map-app-host") hosted = true;
@@ -821,15 +822,18 @@
       event.preventDefault();
       window.parent.postMessage({
         type: "invitation:map-app-open",
-        service: link.getAttribute("data-map-app"),
+        service: link.getAttribute("data-service"),
         app: link.getAttribute("data-app-url"),
         web: link.href
       }, "*");
     }));
-    if (links.length) window.parent.postMessage({ type: "invitation:map-app-ready" }, "*");
+    if (links.length) window.parent.postMessage({
+      type: "invitation:map-app-ready",
+      links: Array.from(links, (link) => link.href)
+    }, "*");
     return;
   }
-  links.forEach((link) => {
+  document.querySelectorAll("a[data-map-app][data-app-url][data-android-package]").forEach((link) => {
     const app = link.getAttribute("data-app-url");
     const web = link.href;
     const match = /^([a-z][a-z0-9+.-]*):\\/\\/(.*)$/i.exec(app || "");
@@ -1414,6 +1418,7 @@ ${introRuntime}
     renderCalendarLink,
     buildMapAppTargets,
     buildMapAppLaunchUrl,
+    isGoogleShortLink,
     renderMapAppLinks,
     renderInvitationBody,
     buildStandaloneHtml,

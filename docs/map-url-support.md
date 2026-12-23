@@ -45,6 +45,10 @@ guest got a blank tab (Android 16, Chrome 134, 2026-12-23). The frame therefore
 asks the page around it (`hostMapApps` in `shared-invitation.js`) to open the
 intent. `maps.app.goo.gl` links are never made into intents, because the Google
 Maps app does not accept that host by package; the plain link opens the app.
+Without the app, though, Google Play services answers the short link and reopens
+the web map as another app's tab, so Back leaves the browser. On Android the
+shared page therefore looks up the full address (`GET /api/map-link`) when the
+invitation is shown and opens that; the short link is the fallback.
 
 ## Verification
 

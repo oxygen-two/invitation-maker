@@ -1476,6 +1476,43 @@ test("a shared page answers only its own invitation frame about map apps", () =>
   assert.match(opened[0][0], /^intent:\/\/search\?query=cafe#Intent;/);
 });
 
+test("a shared page opens the full address behind a Google short link once it knows it", async () => {
+  const { hostMapApps } = require("../assets/publishing/shared-invitation.js");
+  const short = "https://maps.app.goo.gl/AbC123";
+  const full = "https://www.google.co.kr/maps/place/Cafe/@37.5,126.9,19z/data=!3d37.5!4d126.9";
+  const setup = (fetch) => {
+    const opened = [];
+    const contentWindow = { postMessage() {} };
+    let listener;
+    hostMapApps({ contentWindow }, {
+      addEventListener: (type, handler) => { listener = handler; },
+      open: (url) => opened.push(url)
+    }, fetch);
+    return { opened, send: (data) => listener({ source: contentWindow, data }) };
+  };
+  const ready = { type: "invitation:map-app-ready", links: [short, short, "https://map.naver.com/p/search/cafe"] };
+  const open = { type: "invitation:map-app-open", service: "google", app: null, web: short };
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  const requests = [];
+  const page = setup(async (url) => { requests.push(url); return { ok: true, json: async () => ({ url: full }) }; });
+  page.send(ready);
+  page.send(open);
+  await settle();
+  page.send(open);
+  assert.deepEqual(requests, [`/api/map-link?url=${encodeURIComponent(short)}`]);
+  assert.equal(page.opened[0], short);
+  assert.match(page.opened[1], /^intent:\/\/www\.google\.co\.kr\/maps\/place\/Cafe\/.*;package=com\.google\.android\.apps\.maps;/);
+
+  for (const answer of [{ ok: false }, { ok: true, json: async () => ({ url: "https://evil.test/maps" }) }]) {
+    const failed = setup(async () => answer);
+    failed.send(ready);
+    await settle();
+    failed.send(open);
+    assert.deepEqual(failed.opened, [short]);
+  }
+});
+
 test("every inline script in a standalone invitation parses", () => {
   const vm = require("node:vm");
   const html = buildStandaloneHtml({ location: "Seoul Forest", dateTime: "2027-01-23T18:30", timeZone: "Asia/Seoul", mapEnabled: true, mapLatitude: 37.54, mapLongitude: 127.04, naverMapClientId: "id" }, { language: "ko" });

@@ -74,14 +74,43 @@
   /* Android map buttons. An intent opened from inside the sandboxed frame
      leaves a blank tab when the map app is missing, because Chrome ignores
      its web fallback there. The frame asks this page instead, and
-     InvitationCore decides which address that request may open. */
-  const hostMapApps = (frame, view = root) => {
+     InvitationCore decides which address that request may open.
+
+     A maps.app.goo.gl link goes through Google Play services, which without
+     the Maps app reopens the web map as another app's tab: Back then leaves
+     the browser instead of returning to the invitation. So the full address
+     behind such a link is looked up as soon as the invitation is shown, and
+     opened like any other Google map. Until it is known, or if the lookup
+     fails, the short link itself is opened. */
+  const MAX_SHORT_LINKS = 5;
+  const hostMapApps = (frame, view = root, fetch = root.fetch?.bind(root)) => {
+    const launchUrls = new Map();
+    const expand = async (link) => {
+      launchUrls.set(link, "");
+      try {
+        const response = await fetch(`/api/map-link?url=${encodeURIComponent(link)}`, {
+          headers: { Accept: "application/json" },
+          referrerPolicy: "no-referrer"
+        });
+        if (!response.ok) return;
+        const { url } = await response.json();
+        const launch = InvitationCore.buildMapAppLaunchUrl({ service: "google", app: url, web: url });
+        if (launch.startsWith("intent:")) launchUrls.set(link, launch);
+      } catch {
+        // The short link still opens the map.
+      }
+    };
     view.addEventListener?.("message", (event) => {
       if (!frame.contentWindow || event.source !== frame.contentWindow) return;
       if (event.data?.type === "invitation:map-app-ready") {
         frame.contentWindow.postMessage({ type: "invitation:map-app-host" }, "*");
+        const links = Array.isArray(event.data.links) ? event.data.links : [];
+        [...new Set(links)]
+          .filter((link) => InvitationCore?.isGoogleShortLink?.(link) && !launchUrls.has(link))
+          .slice(0, Math.max(0, MAX_SHORT_LINKS - launchUrls.size))
+          .forEach(expand);
       } else if (event.data?.type === "invitation:map-app-open") {
-        const url = InvitationCore?.buildMapAppLaunchUrl?.(event.data);
+        const url = launchUrls.get(event.data.web) || InvitationCore?.buildMapAppLaunchUrl?.(event.data);
         if (url) view.open(url, "_blank", "noopener");
       }
     });
@@ -173,7 +202,7 @@
         return null;
       }
       const data = await response.json();
-      hostMapApps(frame);
+      hostMapApps(frame, root, fetch);
       renderFrame(frame, data.invitation, { language: data.language || FRAME_LANGUAGE });
       showInAppNotice(document, { invitation: data.invitation, userAgent, href: location?.href, say });
       // Formatted for the reader — an expiry date is the product telling the
