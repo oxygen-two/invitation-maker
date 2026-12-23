@@ -130,17 +130,19 @@ const READ_ONLY_CHECKS = Object.freeze([
     })
   },
   {
-    id: "robots-txt-protects-invitations",
-    title: "robots.txt is served and still disallows /i/ and /api/",
+    id: "robots-txt-lets-noindex-be-read",
+    title: "robots.txt is served, blocks /api/, and leaves /i/ readable so its noindex counts",
     method: "GET",
     path: "/robots.txt",
     verify: (response) => [
       ...expectStatus(response, 200),
       ...expectHeaderContains(response, "content-type", "text/plain"),
-      // The privacy story for a published invitation is two-layered: the
-      // noindex meta tag on shared.html and this disallow. Losing the disallow
-      // changes nothing a human can see.
-      ...expectBodyContains(response, "Disallow: /i/", "Disallow: /i/"),
+      // Published invitations stay out of search through noindex, which a
+      // crawler can only obey on a page it may fetch. Blocking /i/ here would
+      // hide the noindex and let a bare link be listed. See docs/seo.md.
+      ...((response.body || "").includes("Disallow: /i/")
+        ? ["robots.txt blocks /i/, which hides the noindex on published invitations"]
+        : []),
       ...expectBodyContains(response, "Disallow: /api/", "Disallow: /api/"),
       ...expectBodyContains(response, "Sitemap:", "a Sitemap: line")
     ]
@@ -170,7 +172,9 @@ const READ_ONLY_CHECKS = Object.freeze([
         ...expectStatus(response, 200),
         ...expectHeaderContains(response, "content-type", "text/html"),
         ...expectBodyContains(response, 'id="shared-invitation-error"', "the viewer's error panel"),
-        ...expectBodyContains(response, 'name="robots"', "the noindex robots tag"),
+        // The two signals that keep invitations out of search results.
+        ...expectBodyContains(response, '<meta name="robots" content="noindex">', "the noindex robots tag"),
+        ...expectHeaderContains(response, "x-robots-tag", "noindex"),
         ...(body.trimStart().startsWith("{") ? ["viewer route returned a JSON body"] : [])
       ];
     }

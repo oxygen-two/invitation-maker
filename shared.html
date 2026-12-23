@@ -12,7 +12,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Deliberate, not an oversight: a published invitation carries real names,
        dates, venues and phone numbers, and is meant for people who were given
-       the link. robots.txt disallows /i/ as a second layer and a test asserts
+       the link. /i/ also answers with an x-robots-tag header, and robots.txt must
+       NOT block it: a crawler that may not read this never sees it. A test asserts
        this tag still exists, so removing it fails the suite. -->
   <meta name="robots" content="noindex">
   <!-- The invitation's public id lives in the URL, so any outbound click (a map

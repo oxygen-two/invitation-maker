@@ -11,7 +11,6 @@ Indexable: the landing page (`/`), the guide (`/guide`), their English versions 
 ```
 User-agent: *
 Allow: /
-Disallow: /i/
 Disallow: /api/
 
 Sitemap: https://invitation-maker-one.vercel.app/sitemap.xml
@@ -35,12 +34,14 @@ The cost is that a first-time English visitor to `/` sees Korean until they use 
 
 ## Why published invitations stay noindex
 
-`/i/{id}` pages carry real names, dates, venues, and phone numbers that a guest chose to share with the people they invited — not with a search engine. Keeping them out of search results is a deliberate privacy decision, enforced in two independent places so a single oversight can't undo it:
+`/i/{id}` pages carry real names, dates, venues, and phone numbers that a guest chose to share with the people they invited — not with a search engine. Keeping them out of search results is a deliberate privacy decision, carried by two signals:
 
-1. **`robots.txt`** disallows the `/i/` path as a crawling instruction (a well-behaved crawler won't even fetch the page).
-2. **`shared.html`** carries `<meta name="robots" content="noindex">`, and the publishing API responds to `GET /api/invitations/:id` with an `x-robots-tag: noindex` header (`server/http.cjs`). This is the layer that actually matters: `robots.txt` only asks a crawler not to *visit* a disallowed path, but a search engine that already has a link to a specific `/i/{id}` from somewhere else could still choose to index the page it fetches. The per-page `noindex` signal tells it not to, regardless of how it got there.
+1. **`shared.html`** has `<meta name="robots" content="noindex">`.
+2. **The `/i/{id}` response** (and the publishing API) sends `x-robots-tag: noindex` (`server/http.cjs`).
 
-`tests/social-preview.test.js` asserts `shared.html` still contains the `noindex` meta tag, and `tests/publishing-server.test.js` asserts the live API response carries the `x-robots-tag` header. Both exist so this decision can't be quietly reverted by an edit that "cleans up" a meta tag or a response header without realizing what it was protecting — if you're reading this because one of those tests just failed on a change you made, that's the test working as intended, not a false positive to silence.
+`robots.txt` deliberately does **not** disallow `/i/`. It used to, as an extra layer, but [a crawler that may not fetch a page never sees its `noindex`](https://developers.google.com/search/docs/crawling-indexing/block-indexing), so a link posted somewhere public could still be listed by its address. The owner chose this on 2026-12-23. `/api/` stays disallowed, so a crawler reading `/i/{id}` gets the shell and its link-preview tags but cannot fetch the full invitation.
+
+`tests/social-preview.test.js` asserts `shared.html` still contains the `noindex` meta tag and `robots.txt` does not block `/i/`, and `tests/publishing-server.test.js` asserts the live API response carries the `x-robots-tag` header. Both exist so this decision can't be quietly reverted by an edit that "cleans up" a meta tag or a response header without realizing what it was protecting — if you're reading this because one of those tests just failed on a change you made, that's the test working as intended, not a false positive to silence.
 
 ## Building the static files into `public/`
 
