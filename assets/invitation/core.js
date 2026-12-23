@@ -689,6 +689,7 @@
        shared invitation asks the page around it to open the intent.
      - A maps.app.goo.gl link stays an https link everywhere: Google Maps does
        not accept that host as a package intent, but does open the plain link.
+       A shared page swaps in the link's full address once it knows it.
      - iPhone: Google's https URL is a universal link and opens the app by
        itself. NAVER's nmap:// scheme has no fallback on iOS, so the NAVER
        button stays on the mobile web map, which offers its own "open in app".
@@ -826,7 +827,10 @@
         web: link.href
       }, "*");
     }));
-    if (links.length) window.parent.postMessage({ type: "invitation:map-app-ready" }, "*");
+    if (links.length) window.parent.postMessage({
+      type: "invitation:map-app-ready",
+      links: Array.from(links, (link) => link.href)
+    }, "*");
     return;
   }
   document.querySelectorAll("a[data-map-app][data-app-url][data-android-package]").forEach((link) => {
@@ -1414,6 +1418,7 @@ ${introRuntime}
     renderCalendarLink,
     buildMapAppTargets,
     buildMapAppLaunchUrl,
+    isGoogleShortLink,
     renderMapAppLinks,
     renderInvitationBody,
     buildStandaloneHtml,
