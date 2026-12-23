@@ -684,7 +684,11 @@
      script (renderStandaloneMapAppScript) turns it into an app launch:
      - Android: a Chrome intent URL naming the app's package, with the https
        page as browser_fallback_url, so a phone without the app still lands
-       on the web map instead of an error.
+       on the web map instead of an error. Chrome drops that fallback, and
+       leaves a blank tab, when the intent starts in a sandboxed frame, so a
+       shared invitation asks the page around it to open the intent.
+     - A maps.app.goo.gl link stays an https link everywhere: Google Maps does
+       not accept that host as a package intent, but does open the plain link.
      - iPhone: Google's https URL is a universal link and opens the app by
        itself. NAVER's nmap:// scheme has no fallback on iOS, so the NAVER
        button stays on the mobile web map, which offers its own "open in app".
@@ -694,6 +698,10 @@
   const MAP_HOSTS = Object.freeze({
     naver: ["naver.me", "naver.com"],
     google: ["google.com", "goo.gl", "google.co.kr"]
+  });
+  const MAP_APP_PACKAGES = Object.freeze({
+    naver: "com.nhn.android.nmap",
+    google: "com.google.android.apps.maps"
   });
   const mapUrlService = (url) => {
     try {
@@ -738,8 +746,33 @@
 
     return {
       naver: naverWeb ? { web: naverWeb, app: naverApp } : null,
-      google: googleWeb ? { web: googleWeb } : null
+      google: googleWeb ? { web: googleWeb, app: isGoogleShortLink(googleWeb) ? "" : googleWeb } : null
     };
+  };
+
+  const isGoogleShortLink = (url) => {
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      return host === "goo.gl" || host.endsWith(".goo.gl");
+    } catch {
+      return false;
+    }
+  };
+
+  /* The address a shared page opens on behalf of its sandboxed invitation.
+     The invitation is a stranger's document, so its request is only a pair of
+     addresses: the package comes from here, an app address that is not a
+     NAVER or Google map one is dropped in favour of the web link, and a web
+     link that is not http(s) gives "". */
+  const buildMapAppLaunchUrl = ({ service, app, web } = {}) => {
+    const webUrl = normalizeMapUrl(web);
+    const appUrl = String(app || "");
+    const isApp = service === "naver"
+      ? /^nmap:\/\/(?:place|search)\?[\w%&=.~!*'()-]+$/.test(appUrl)
+      : service === "google" && !/[\s#]/.test(appUrl) && mapUrlService(appUrl) === "google" && !isGoogleShortLink(appUrl);
+    const parts = isApp && webUrl ? /^([a-z]+):\/\/(.*)$/.exec(appUrl) : null;
+    if (!parts) return webUrl;
+    return `intent://${parts[2]}#Intent;scheme=${parts[1]};package=${MAP_APP_PACKAGES[service]};S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
   };
 
   const renderMapAppLinks = (mapSettings, place, language = DEFAULT_CHROME_LANGUAGE, variant = "global") => {
@@ -749,25 +782,54 @@
     const links = [];
     if (targets.naver) {
       const app = targets.naver.app
-        ? ` data-map-app="naver" data-app-url="${escapeHtml(targets.naver.app)}" data-android-package="com.nhn.android.nmap"`
+        ? ` data-map-app="naver" data-app-url="${escapeHtml(targets.naver.app)}" data-android-package="${MAP_APP_PACKAGES.naver}"`
         : "";
       links.push(`<a class="invite-map-app" data-service="naver" href="${escapeHtml(targets.naver.web)}" target="_blank" rel="noopener noreferrer"${app}>${escapeHtml(t("invitation.openNaverMap", chrome))}</a>`);
     }
     if (targets.google) {
-      links.push(`<a class="invite-map-app" data-service="google" href="${escapeHtml(targets.google.web)}" target="_blank" rel="noopener noreferrer" data-map-app="google" data-app-url="${escapeHtml(targets.google.web)}" data-android-package="com.google.android.apps.maps">${escapeHtml(t("invitation.openGoogleMap", chrome))}</a>`);
+      const app = targets.google.app
+        ? ` data-map-app="google" data-app-url="${escapeHtml(targets.google.app)}" data-android-package="${MAP_APP_PACKAGES.google}"`
+        : "";
+      links.push(`<a class="invite-map-app" data-service="google" href="${escapeHtml(targets.google.web)}" target="_blank" rel="noopener noreferrer"${app}>${escapeHtml(t("invitation.openGoogleMap", chrome))}</a>`);
     }
     const variantClass = variant === "stop" ? " is-stop" : "";
     return `<p class="invite-map-apps${variantClass}">${links.join("")}</p>`;
   };
 
-  /* Runs in the guest's document. Android only: rewrite each app button to
+  /* Runs in the guest's document, on Android only.
+
+     In a shared page this document sits in a sandboxed frame, where an intent
+     loses its fallback. It announces itself to the page around it, and once
+     that page answers, a tap hands it the addresses to open. With no answer
+     (the studio preview) the buttons stay ordinary web links.
+
+     On its own (a downloaded file) it rewrites each app button to
      a Chrome intent URL. Chrome, Samsung Internet and KakaoTalk's in-app
      browser all honour intent://, and S.browser_fallback_url sends a phone
      without the app to the same web map the plain link would have opened. */
   const renderStandaloneMapAppScript = () => `<script>
 (() => {
   if (!/Android/i.test(navigator.userAgent || "")) return;
-  document.querySelectorAll("a[data-map-app][data-app-url][data-android-package]").forEach((link) => {
+  const links = document.querySelectorAll("a[data-map-app][data-app-url][data-android-package]");
+  if (window.parent !== window) {
+    let hosted = false;
+    window.addEventListener("message", (event) => {
+      if (event.source === window.parent && event.data && event.data.type === "invitation:map-app-host") hosted = true;
+    });
+    links.forEach((link) => link.addEventListener("click", (event) => {
+      if (!hosted) return;
+      event.preventDefault();
+      window.parent.postMessage({
+        type: "invitation:map-app-open",
+        service: link.getAttribute("data-map-app"),
+        app: link.getAttribute("data-app-url"),
+        web: link.href
+      }, "*");
+    }));
+    if (links.length) window.parent.postMessage({ type: "invitation:map-app-ready" }, "*");
+    return;
+  }
+  links.forEach((link) => {
     const app = link.getAttribute("data-app-url");
     const web = link.href;
     const match = /^([a-z][a-z0-9+.-]*):\\/\\/(.*)$/i.exec(app || "");
@@ -1351,6 +1413,7 @@ ${introRuntime}
     readStandaloneLanguage,
     renderCalendarLink,
     buildMapAppTargets,
+    buildMapAppLaunchUrl,
     renderMapAppLinks,
     renderInvitationBody,
     buildStandaloneHtml,
