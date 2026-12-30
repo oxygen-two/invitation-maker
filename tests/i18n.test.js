@@ -492,6 +492,8 @@ test("the content overlay translates every Korean leaf without touching structur
     notice: ["heading", "body"],
     profile: ["name", "role", "description"],
     link: ["label", "value"],
+    family: ["parents", "relation", "name"],
+    account: ["label", "bank", "number", "holder"],
     photo: ["alt", "caption"]
   };
 

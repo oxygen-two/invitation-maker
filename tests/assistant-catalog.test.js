@@ -17,7 +17,7 @@ test("listOccasions returns every shipped occasion with a name per language", ()
 
 test("listTemplates summarizes every template with its occasion and family", () => {
   const templates = catalog.listTemplates("en");
-  assert.equal(templates.length, 30);
+  assert.equal(templates.length, 33);
   const botanical = templates.find((t) => t.id === "botanical");
   assert.equal(botanical.occasion, "date");
   assert.equal(botanical.family, "romantic-story");

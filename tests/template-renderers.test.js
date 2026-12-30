@@ -26,7 +26,8 @@ const presetIds = [
   "black-tie", "gallery-notice", "sunny-classroom", "little-forest", "wedding", "modern-vow",
   "blue-porcelain", "peony-tribute", "red-silk", "golden-years", "first-chapter", "little-star",
   "cherry-muse", "silver-afterglow", "peach-table", "midnight-toast", "bloom-portrait", "signature-birthday",
-  "baby-cloud", "baby-garden", "grad-cap", "grad-bold", "home-key", "home-warm"
+  "baby-cloud", "baby-garden", "grad-cap", "grad-bold", "home-key", "home-warm",
+  "white-letter", "quiet-branch", "single-photo"
 ];
 const birthdayPresets = [
   { id: "cherry-muse", family: "celebration-poster", composition: "invite-cherry-motif" },
@@ -68,7 +69,7 @@ test("unknown families fall back to romantic-story", () => {
   assert.match(TemplateRenderers.render("unknown", slots), /data-layout-family="romantic-story"/);
 });
 
-test("all 30 canonical presets render a unique trusted hero design", () => {
+test("all 33 canonical presets render a unique trusted hero design", () => {
   const designs = presetIds.map((templateId) => {
     const html = TemplateRenderers.render("romantic-story", { ...slots, templateId });
     const design = html.match(/data-design="([^"]+)"/)?.[1];
@@ -81,7 +82,17 @@ test("all 30 canonical presets render a unique trusted hero design", () => {
     return design;
   });
 
-  assert.equal(new Set(designs).size, 30);
+  assert.equal(new Set(designs).size, 33);
+});
+
+test("a Korean title stands upright in the hero and the intro, whatever the design", () => {
+  const css = TemplateRenderers.getStyles().replace(/\s+/g, "");
+  assert.match(cssRule(css, '.invitation-card[data-layout-family].invite-heroh1[data-title-script="ko"]'), /font-style:normal/);
+  assert.doesNotMatch(css, /font-style:italic/, "no design may lean the title back over");
+  assert.match(
+    require("../assets/invitation/intro-effects.js").getStyles(),
+    /\.intro-copy h1\[data-title-script="ko"\]\{[^}]*font-style:normal/
+  );
 });
 
 test("birthday presets keep their approved families and genuinely distinct hero compositions", () => {

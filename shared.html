@@ -149,6 +149,9 @@
     .inapp-notice a { font-weight: 700; color: var(--green); text-underline-offset: 3px; white-space: nowrap; display: inline-block; min-height: 32px; line-height: 32px; }
     #shared-invitation-frame { display: block; width: 100%; min-height: 100vh; border: 0; background: var(--paper); }
     #shared-invitation-frame[hidden] { display: none; }
+    /* How long the link lasts matters, but not before the invitation does:
+       it sits below the frame, where a guest arrives after reading. */
+    .expiry-note { margin: 0; padding: 14px 16px max(14px, env(safe-area-inset-bottom)); text-align: center; color: var(--muted); font-size: 12px; }
 
     /* Not-found / revoked / failed state — same voice and palette as the
        generated error pages, laid out as a single centered column since this
@@ -208,6 +211,7 @@
          invitation with a date: that in-app browser cannot save the .ics. -->
     <p id="shared-invitation-inapp" class="inapp-notice" role="note" hidden><span data-inapp-text></span> <a href="#"></a></p>
     <iframe id="shared-invitation-frame" data-i18n-attr="title:shared.frameTitle" title="공개 초대장" hidden></iframe>
+    <p id="shared-invitation-expiry" class="expiry-note" hidden></p>
     <section id="shared-invitation-error" class="error-panel" hidden aria-labelledby="shared-invitation-error-title">
       <div class="art" aria-hidden="true">
         <div class="halo"></div>

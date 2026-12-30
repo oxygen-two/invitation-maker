@@ -48,7 +48,12 @@
     "grad-cap": { ornament: "❖" },
     "grad-bold": { ornament: "✶" },
     "home-key": { ornament: "⌂" },
-    "home-warm": { ornament: "" }
+    "home-warm": { ornament: "" },
+    "white-letter": { ornament: "" },
+    "quiet-branch": {
+      ornament: '<svg viewBox="0 0 120 168" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M58 164C62 128 52 104 60 74 65 54 63 32 72 6"/><path d="M59 132C46 128 36 118 32 104 46 106 56 116 59 132ZM58 112C72 108 83 99 88 84 73 86 62 96 58 112ZM57 92C45 88 36 79 33 66 46 69 54 78 57 92ZM62 70C75 67 85 59 90 46 76 47 66 56 62 70ZM64 50C54 46 47 37 46 25 57 29 63 38 64 50ZM68 28C78 25 85 18 88 8 77 9 70 17 68 28Z"/><path d="M59 132C52 120 43 111 32 104M58 112C66 101 76 92 88 84M57 92C51 81 43 73 33 66M62 70C70 60 79 53 90 46M64 50C59 40 53 32 46 25M68 28C74 20 81 13 88 8"/></svg>'
+    },
+    "single-photo": { ornament: "", frameClass: "invite-hero-single-photo" }
   });
 
   const slot = (slots, name) => String(slots?.[name] ?? "");
@@ -224,7 +229,7 @@
     .invitation-card[data-layout-family] .invite-hero::after{position:absolute;z-index:0;inset:0;background:linear-gradient(180deg,rgba(45,11,22,.08),rgba(45,11,22,.42));content:""}
     .invitation-card[data-layout-family] .invite-hero-copy{position:relative;z-index:1;min-width:0}
     .invitation-card[data-layout-family] .invite-hero h1{font-size:clamp(28px,9vw,39px);font-size:min(39px,11.8cqi);word-break:keep-all;overflow-wrap:normal}
-    .invitation-card[data-layout-family] .invite-hero h1[data-title-script="ko"]{overflow-wrap:anywhere}
+    .invitation-card[data-layout-family] .invite-hero h1[data-title-script="ko"]{overflow-wrap:anywhere;font-style:normal}
     .invitation-card[data-layout-family] .invite-hero-ornament{display:block;margin:20px auto;color:currentColor;font-family:var(--font-en,serif);font-size:54px;line-height:1}
     .invitation-card[data-layout-family] .invite-hero-details{display:grid;gap:4px;margin-top:28px;font-size:13px;line-height:1.6}
     .invitation-card[data-layout-family] .invite-hero-date{font-weight:700;letter-spacing:.08em}
@@ -474,6 +479,31 @@
     .invitation-card[data-layout-family][data-design="home-warm"] .invite-hero::after{background:linear-gradient(180deg,rgba(40,30,16,.2) 22%,rgba(36,27,14,.86))}
     .invitation-card[data-layout-family][data-design="home-warm"] .invite-hero h1{font-size:clamp(34px,9vw,44px);font-size:min(44px,12cqi);line-height:1.08}
     .invitation-card[data-layout-family][data-design="home-warm"] .invite-hero-details{padding-top:15px;border-top:1px solid rgba(250,244,230,.5)}
+    .invitation-card[data-template="white-letter"]{--paper:#fff;--ink:#2b2728;--soft:#6d6466;--deep:#3a3033;--mid:#6f5a5f;--gold:#7d6a6e;--line:#e9e4e5;--cream-100:#faf8f8;--gold-300:#d9cfd1;--rose-100:#f5f1f2;--particle-alt:#a99fa1}
+    .invitation-card[data-template="quiet-branch"]{--paper:#fff;--ink:#2a2d28;--soft:#666b62;--deep:#3b4638;--mid:#5b6b55;--gold:#66755f;--line:#e4e8e1;--cream-100:#f7f9f6;--gold-300:#cdd7c8;--rose-100:#f0f4ee;--particle-alt:#9aa894}
+    .invitation-card[data-template="single-photo"]{--paper:#fff;--ink:#292625;--soft:#6b6461;--deep:#413733;--mid:#76604f;--gold:#7f6a59;--line:#eae5e1;--cream-100:#faf8f6;--gold-300:#dccfc3;--rose-100:#f6f1ed;--particle-alt:#a79d95}
+    .invitation-card[data-layout-family][data-design="white-letter"] .invite-hero,.invitation-card[data-layout-family][data-design="quiet-branch"] .invite-hero,.invitation-card[data-layout-family][data-design="single-photo"] .invite-hero{padding:64px 32px 56px;background:var(--paper);color:var(--ink)}
+    .invitation-card[data-layout-family][data-design="white-letter"],.invitation-card[data-layout-family][data-design="quiet-branch"],.invitation-card[data-layout-family][data-design="single-photo"]{--family-soft:var(--paper)}
+    .invitation-card[data-layout-family][data-design="white-letter"] .invite-hero::after,.invitation-card[data-layout-family][data-design="quiet-branch"] .invite-hero::after{background:rgba(255,255,255,.84)}
+    .invitation-card[data-layout-family][data-design="white-letter"] .invite-hero{min-height:600px}
+    .invitation-card[data-layout-family][data-design="white-letter"] .invite-kicker{margin-bottom:56px}
+    .invitation-card[data-layout-family][data-design="white-letter"] .invite-hero h1{font-size:clamp(30px,9vw,40px);font-size:min(40px,11.8cqi);font-weight:400;line-height:1.3}
+    .invitation-card[data-layout-family][data-design="white-letter"] .invite-hero-details{margin-top:56px}
+    .invitation-card[data-layout-family][data-design="white-letter"] .invite-hero-details::before{width:1px;height:56px;margin:0 auto 52px;background:currentColor;opacity:.36;content:""}
+    .invitation-card[data-layout-family][data-design="quiet-branch"] .invite-hero{min-height:620px}
+    .invitation-card[data-layout-family][data-design="quiet-branch"] .invite-hero-ornament{width:120px;height:168px;margin:28px auto 32px;color:var(--mid)}
+    .invitation-card[data-layout-family][data-design="quiet-branch"] .invite-hero h1{font-size:clamp(28px,8vw,36px);font-size:min(36px,11.8cqi);font-weight:400;line-height:1.3}
+    .invitation-card[data-layout-family][data-design="quiet-branch"] .invite-hero-details{margin-top:36px}
+    .invitation-card[data-layout-family][data-design="single-photo"] .invite-hero{min-height:0;gap:36px;padding:32px 32px 52px}
+    .invitation-card[data-layout-family][data-design="single-photo"] .invite-hero::after{content:none}
+    .invitation-card[data-layout-family][data-design="single-photo"] .invite-hero-single-photo{--hero-image-x:88%;position:relative;z-index:1;width:100%;aspect-ratio:4/5;overflow:hidden}
+    .invitation-card[data-layout-family][data-design="single-photo"] .invite-hero-single-photo .invite-hero-art{position:relative;inset:auto;height:100%}
+    .invitation-card[data-layout-family][data-design="single-photo"] .invite-hero h1{font-size:clamp(26px,8vw,34px);font-size:min(34px,11cqi);font-weight:400;line-height:1.3}
+    .invitation-card[data-layout-family][data-design="single-photo"] .invite-hero-details{margin-top:24px}
+    .invitation-card[data-design="white-letter"] .invite-meta,.invitation-card[data-design="quiet-branch"] .invite-meta,.invitation-card[data-design="single-photo"] .invite-meta{grid-template-columns:1fr;padding:12px 24px;background:var(--paper)}
+    .invitation-card[data-design="white-letter"] .invite-meta div,.invitation-card[data-design="quiet-branch"] .invite-meta div,.invitation-card[data-design="single-photo"] .invite-meta div{background:var(--paper)}
+    .invitation-card[data-layout-family="wedding-editorial"] .invite-calendar-links{justify-content:center}
+    .invitation-card[data-design="white-letter"] .invite-message,.invitation-card[data-design="quiet-branch"] .invite-message,.invitation-card[data-design="single-photo"] .invite-message{padding:48px 32px;line-height:2;text-align:center}
     .invitation-card[data-template="cherry-muse"] .invite-meta span{color:var(--cream-50)}
     .invitation-card[data-template="silver-afterglow"] .invite-meta span{color:var(--cream-50)}
     .invitation-card[data-template="midnight-toast"] .invite-meta span{color:var(--cream-50)}

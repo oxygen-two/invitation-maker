@@ -551,6 +551,10 @@ a:focus-visible { outline-color: var(--studio-focus); }
    scrolling chip row with a faded right edge below it. */
 .content-editor-header { display: block; }
 .content-editor-commands { display: grid; gap: 8px; justify-content: stretch; }
+/* Items only some occasions call for: parents' names, account numbers. */
+.content-editor-occasion-commands { margin-top: 8px; }
+.content-editor-occasion-commands:not(:has(.add-item-button:not([hidden]))) { display: none; }
+.content-editor-commands .add-item-button[hidden] { display: none; }
 .content-editor-commands .add-item-button { min-width: 0; padding-inline: 6px; color: var(--studio-accent-ink); border-color: var(--studio-accent); background: var(--studio-accent); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* `min-content` rather than 0 as the column floor: the editor column is about
    390px wide whatever the viewport is, and five flat 1fr tracks there clip
@@ -558,6 +562,7 @@ a:focus-visible { outline-color: var(--studio-focus); }
    while they fit and lets the long label take the width it needs. */
 @media (min-width: 600px) {
   .content-editor-commands { grid-template-columns: repeat(5, minmax(min-content, 1fr)); }
+  .content-editor-commands.content-editor-occasion-commands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Below the grid the row scrolls sideways instead of wrapping: five chips at
    their natural width always overflow a phone, and a mask says so at the edge

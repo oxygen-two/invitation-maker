@@ -607,7 +607,10 @@ const loadEditorHarness = ({
       ...makeEventTarget(),
       body: previewFrameBody ? { replaceChildren() {} } : null,
       createElement: () => genericNode(),
-      documentElement: {}
+      documentElement: {},
+      fonts: [],
+      head: { append(link) { frameDocument.fonts.push(link.href); } },
+      importNode: (link) => link
     };
     selectors.set("#preview", {
       ...genericNode(),
@@ -1226,6 +1229,7 @@ const loadLibraryHarness = ({
     },
     ImageTools: { ImageError: class ImageError extends Error {}, compress: async () => ({}) },
     InvitationCore,
+    TemplateCatalog,
     InvitationI18n,
     InvitationText,
     InvitationStorage,
@@ -2261,11 +2265,11 @@ test("current picker boot path exposes eight birthday presets and keeps the orig
   await harness.api.loadInitialData();
 
   assert.equal(harness.api.state.catalog.occasions.length, 12);
-  assert.equal(harness.api.state.catalog.templates.length, 30);
+  assert.equal(harness.api.state.catalog.templates.length, 33);
   for (const occasion of harness.api.state.catalog.occasions) {
     assert.equal(
       TemplateCatalog.getPresetsForOccasion(harness.api.state.catalog, occasion.id).length,
-      occasion.id === "birthday" ? 8 : 2,
+      ({ birthday: 8, wedding: 5 })[occasion.id] ?? 2,
       `${occasion.id} preset count`
     );
   }
@@ -2960,6 +2964,7 @@ test("a language switch re-seeds the preview frame in the new language", async (
 
   await harness.api.mountPreviewFrame();
   assert.match(frame.srcdoc, /<html lang="ko">/);
+  assert.ok(frame.contentDocument.fonts.length > 0, "the frame gets every font the studio offers, not only the seed's");
 
   try {
     await switchLanguage("en");

@@ -360,14 +360,16 @@ test("POST accepts the complete current app invitation field shape", async () =>
           { id: "photo-1", type: "photo", src: PNG_1X1, alt: "사진", caption: "캡션" },
           { id: "notice-1", type: "notice", heading: "안내", body: "내용" },
           { id: "profile-1", type: "profile", name: "Rin", role: "Host", description: "설명" },
-          { id: "link-1", type: "link", label: "연락", value: "문자", url: "sms:01012345678" }
+          { id: "link-1", type: "link", label: "연락", value: "문자", url: "sms:01012345678" },
+          { id: "family-1", type: "family", parents: "김영수 · 박미경", relation: "아들", name: "민준" },
+          { id: "account-1", type: "account", label: "신랑측", bank: "가나은행", number: "000-0000", holder: "김민준" }
         ]
       }
     })
   });
 
   assert.equal(result.status, 201);
-  assert.equal(repository.publishes[0].invitation.items.length, 5);
+  assert.equal(repository.publishes[0].invitation.items.length, 7);
 });
 
 test("POST accepts a valid normalized fifty-course app payload", async () => {

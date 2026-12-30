@@ -513,6 +513,21 @@
     return label || value || url ? { id, type: "link", label, value, url } : null;
   };
 
+  const normalizeFamilyLine = (item, id) => {
+    const parents = String(item.parents || "").trim();
+    const relation = String(item.relation || "").trim();
+    const name = String(item.name || "").trim();
+    return parents || name ? { id, type: "family", parents, relation, name } : null;
+  };
+
+  const normalizeAccount = (item, id) => {
+    const label = String(item.label || "").trim();
+    const bank = String(item.bank || "").trim();
+    const number = String(item.number || "").trim();
+    const holder = String(item.holder || "").trim();
+    return label || bank || number || holder ? { id, type: "account", label, bank, number, holder } : null;
+  };
+
   const itemToStop = (item) => ({
     time: item.time,
     label: item.label,
@@ -535,7 +550,7 @@
 
     for (const item of sourceItems) {
       if (!item || normalized.length >= MAX_ITEMS) continue;
-      const type = ["course", "photo", "notice", "profile", "link"].includes(item.type) ? item.type : "";
+      const type = ["course", "photo", "notice", "profile", "link", "family", "account"].includes(item.type) ? item.type : "";
       if (!type || (type === "photo" && photoCount >= MAX_PHOTOS)) continue;
 
       const id = normalizeItemId(item.id, type, usedIds);
@@ -544,7 +559,9 @@
         photo: normalizePhoto,
         notice: normalizeNotice,
         profile: normalizeProfile,
-        link: normalizeLink
+        link: normalizeLink,
+        family: normalizeFamilyLine,
+        account: normalizeAccount
       })[type](item, id);
       if (!normalizedItem) {
         usedIds.delete(id);
@@ -936,6 +953,64 @@
     return `<div class="invite-contact-actions">${buttons.join("")}</div>`;
   };
 
+  /* Folded until a guest asks for it, as printed invitations keep it on a
+     separate slip. The holder and bank stay beside the number because that is
+     what a guest checks before sending money. */
+  const renderAccount = (item, language) => {
+    const text = (key) => escapeHtml(t(`invitation.${key}`, language));
+    const copyValue = [item.bank, item.number].filter(Boolean).join(" ");
+    const copy = item.number
+      ? `<button class="invite-account-copy" type="button" data-copy-account="${escapeHtml(copyValue)}" data-copied="${text("accountCopied")}" data-copy-failed="${text("accountCopyFailed")}">${text("accountCopy")}</button>`
+      : "";
+    return `
+      <details class="invite-account">
+        <summary>${escapeHtml(item.label) || text("accountLabel")}</summary>
+        <div class="invite-account-body">
+          <p><span class="invite-account-number">${escapeHtml(copyValue)}</span><span class="invite-account-holder">${escapeHtml(item.holder)}</span></p>
+          ${copy}
+          <p class="invite-account-status" role="status"></p>
+        </div>
+      </details>
+        `;
+  };
+
+  /* Also serialized into finished documents, so it may only use what is
+     inside it. The selection copy comes first because a published invitation
+     runs in a sandboxed frame, where the clipboard API is refused. */
+  const handleAccountCopy = (event) => {
+    const button = event.target.closest?.("[data-copy-account]");
+    if (!button) return;
+    const document = button.ownerDocument;
+    const status = button.parentNode.querySelector("[role=status]");
+    const report = (copied) => {
+      status.textContent = button.getAttribute(copied ? "data-copied" : "data-copy-failed");
+    };
+    const value = button.getAttribute("data-copy-account");
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.readOnly = true;
+    field.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.append(field);
+    field.select();
+    field.setSelectionRange(0, value.length);
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+    field.remove();
+    button.focus({ preventScroll: true });
+    if (copied) return report(true);
+    const clipboard = document.defaultView?.navigator?.clipboard;
+    if (!clipboard) return report(false);
+    clipboard.writeText(value).then(() => report(true), () => report(false));
+  };
+
+  const renderStandaloneAccountScript = (invitation) => invitation.items.some((item) => item.type === "account")
+    ? `<script>document.addEventListener("click", ${handleAccountCopy.toString()});</script>`
+    : "";
+
   const renderInvitationItems = (invitation, language = DEFAULT_CHROME_LANGUAGE) => {
     let courseNumber = 0;
     return invitation.items.map((item) => {
@@ -970,6 +1045,17 @@
       </section>
         `;
       }
+
+      if (item.type === "family") {
+        const relation = item.parents && item.relation
+          ? t("invitation.familyRelation", language, { parents: item.parents, relation: item.relation })
+          : item.parents || item.relation;
+        return `
+      <p class="invite-family"><span>${escapeHtml(relation)}</span> <strong>${escapeHtml(item.name)}</strong></p>
+        `;
+      }
+
+      if (item.type === "account") return renderAccount(item, language);
 
       if (item.type === "link") {
         const content = `
@@ -1199,17 +1285,17 @@
       message: escapeHtml(invitation.message),
       meta: `
           <div>
-            <span>Date</span>
+            <span>${escapeHtml(t("invitation.metaDate", chrome))}</span>
             <strong>${escapeHtml(dateLabel)}</strong>
             ${renderTimeZoneNote(invitation, chrome)}
             ${renderCalendarLink(invitation, chrome)}
           </div>
           <div>
-            <span>Place</span>
+            <span>${escapeHtml(t("invitation.metaPlace", chrome))}</span>
             <strong>${escapeHtml(invitation.location)}</strong>
           </div>
           <div>
-            <span>Host</span>
+            <span>${escapeHtml(t("invitation.metaHost", chrome))}</span>
             <strong>${escapeHtml(invitation.host)}</strong>
           </div>
       `,
@@ -1234,6 +1320,8 @@
     .invite-timezone-note{margin:4px 0 0;color:var(--soft);font-size:12px;letter-spacing:0;text-transform:none}.invite-calendar-links{display:flex;flex-wrap:wrap;column-gap:16px;margin:0}.invite-calendar-link{display:inline-flex;min-height:44px;align-items:center;margin-top:2px;color:var(--mid);font-size:13px;font-weight:700;letter-spacing:0;text-decoration:underline;text-transform:none;text-underline-offset:3px}.invite-calendar-link:hover,.invite-calendar-link:focus-visible{color:var(--deep)}
     .invite-map-apps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px}.invite-map+.invite-map-apps{margin-top:-12px}.invite-map-apps.is-stop{justify-content:flex-start;margin:8px 0 0}.invite-map-app{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;letter-spacing:0;text-decoration:none;text-transform:none}.invite-map-app::before{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;content:""}.invite-map-app[data-service="naver"]::before{background:#03c75a}.invite-map-app[data-service="google"]::before{background:#4285f4}.invite-map-app:hover,.invite-map-app:focus-visible{border-color:var(--mid);color:var(--deep)}
     .invite-contact-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.invite-contact-button{display:inline-flex;flex:1 1 auto;min-height:44px;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--mid);border-radius:999px;background:transparent;color:var(--mid);font-size:14px;font-weight:700;letter-spacing:0;text-decoration:none;text-transform:none}.invite-contact-button[data-contact="sms"]{background:var(--mid);color:var(--paper)}.invite-contact-button[data-contact="kakao"]{border-color:#fee500;background:#fee500;color:#191919}.invite-contact-button:hover,.invite-contact-button:focus-visible{border-color:var(--deep);color:var(--deep)}.invite-contact-button[data-contact="sms"]:hover,.invite-contact-button[data-contact="sms"]:focus-visible{background:var(--deep);color:var(--paper)}.invite-contact-button[data-contact="kakao"]:hover,.invite-contact-button[data-contact="kakao"]:focus-visible{border-color:#191919;color:#191919}
+    .invite-family{margin:0;color:var(--soft);font-family:var(--font-ko),serif;font-size:15px;text-align:center}.invite-family strong{margin-left:4px;color:var(--ink);font-size:18px;font-weight:600}
+    .invite-account{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--paper)}.invite-account summary{display:flex;min-height:52px;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;list-style:none}.invite-account summary::-webkit-details-marker{display:none}.invite-account summary::after{flex:none;width:8px;height:8px;margin-top:-4px;border:solid var(--mid);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);content:""}.invite-account[open] summary::after{margin-top:4px;transform:rotate(225deg)}.invite-account-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}.invite-account-body p{margin:0}.invite-account-number{display:block;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all}.invite-account-holder{display:block;color:var(--soft);font-size:13px}.invite-account-copy{min-width:64px;min-height:44px;padding:0 16px;border:1px solid var(--mid);border-radius:999px;background:transparent;color:var(--mid);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.invite-account-copy:hover,.invite-account-copy:focus-visible{border-color:var(--deep);color:var(--deep)}.invite-account-status{grid-column:1/-1;color:var(--soft);font-size:13px}.invite-account-status:empty{display:none}
   `;
 
   const standaloneTemplatePaletteCss = `
@@ -1245,6 +1333,9 @@
     body[data-template="modern-vow"]{--bg:#f1e7d8;--paper:#fffaf1;--ink:#2f291f;--soft:#74695a;--deep:#735a3d;--mid:#b48d5d;--gold:#c4a060;--ink-soft:#74695a;--wine-950:#4a3928;--wine-900:#735a3d;--wine-800:#9d8058;--wine-700:#b48d5d;--wine-600:#c8a475;--cream-50:#fffaf1;--cream-100:#f4e7d4;--gold-500:#c4a060;--gold-300:#ecd09a;--rose-100:#fff6e8;--hero-end:#c8ad87;--particle-light:#ffe1a0;--particle-accent:#a8784f;--particle-alt:#7d927a;--particle-edge:rgba(47,41,31,.46);--particle-glow:rgba(255,225,160,.68)}
     body[data-template="blue-porcelain"]{--bg:#e6eef8;--paper:#fbfdff;--ink:#17253f;--soft:#586982;--deep:#123a82;--mid:#2363c9;--gold:#b5964c;--ink-soft:#586982;--wine-950:#0c234f;--wine-900:#123a82;--wine-800:#1850a9;--wine-700:#2363c9;--wine-600:#3e7adf;--cream-50:#fbfdff;--cream-100:#e8f1fb;--gold-500:#b5964c;--gold-300:#e2c987;--rose-100:#edf5ff;--hero-end:#d8e7f8;--particle-light:#f4d785;--particle-accent:#1e58b8;--particle-alt:#6e91bd;--particle-edge:rgba(12,35,79,.46);--particle-glow:rgba(244,215,133,.62)}
     body[data-template="peony-tribute"],body[data-template="red-silk"],body[data-template="golden-years"]{--bg:#ead7bc;--paper:#fff6e9;--ink:#321c1c;--soft:#755c4f;--deep:#67161d;--mid:#a93c3f;--gold:#c49a4f;--ink-soft:#755c4f;--wine-950:#3b0e14;--wine-900:#67161d;--wine-800:#90242c;--wine-700:#a93c3f;--wine-600:#bc5956;--cream-50:#fff6e9;--cream-100:#f2dfc2;--gold-500:#c49a4f;--gold-300:#e6c47c;--rose-100:#f7dfcf;--hero-end:#7b2727;--particle-light:#f3cf83;--particle-accent:#b93c47;--particle-alt:#77815f;--particle-edge:rgba(50,28,28,.56);--particle-glow:rgba(243,207,131,.66)}
+    body[data-template="white-letter"]{--bg:#f4f1f2;--paper:#fff;--ink:#2b2728;--soft:#6d6466;--deep:#3a3033;--mid:#6f5a5f;--gold:#7d6a6e;--ink-soft:#6d6466;--wine-900:#3a3033;--wine-700:#6f5a5f;--cream-50:#fff}
+    body[data-template="quiet-branch"]{--bg:#eff2ed;--paper:#fff;--ink:#2a2d28;--soft:#666b62;--deep:#3b4638;--mid:#5b6b55;--gold:#66755f;--ink-soft:#666b62;--wine-900:#3b4638;--wine-700:#5b6b55;--cream-50:#fff}
+    body[data-template="single-photo"]{--bg:#f3f0ed;--paper:#fff;--ink:#292625;--soft:#6b6461;--deep:#413733;--mid:#76604f;--gold:#7f6a59;--ink-soft:#6b6461;--wine-900:#413733;--wine-700:#76604f;--cream-50:#fff}
   `;
 
   /* A translated sentence inlined into a <script> body. `<` is escaped so no
@@ -1387,6 +1478,7 @@ ${renderInvitationBody(invitation, { language: language || chrome, artSrc })}
 ${renderStandaloneTimeZoneScript(invitation)}
 ${renderStandaloneMapScript(invitation, chrome)}
 ${renderStandaloneMapAppScript()}
+${renderStandaloneAccountScript(invitation)}
 ${introRuntime}
 </body>
 </html>`;
@@ -1408,6 +1500,7 @@ ${introRuntime}
 
   const api = {
     MAX_ITEMS,
+    handleAccountCopy,
     MAX_PHOTOS,
     MAX_STOPS,
     defaultInvitation,

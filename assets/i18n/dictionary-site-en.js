@@ -159,7 +159,7 @@
       privacy: {
         title: "Privacy Policy",
         lead: "There is no sign-up here. We never ask for your name or your email. Even so, you should know exactly where your data goes while you make an invitation and send it.",
-        updated: "Last updated: 18 September 2026",
+        updated: "Last updated: 30 December 2026",
         toc: {
           browser: "In this browser",
           server: "On the server",
@@ -188,7 +188,7 @@
           two: "The names you wrote into the invitation",
           three: "The date and time",
           four: "The place name, the address and the map link",
-          five: "Phone numbers or links you put in contact items",
+          five: "Phone numbers or links you put in contact items, and account details you put in bank details items",
           six: "The photos you added. They are stored inside the document as data URIs, not as separate files.",
           seven: "What you type when making an invitation through the AI assistant (MCP). It is sent to the Anthropic API to draft the invitation and is not stored on this service's servers.",
           note: "Anyone who has the link can read the invitation. It is not indexed by search engines, but it is not password protected either. Only write what every guest may see."

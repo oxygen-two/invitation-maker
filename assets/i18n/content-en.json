@@ -317,6 +317,59 @@
         }
       }
     },
+    "white-letter": {
+      "name": "White Letter",
+      "note": "A plain wedding letter, only type on white paper",
+      "defaults": {
+        "title": "Henry & Clara",
+        "subtitle": "We are getting married",
+        "host": "Henry · Clara",
+        "location": "The Chapel House",
+        "message": "We used to ask how each other's day had been. Now we would like to share the same one. It would mean a great deal to have you with us.",
+        "items": {
+          "family-1": { "parents": "Peter & Joan Whitlock", "relation": "Son", "name": "Henry" },
+          "family-2": { "parents": "Martin & Ruth Avery", "relation": "Daughter", "name": "Clara" },
+          "course-1": { "place": "The Chapel House, ground floor", "note": "Seating opens thirty minutes before the ceremony." },
+          "notice-1": { "heading": "The meal", "body": "Lunch follows the ceremony in the hall downstairs." },
+          "link-1": { "label": "RSVP", "value": "Let us know if you can come" }
+        }
+      }
+    },
+    "quiet-branch": {
+      "name": "Quiet Branch",
+      "note": "A finely drawn branch and plenty of space",
+      "defaults": {
+        "title": "Owen · Lily",
+        "subtitle": "Married on a spring day",
+        "host": "Owen · Lily",
+        "location": "Garden Hall",
+        "message": "Something we tended for a long time has come into leaf. Please be close by as we take our first steps.",
+        "items": {
+          "family-1": { "parents": "David & Helen Marsh", "relation": "Eldest son", "name": "Owen" },
+          "family-2": { "parents": "Thomas & Grace Lowell", "relation": "Younger daughter", "name": "Lily" },
+          "course-1": { "place": "Garden Hall, the outdoor garden", "note": "If it rains, we will move to the indoor hall." },
+          "notice-1": { "heading": "About flowers", "body": "Your kind wishes are plenty. Please, no wreaths." },
+          "link-1": { "label": "RSVP", "value": "Let us know if you can come" }
+        }
+      }
+    },
+    "single-photo": {
+      "name": "One Photograph",
+      "note": "One framed photograph and a few words",
+      "defaults": {
+        "title": "Theo & Sophie",
+        "subtitle": "You are invited to our wedding",
+        "host": "Theo · Sophie",
+        "location": "Raon House",
+        "message": "The more photographs we took together, the more days we wanted. Please join us for the first page of what comes next.",
+        "items": {
+          "family-1": { "parents": "Simon & Anne Harlow", "relation": "Son", "name": "Theo" },
+          "family-2": { "parents": "Robert & Julia Penn", "relation": "Daughter", "name": "Sophie" },
+          "course-1": { "place": "Raon House, second floor", "note": "Two hours of parking are free in the basement." },
+          "link-1": { "label": "RSVP", "value": "Let us know if you can come" }
+        }
+      }
+    },
     "blue-porcelain": {
       "name": "A Serene Seventy",
       "note": "Formality in blue-and-white porcelain, vertical characters, and space",

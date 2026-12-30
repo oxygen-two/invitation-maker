@@ -11,7 +11,7 @@ const sourceToTemplates = Object.freeze({
   "silver-afterglow": ["silver-afterglow"],
   "peach-table": ["peach-table"],
   "bloom-portrait": ["bloom-portrait"],
-  "romantic-story-cover": ["botanical", "memory-film", "modern-vow", "home-warm"],
+  "romantic-story-cover": ["botanical", "memory-film", "modern-vow", "home-warm", "single-photo"],
   "gallery-notice": ["gallery-notice"],
   "sunny-classroom": ["sunny-classroom"],
   "little-forest": ["little-forest", "baby-garden"],

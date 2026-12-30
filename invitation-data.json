@@ -567,8 +567,8 @@
         "englishFont": "cormorant-garamond",
         "koreanFont": "noto-serif-kr",
         "items": [
-          { "id": "profile-1", "type": "profile", "name": "김민준", "role": "Groom", "description": "늘 다정한 마음으로 함께하겠습니다." },
-          { "id": "profile-2", "type": "profile", "name": "이서연", "role": "Bride", "description": "감사한 마음을 잊지 않고 살아가겠습니다." },
+          { "id": "profile-1", "type": "profile", "name": "김민준", "role": "신랑", "description": "늘 다정한 마음으로 함께하겠습니다." },
+          { "id": "profile-2", "type": "profile", "name": "이서연", "role": "신부", "description": "감사한 마음을 잊지 않고 살아가겠습니다." },
           { "id": "course-1", "type": "course", "time": "12:00", "label": "CEREMONY", "place": "라움 웨딩홀 2층", "note": "예식은 정시에 시작됩니다.", "mapUrl": "", "mapEnabled": false, "mapLatitude": null, "mapLongitude": null, "mapZoom": 16 },
           { "id": "notice-1", "type": "notice", "heading": "화환 안내", "body": "축하의 마음은 감사히 받고, 화환은 정중히 사양합니다." },
           { "id": "link-1", "type": "link", "label": "참석 회신", "value": "참석 여부를 알려주세요", "url": "" }
@@ -601,10 +601,111 @@
         "englishFont": "playfair-display",
         "koreanFont": "noto-serif-kr",
         "items": [
-          { "id": "profile-1", "type": "profile", "name": "정도윤", "role": "Groom", "description": "함께 웃는 날을 더 많이 만들겠습니다." },
-          { "id": "profile-2", "type": "profile", "name": "최하린", "role": "Bride", "description": "서로의 편이 되어 오래 걸어가겠습니다." },
+          { "id": "profile-1", "type": "profile", "name": "정도윤", "role": "신랑", "description": "함께 웃는 날을 더 많이 만들겠습니다." },
+          { "id": "profile-2", "type": "profile", "name": "최하린", "role": "신부", "description": "서로의 편이 되어 오래 걸어가겠습니다." },
           { "id": "course-1", "type": "course", "time": "15:00", "label": "VOW", "place": "아르떼 채플", "note": "예식 후 같은 건물 연회장으로 이동합니다.", "mapUrl": "", "mapEnabled": false, "mapLatitude": null, "mapLongitude": null, "mapZoom": 16 },
           { "id": "link-1", "type": "link", "label": "마음 전하기", "value": "축하 메시지를 남겨 주세요", "url": "" }
+        ]
+      }
+    },
+    {
+      "id": "white-letter",
+      "occasionId": "wedding",
+      "familyId": "wedding-editorial",
+      "name": "하얀 편지",
+      "note": "흰 종이에 글자만 놓은 정갈한 청첩장",
+      "defaults": {
+        "title": "지훈 그리고 유나",
+        "subtitle": "저희 두 사람, 결혼합니다",
+        "dateLabel": "2027.05.15 SAT 13:00",
+        "dateTime": "2027-05-15T13:00:00",
+        "host": "지훈 · 유나",
+        "location": "더채플 하우스",
+        "mapUrl": "",
+        "mapEnabled": false,
+        "mapLatitude": null,
+        "mapLongitude": null,
+        "mapZoom": 16,
+        "message": "서로의 하루를 묻던 두 사람이 이제 같은 하루를 살아가려 합니다. 귀한 걸음으로 함께해 주시면 감사하겠습니다.",
+        "introEffect": "none",
+        "particleEffect": "none",
+        "particleScale": 100,
+        "particleAmount": 100,
+        "englishFont": "cormorant-garamond",
+        "koreanFont": "gowun-batang",
+        "items": [
+          { "id": "family-1", "type": "family", "parents": "한상우 · 정미란", "relation": "아들", "name": "지훈" },
+          { "id": "family-2", "type": "family", "parents": "오세진 · 윤혜정", "relation": "딸", "name": "유나" },
+          { "id": "course-1", "type": "course", "time": "13:00", "label": "CEREMONY", "place": "더채플 하우스 1층", "note": "예식 30분 전부터 자리에 앉으실 수 있어요.", "mapUrl": "", "mapEnabled": false, "mapLatitude": null, "mapLongitude": null, "mapZoom": 16 },
+          { "id": "notice-1", "type": "notice", "heading": "식사 안내", "body": "예식 후 지하 1층 연회장에서 식사를 대접합니다." },
+          { "id": "link-1", "type": "link", "label": "참석 회신", "value": "참석 여부를 알려 주세요", "url": "" }
+        ]
+      }
+    },
+    {
+      "id": "quiet-branch",
+      "occasionId": "wedding",
+      "familyId": "wedding-editorial",
+      "name": "은은한 가지",
+      "note": "가는 선으로 그린 나뭇가지와 넉넉한 여백",
+      "defaults": {
+        "title": "우진 · 지아",
+        "subtitle": "봄날, 부부가 됩니다",
+        "dateLabel": "2027.04.10 SAT 12:00",
+        "dateTime": "2027-04-10T12:00:00",
+        "host": "우진 · 지아",
+        "location": "숲정원 웨딩홀",
+        "mapUrl": "",
+        "mapEnabled": false,
+        "mapLatitude": null,
+        "mapLongitude": null,
+        "mapZoom": 16,
+        "message": "오래 바라보던 마음에 새잎이 돋았습니다. 저희의 첫걸음을 가까이에서 지켜봐 주세요.",
+        "introEffect": "none",
+        "particleEffect": "none",
+        "particleScale": 100,
+        "particleAmount": 100,
+        "englishFont": "cormorant-garamond",
+        "koreanFont": "nanum-myeongjo",
+        "items": [
+          { "id": "family-1", "type": "family", "parents": "서동현 · 김은주", "relation": "장남", "name": "우진" },
+          { "id": "family-2", "type": "family", "parents": "문태호 · 이경희", "relation": "차녀", "name": "지아" },
+          { "id": "course-1", "type": "course", "time": "12:00", "label": "CEREMONY", "place": "숲정원 웨딩홀 야외정원", "note": "비가 오면 실내 홀에서 진행합니다.", "mapUrl": "", "mapEnabled": false, "mapLatitude": null, "mapLongitude": null, "mapZoom": 16 },
+          { "id": "notice-1", "type": "notice", "heading": "화환 안내", "body": "마음만 감사히 받고, 화환은 정중히 사양합니다." },
+          { "id": "link-1", "type": "link", "label": "참석 회신", "value": "참석 여부를 알려 주세요", "url": "" }
+        ]
+      }
+    },
+    {
+      "id": "single-photo",
+      "occasionId": "wedding",
+      "familyId": "wedding-editorial",
+      "name": "사진 한 장",
+      "note": "액자에 담은 사진 한 장과 짧은 글",
+      "defaults": {
+        "title": "태오 & 소윤",
+        "subtitle": "결혼식에 초대합니다",
+        "dateLabel": "2027.06.05 SAT 14:00",
+        "dateTime": "2027-06-05T14:00:00",
+        "host": "태오 · 소윤",
+        "location": "라온 하우스",
+        "mapUrl": "",
+        "mapEnabled": false,
+        "mapLatitude": null,
+        "mapLongitude": null,
+        "mapZoom": 16,
+        "message": "함께 찍은 사진이 늘어 갈수록 함께할 날도 늘었습니다. 그 첫 장에 함께해 주세요.",
+        "introEffect": "none",
+        "particleEffect": "none",
+        "particleScale": 100,
+        "particleAmount": 100,
+        "englishFont": "libre-baskerville",
+        "koreanFont": "noto-serif-kr",
+        "items": [
+          { "id": "family-1", "type": "family", "parents": "강민석 · 조현숙", "relation": "아들", "name": "태오" },
+          { "id": "family-2", "type": "family", "parents": "배정훈 · 신미영", "relation": "딸", "name": "소윤" },
+          { "id": "course-1", "type": "course", "time": "14:00", "label": "CEREMONY", "place": "라온 하우스 2층", "note": "건물 지하 주차장을 두 시간 이용하실 수 있어요.", "mapUrl": "", "mapEnabled": false, "mapLatitude": null, "mapLongitude": null, "mapZoom": 16 },
+          { "id": "link-1", "type": "link", "label": "참석 회신", "value": "참석 여부를 알려 주세요", "url": "" }
         ]
       }
     },

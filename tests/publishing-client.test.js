@@ -1072,6 +1072,7 @@ const sharedHarness = () => {
     "#shared-invitation-root": {},
     "#shared-invitation-frame": frame,
     "#shared-invitation-status": { textContent: "" },
+    "#shared-invitation-expiry": { hidden: true, textContent: "" },
     "#shared-invitation-error": { hidden: true },
     "#shared-invitation-error-eyebrow": { textContent: "" },
     "#shared-invitation-error-title": { textContent: "" },
@@ -1191,7 +1192,9 @@ test("an expiry shown to a guest is formatted for the guest", async () => {
       location: { pathname: "/i/abc123" },
       fetch: async () => ({ ok: true, json: async () => ({ expiresAt, invitation: { title: "T", items: [] } }) })
     });
-    const shown = harness.nodes["#shared-invitation-status"].textContent;
+    const shown = harness.nodes["#shared-invitation-expiry"].textContent;
+    assert.equal(harness.nodes["#shared-invitation-expiry"].hidden, false);
+    assert.equal(harness.nodes["#shared-invitation-status"].textContent, "", "nothing sits above the invitation");
     assert.ok(shown.includes("2026"), shown);
     assert.doesNotMatch(shown, /2026-10-01T/, "a raw ISO timestamp is not copy");
     seen.push(shown);
