@@ -173,7 +173,8 @@
   outline-offset: 3px;
 }
 @media (max-width: 600px) {
-  #${BANNER_ID} { justify-content: stretch; }
+  #${BANNER_ID} { justify-content: stretch; padding-top: 10px; gap: 8px; font-size: 13px; line-height: 1.5; }
+  #${BANNER_ID} .invitation-consent-text { flex-basis: 100%; }
   #${BANNER_ID} .invitation-consent-actions { width: 100%; }
   #${BANNER_ID} .invitation-consent-actions button { flex: 1 1 auto; }
 }

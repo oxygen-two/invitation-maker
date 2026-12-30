@@ -91,7 +91,53 @@
     return new Date(year, month - 1, day, hour, minute).getTime() < now.getTime();
   };
 
+  const SAMPLE_FIELDS = ["title", "subtitle", "dateTime", "location", "host", "message"];
+  const SAMPLE_ITEM_KEYS = {
+    profile: ["name", "description"],
+    course: ["place", "note"],
+    notice: ["body"],
+    link: ["value"]
+  };
+  // A datetime-local input drops the seconds the catalog writes.
+  const sampleText = (source, key) => {
+    const text = String(source?.[key] ?? "").trim();
+    return key === "dateTime" ? text.slice(0, 16) : text;
+  };
+
+  /* Every design's sample wording, not only the applied one's: words carried
+     over from an earlier design are still ours. */
+  const collectSampleTexts = (presets) => {
+    const texts = new Set();
+    for (const { defaults } of presets) {
+      for (const field of SAMPLE_FIELDS) texts.add(`${field}:${sampleText(defaults, field)}`);
+      for (const item of defaults?.items || []) {
+        for (const key of SAMPLE_ITEM_KEYS[item.type] || []) texts.add(`${item.type}.${key}:${sampleText(item, key)}`);
+      }
+    }
+    return texts;
+  };
+
+  const findSampleContent = (invitation, sampleTexts) => {
+    const found = [];
+    for (const field of SAMPLE_FIELDS) {
+      const text = sampleText(invitation, field);
+      if (text && sampleTexts.has(`${field}:${text}`)) found.push({ field, text });
+    }
+    for (const item of invitation?.items || []) {
+      // A link with somewhere to go works, whatever its wording.
+      if (item.type === "link" && item.url) continue;
+      const key = (SAMPLE_ITEM_KEYS[item.type] || []).find((name) => {
+        const text = sampleText(item, name);
+        return text && sampleTexts.has(`${item.type}.${name}:${text}`);
+      });
+      if (key) found.push({ itemId: item.id, itemType: item.type, text: sampleText(item, key) });
+    }
+    return found;
+  };
+
   return Object.freeze({
+    collectSampleTexts,
+    findSampleContent,
     isDirty,
     isPastDateTime,
     prepare,

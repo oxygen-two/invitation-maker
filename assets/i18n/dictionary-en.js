@@ -408,7 +408,9 @@
       shareDialogPrivacy: "An invitation with a date stays open until a week after that date. Without one, it stays open 7 days after it was last opened, and 30 days at the most. Taking it down sooner is something only this browser can do.",
       privacyLink: "Read the privacy policy",
       confirmReplyContact: "This item asks for a reply but has no contact or link. Download it without a way to reply?\nCancel to go back and add one.",
+      confirmReplyContactPublish: "This item asks for a reply but has no contact or link. Create the public link without a way to reply?\nCancel to go back and add one.",
       confirmReplyContinue: "Continue anyway",
+      confirmSample: "Some of this is still our sample text, and guests will see it as is.\nPick one to go and change it.",
       replyContactPattern: "rsvp|reply|respond|contact|attend"
     },
 

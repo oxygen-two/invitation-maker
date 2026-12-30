@@ -366,6 +366,11 @@ body:not([data-studio-stage="finish"]) #save-button .finish-choice-desc { displa
    the copy writes, because the second line is what Cancel does. */
 .studio-confirm { width: min(380px, calc(100vw - 32px)); }
 .studio-confirm-message { white-space: pre-line; }
+.studio-confirm-choices { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studio-confirm-choices[hidden] { display: none; }
+.studio-confirm-choices button { display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--studio-line); border-radius: 12px; background: var(--studio-surface-alt); color: var(--studio-ink); font: inherit; font-size: 14px; line-height: 1.5; text-align: left; cursor: pointer; }
+.studio-confirm-choices small { color: var(--studio-ink-muted); font-size: 12px; }
+.studio-confirm-choices span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .studio-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .studio-confirm-actions > button { flex: 1 1 140px; min-height: 44px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -799,6 +804,12 @@ body[data-mobile-view="editor"] .action-row {
   bottom: var(--consent-height, 0px);
 }
 body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
+/* Two bars stacked on a phone leave no room for the designs, so the studio's
+   own bar waits until the banner is answered. Each design opens a sheet with
+   the same button, and the stage row still moves on. */
+@media (max-width: 600px) {
+  body:has(#invitation-consent:not([hidden])) :is(#gallery-dock, .action-row) { visibility: hidden; }
+}
 /* The three stage paddings that spend the same number are in the phone block
    below, with the rest of the phone layout. */
 
@@ -873,8 +884,8 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
   .studio-bar a.studio-guide-link { font-size: 12px; }
   .studio-bar-meta { flex-direction: row; align-items: center; gap: 4px 6px; margin-left: auto; }
   .studio-language { gap: 2px; }
-  body[data-studio-stage="edit"] .maker-header .eyebrow,
-  body[data-studio-stage="edit"] .maker-header > p:last-child { display: none; }
+  .maker-header .eyebrow,
+  .maker-header > p:last-child { display: none; }
   .studio-language::before { font-size: 12px; }
   /* Touch target stays at the 44px guideline on phones even though the control
      itself reads small; padding carries the height, not the font size. 12px is
@@ -920,7 +931,9 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
   body[data-studio-stage="edit"] .maker-header { padding: 16px 20px; }
   body[data-studio-stage="edit"] .maker-header h2 { font-size: 21px; margin: 0; }
   /* 12px 16px then a later `margin-block: 8px`: one margin, stated once. */
-  body[data-studio-stage="edit"] .mobile-view-tabs { display: flex; position: static; margin: 8px 16px; }
+  body[data-studio-stage="edit"] .mobile-view-tabs { display: flex; position: sticky; top: 8px; z-index: 30; margin: 8px 16px; }
+  /* Editing keeps the preview switch in reach down a long form instead. */
+  body[data-studio-stage="edit"] .studio-steps { position: static; }
   .mobile-view-tabs button[data-mobile-view="library"] { display: none; }
 
   /* Gallery: two-up cards, and one dock pinned to the floor */

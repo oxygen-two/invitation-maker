@@ -32,6 +32,7 @@ const applySelectedDesign = async (page, width) => {
       page.on('pageerror', error => errors.push(error.message));
       page.on('dialog', dialog => dialog.accept());
       await page.goto(`${baseUrl}/studio`);
+      await page.locator('.invitation-consent-deny').click();
       await page.locator('[data-occasion-id="birthday"]').click();
       if (width <= 900) {
         await page.locator('#gallery-dock').waitFor({ timeout: 3000 });
@@ -54,7 +55,8 @@ const applySelectedDesign = async (page, width) => {
         // tabs that switch there only exist on the edit stage, so the gallery
         // is always in the editor view while the dock is on screen.
         await page.locator('#gallery-create').click();
-        assert.ok(await page.locator('[name="title"]').evaluate(el => el.getBoundingClientRect().top < 420));
+        assert.equal(await page.evaluate(() => scrollY), 0);
+        assert.ok(await page.locator('[name="title"]').evaluate(el => el.getBoundingClientRect().top < 450));
       } else {
         await page.locator('#apply-template-button').click();
       }
@@ -90,7 +92,11 @@ const applySelectedDesign = async (page, width) => {
       // The reply-contact check this export trips is an in-page <dialog> now,
       // not window.confirm, so the handler above no longer answers it and the
       // download never starts. Answering it is part of the flow under test.
-      await page.locator('#confirm-dialog[open] #confirm-dialog-accept').click();
+      // The sample wording this flow never edits is asked about first.
+      await page.locator('#confirm-dialog[open] [data-confirm-choice]').first().waitFor();
+      await page.locator('#confirm-dialog-accept').click();
+      await page.locator('#confirm-dialog[open] #confirm-dialog-choices[hidden]').waitFor({ state: 'attached' });
+      await page.locator('#confirm-dialog-accept').click();
       assert.match((await download).suggestedFilename(), /\.html$/);
       await page.locator('#download-dialog .studio-dialog-close').click();
       await page.locator('#save-button').click();

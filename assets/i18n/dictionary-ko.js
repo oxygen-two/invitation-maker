@@ -415,7 +415,9 @@
       shareDialogPrivacy: "일시를 적은 초대장은 그날이 지나고 일주일 뒤까지 열려요. 일시가 없으면 마지막으로 열린 뒤 7일, 길어도 30일까지 열려요. 그보다 먼저 내리는 건 이 브라우저에서만 할 수 있어요.",
       privacyLink: "개인정보처리방침 보기",
       confirmReplyContact: "회신을 받는 항목에 연락처나 링크가 없어요. 연락할 방법 없이 다운로드할까요?\n취소하면 연락처를 적는 곳으로 돌아가요.",
+      confirmReplyContactPublish: "회신을 받는 항목에 연락처나 링크가 없어요. 연락할 방법 없이 공개 링크를 만들까요?\n취소하면 연락처를 적는 곳으로 돌아가요.",
       confirmReplyContinue: "그대로 진행",
+      confirmSample: "아직 예시 그대로인 내용이 있어요. 손님에게도 이대로 보여요.\n고칠 내용을 누르면 그 자리로 이동해요.",
       /* Matched against the label and value the AUTHOR typed, to notice an
          RSVP item with no way to reply. Locale-specific because an English
          author writes "RSVP" or "Reply", not "회신". Source string rather
