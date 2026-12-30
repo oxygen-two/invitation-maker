@@ -72,3 +72,31 @@ test("a date behind the author's clock is recognised as past", () => {
   assert.equal(isPastDateTime("", now), false);
   assert.equal(isPastDateTime("someday", now), false);
 });
+
+test("sample wording is found wherever it is left, and nothing else is", () => {
+  const texts = PresetApplication.collectSampleTexts([
+    { defaults: { title: "예시 제목", dateTime: "2026-05-23T12:00:00", items: [
+      { type: "profile", name: "김민준", description: "예시 소개" },
+      { type: "link", value: "010-0000-0000" }
+    ] } }
+  ]);
+  const found = PresetApplication.findSampleContent({
+    title: "예시 제목",
+    subtitle: "",
+    dateTime: "2026-05-23T12:00",
+    host: "예시 제목",
+    items: [
+      { id: "a", type: "profile", name: "박지수", description: "예시 소개" },
+      { id: "b", type: "profile", name: "박지수", description: "직접 쓴 소개" },
+      { id: "c", type: "link", value: "010-0000-0000", url: "" },
+      { id: "d", type: "link", value: "010-0000-0000", url: "https://example.com" }
+    ]
+  }, texts);
+
+  assert.deepEqual(found, [
+    { field: "title", text: "예시 제목" },
+    { field: "dateTime", text: "2026-05-23T12:00" },
+    { itemId: "a", itemType: "profile", text: "예시 소개" },
+    { itemId: "c", itemType: "link", text: "010-0000-0000" }
+  ]);
+});

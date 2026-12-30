@@ -77,6 +77,10 @@ const state = {
   pendingTemplateId: "royal",
   activeTemplate: "royal",
   appliedBaseline: {},
+  // Whether that baseline is a sample of ours. A restored draft is a baseline
+  // too, and nothing in the form says which of the two it is.
+  baselineIsSample: false,
+  undoBaselineIsSample: false,
   undoSnapshot: null,
   /* What Undo has to know about the content it would bring back, beyond the
      content itself: the language it was written in, and — by being set at all
@@ -254,18 +258,24 @@ const syncStudioHeading = (stage = document.body.dataset.studioStage) => {
   }
 };
 
-const setStudioStage = (stage, { moveFocus = true } = {}) => {
+const setStudioStage = (stage, { moveFocus = true, fromHistory = false } = {}) => {
   if (hasPendingEditorOperation()) return;
+  // Stages are history entries so the phone's Back button steps through them
+  // instead of leaving the studio.
+  if (draftReady && !fromHistory && document.body.dataset.studioStage !== stage) {
+    globalThis.history?.pushState?.({ studioStage: stage }, "");
+  }
   document.body.dataset.studioStage = stage;
   closeStageOverlays(stage);
   document.querySelectorAll('.studio-steps button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.studioStage === stage)));
   syncStudioHeading(stage);
   if (stage !== 'gallery') {
     state.pendingTemplateId = state.activeTemplate;
+    state.activeOccasion ||= TemplateCatalog.getOccasionForTemplate(state.catalog, state.activeTemplate);
     renderTemplates();
     renderPreview();
   }
-  setMobileView(stage === 'finish' ? 'preview' : stage === 'library' ? 'library' : 'editor');
+  setMobileView(stage === 'finish' ? 'preview' : stage === 'library' ? 'library' : 'editor', { restoreScroll: false });
   window.scrollTo(0, 0);
   // preventScroll: the scroll above has just put the nav rows on screen, and
   // focusing the heading is not a reason to take them back off it.
@@ -318,6 +328,7 @@ const dom = {
   downloadDialog: document.querySelector("#download-dialog"),
   shareDialog: document.querySelector("#share-dialog"),
   confirmDialog: document.querySelector("#confirm-dialog"),
+  confirmChoices: document.querySelector("#confirm-dialog-choices"),
   confirmMessage: document.querySelector("#confirm-dialog-message"),
   confirmAccept: document.querySelector("#confirm-dialog-accept"),
   upload: document.querySelector("#html-upload"),
@@ -760,9 +771,11 @@ const hasPendingEditorOperation = () =>
 const mountPublishing = () => {
   globalThis.InvitationPublishing?.mount?.({
     getValue: getFormData,
-    // The reply-contact check ends in a question asked inside the page, so
-    // this answers with a promise and the panel awaits it.
-    validate: async () => validateForExport() && await confirmReplyContact(),
+    // Both checks end in a question asked inside the page, so this answers
+    // with a promise and the panel awaits it.
+    validate: async () => validateForExport()
+      && await confirmSampleContent()
+      && await confirmReplyContact('finish.confirmReplyContactPublish'),
     isBusy: hasPendingEditorOperation
   });
 };
@@ -818,7 +831,7 @@ const syncTemplateAvailability = () => {
   // A card already badged as in-use sitting next to a button offering to apply
   // it reads as a contradiction. When the selection IS the applied design the
   // same button becomes the next step instead — go write the invitation.
-  const applyLabel = needsApply ? t("gallery.apply") : t("gallery.continueToEditor");
+  const applyLabel = needsApply || !pending ? t("gallery.apply") : t("gallery.continueToEditor");
   dom.applyTemplate.textContent = applyLabel;
   document.querySelector('#gallery-create').textContent = applyLabel;
   if (sheetApply) sheetApply.textContent = applyLabel;
@@ -1045,6 +1058,7 @@ const openItemConfirm = (card, index) => {
 let confirmSettle = null;
 let confirmAnswer = false;
 let confirmReturnFocus = null;
+let confirmChoices = [];
 const settleConfirm = () => {
   const settle = confirmSettle;
   const returnTo = confirmReturnFocus;
@@ -1058,7 +1072,9 @@ const settleConfirm = () => {
      to win, which it does by running after this. */
   returnTo?.focus?.();
 };
-const askInPage = ({ question, acceptLabel }) => new Promise((resolve) => {
+// `choices` lists what the question is about; picking one closes the dialog and
+// answers with that choice instead of true or false.
+const askInPage = ({ question, acceptLabel, choices = [] }) => new Promise((resolve) => {
   // A page with no dialog to ask with is not permission to go ahead.
   if (!dom.confirmDialog?.showModal) {
     resolve(false);
@@ -1070,10 +1086,23 @@ const askInPage = ({ question, acceptLabel }) => new Promise((resolve) => {
   confirmSettle = resolve;
   dom.confirmMessage.textContent = question;
   dom.confirmAccept.textContent = acceptLabel;
+  if (dom.confirmChoices) {
+    dom.confirmChoices.hidden = !choices.length;
+    dom.confirmChoices.innerHTML = choices.map(({ label, text }, index) => `
+      <li><button type="button" data-confirm-choice="${index}"><small>${escapeHtml(label)}</small><span>${escapeHtml(text)}</span></button></li>
+    `).join("");
+  }
+  confirmChoices = choices;
   dom.confirmDialog.showModal();
 });
 dom.confirmAccept?.addEventListener("click", () => {
   confirmAnswer = true;
+  dom.confirmDialog.close();
+});
+dom.confirmChoices?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-confirm-choice]");
+  if (!button) return;
+  confirmAnswer = confirmChoices[Number(button.dataset.confirmChoice)];
   dom.confirmDialog.close();
 });
 dom.confirmDialog?.querySelectorAll?.("[data-dialog-close]")?.forEach((button) => {
@@ -1100,7 +1129,7 @@ const rememberMobileViewScroll = () => {
   mobileViewScrollCaptured = true;
 };
 
-const setMobileView = (view, shouldFocus = false) => {
+const setMobileView = (view, { restoreScroll = true } = {}) => {
   if (!["editor", "preview", "library"].includes(view)) return;
   const isMobile = window.matchMedia("(max-width: 900px)").matches;
   const currentView = document.body.dataset.mobileView || "editor";
@@ -1112,9 +1141,10 @@ const setMobileView = (view, shouldFocus = false) => {
   dom.mobileTabs.forEach((button) => {
     const isActive = button.dataset.mobileView === view;
     button.setAttribute("aria-pressed", String(isActive));
-    if (isActive && shouldFocus) button.focus();
   });
-  if (isMobile) restoreMobileScroll(mobileViewScrollPositions[view]);
+  if (!isMobile) return;
+  if (restoreScroll) restoreMobileScroll(mobileViewScrollPositions[view]);
+  else Object.keys(mobileViewScrollPositions).forEach((key) => { mobileViewScrollPositions[key] = 0; });
 };
 
 const parseInvitationHtml = (html) => {
@@ -1831,10 +1861,14 @@ const renderTemplates = () => {
   }).join("");
   dom.occasions.querySelector(".occasion-chip.is-active")?.scrollIntoView({ inline: "nearest", block: "nearest" });
 
-  const presets = TemplateCatalog.getPresetsForOccasion(state.catalog, state.activeOccasion);
+  // Before an occasion is chosen the gallery shows the first design of each.
+  const presets = state.activeOccasion
+    ? TemplateCatalog.getPresetsForOccasion(state.catalog, state.activeOccasion)
+    : state.catalog.occasions.flatMap(({ id }) => TemplateCatalog.getPresetsForOccasion(state.catalog, id).slice(0, 1));
+  const occasionLabels = new Map(state.catalog.occasions.map(({ id, name }) => [id, name]));
   dom.templates.innerHTML = presets.map((template) => {
     const isPending = template.id === state.pendingTemplateId;
-    const isApplied = template.id === state.activeTemplate;
+    const isApplied = Boolean(state.activeOccasion) && template.id === state.activeTemplate;
     return `
       <article class="template-card${isPending ? " is-active" : ""}${isApplied ? " is-applied" : ""}">
         <div class="template-thumbnail-viewport" data-template-thumbnail-viewport aria-hidden="true">
@@ -1843,6 +1877,7 @@ const renderTemplates = () => {
         <div class="template-card-copy">
           <div class="template-card-heading">
             <strong>${escapeHtml(template.name)}</strong>
+            ${state.activeOccasion ? "" : `<small class="template-chip-status">${escapeHtml(occasionLabels.get(template.occasionId) || "")}</small>`}
             ${isApplied ? `<small class="template-chip-status">${escapeHtml(t("gallery.applied"))}</small>` : ""}
           </div>
           <p>${escapeHtml(template.note)}</p>
@@ -1853,7 +1888,8 @@ const renderTemplates = () => {
   }).join("");
   syncTemplateThumbnailScales();
 
-  const pending = TemplateCatalog.getPreset(state.catalog, state.pendingTemplateId) || presets[0] || null;
+  const pending = TemplateCatalog.getPreset(state.catalog, state.pendingTemplateId)
+    || (state.activeOccasion ? presets[0] : null) || null;
   dom.templateSummary.textContent = pending
     ? t(pending.id === state.activeTemplate ? "gallery.summaryApplied" : "gallery.summaryPending", { name: pending.name })
     : t("gallery.summaryEmpty");
@@ -1994,8 +2030,9 @@ const LIBRARY_EMPTY_ENVELOPE_SVG = `<svg class="library-empty-icon" viewBox="0 0
    always answers with a zone. Snapshotting the sample instead would make an
    untouched draft read as edited the instant it was applied, which is the
    difference between "the author wrote this" and "we did". */
-const captureAppliedBaseline = () => {
+const captureAppliedBaseline = ({ isSample = false } = {}) => {
   state.appliedBaseline = getFormData();
+  state.baselineIsSample = isSample;
   return state.appliedBaseline;
 };
 
@@ -2045,7 +2082,7 @@ const relocalizeSample = () => {
     return false;
   }
   fillForm(state.invitation);
-  captureAppliedBaseline();
+  captureAppliedBaseline({ isSample: true });
   markContentLanguage();
   return true;
 };
@@ -2059,9 +2096,10 @@ const applyPendingTemplate = () => {
   const untouchedSample = showsUntouchedSample();
   /* Deliberately more cautious than showsUntouchedSample(): losing what the
      author wrote is the one unrecoverable outcome here, so content is carried
-     into the new design unless BOTH signals agree nothing has been touched.
-     Keeping a sample one design too long costs nothing. */
-  const preserveContent = personalDraft || PresetApplication.isDirty(current, state.appliedBaseline);
+     into the new design unless the page still reads exactly as a sample put
+     there in this session. A sample carried along would dress a wedding design
+     in anniversary words. */
+  const preserveContent = !state.baselineIsSample || PresetApplication.isDirty(current, state.appliedBaseline);
 
   try {
     const { previous, next } = PresetApplication.prepare({
@@ -2075,12 +2113,13 @@ const applyPendingTemplate = () => {
     // later: by then the baseline belongs to the design just applied.
     state.undoSampleLanguage = untouchedSample ? I18n?.getLanguage?.() ?? null : null;
     state.undoContentLanguage = state.contentLanguage;
+    state.undoBaselineIsSample = !preserveContent;
     state.invitation = next;
     state.activeTemplate = next.templateId;
     state.activeOccasion = TemplateCatalog.getOccasionForTemplate(state.catalog, next.templateId);
     state.pendingTemplateId = next.templateId;
     fillForm(next);
-    captureAppliedBaseline();
+    captureAppliedBaseline({ isSample: !preserveContent });
     /* Only when the words changed. A preserved content apply carries the
        author's document into a new design untouched, and a design is not a
        language. */
@@ -2132,7 +2171,7 @@ const undoTemplateApplication = () => {
   state.activeOccasion = TemplateCatalog.getOccasionForTemplate(state.catalog, restored.templateId);
   state.pendingTemplateId = restored.templateId;
   fillForm(restored);
-  captureAppliedBaseline();
+  captureAppliedBaseline({ isSample: state.undoBaselineIsSample });
   renderTemplates();
   renderPreview();
   focusPresetCard(restored.templateId);
@@ -2332,17 +2371,85 @@ const validateForExport = () => {
   return false;
 };
 
-const confirmReplyContact = async () => {
+const ITEM_TYPE_LABELS = {
+  course: 'content.typeCourse',
+  notice: 'content.typeNotice',
+  profile: 'content.typeProfile',
+  link: 'content.typeLink'
+};
+const SAMPLE_FIELD_LABELS = {
+  title: 'editor.title',
+  subtitle: 'editor.subtitle',
+  dateTime: 'editor.dateTime',
+  location: 'editor.location',
+  host: 'editor.host',
+  message: 'editor.message'
+};
+
+const loadSampleTexts = async () => {
+  const language = I18n?.getLanguage?.() ?? null;
+  const written = state.contentLanguage;
+  if (!written || written === language || !state.rawData) {
+    return PresetApplication.collectSampleTexts([...state.templates, { defaults: state.localizedDefault }]);
+  }
+  const data = localizeCatalogData(state.rawData, await loadContentOverlay(written));
+  return PresetApplication.collectSampleTexts([
+    ...TemplateCatalog.normalizeCatalog(data).templates,
+    { defaults: data.defaultInvitation }
+  ]);
+};
+
+/* Text we wrote as a sample goes out to guests as the author's own words, so
+   whatever still reads exactly like a sample is listed before it leaves. */
+const confirmSampleContent = async () => {
+  const invitation = getFormData();
+  // confirmReplyContact asks about this one itself.
+  const unreachable = findUnreachableReplyItem(invitation);
+  const choices = PresetApplication.findSampleContent(invitation, await loadSampleTexts())
+    .filter(({ itemId }) => !itemId || itemId !== unreachable?.id)
+    .map(({ field, itemId, itemType, text }) => ({
+      field,
+      itemId,
+      value: text,
+      label: t(field ? SAMPLE_FIELD_LABELS[field] : ITEM_TYPE_LABELS[itemType]),
+      text: field === 'dateTime' ? I18n?.formatSampleDate?.(text) || text : text
+    }));
+  if (!choices.length) return true;
+  const answer = await askInPage({
+    question: t('finish.confirmSample'),
+    acceptLabel: t('finish.confirmReplyContinue'),
+    choices
+  });
+  if (typeof answer === 'boolean') return answer;
+
+  setStudioStage('edit', { moveFocus: false });
+  const card = answer.itemId ? findItemCard(answer.itemId) : null;
+  if (card) setItemExpanded(card, true);
+  const control = card
+    ? [...card.querySelectorAll('input, textarea')].find((input) => input.value.trim() === answer.value)
+    : dom.form.elements[answer.field];
+  const group = (control || card)?.closest('details');
+  if (group) group.open = true;
+  control?.focus();
+  control?.scrollIntoView?.({ block: 'center' });
+  return false;
+};
+
+const findUnreachableReplyItem = (invitation) => {
   // The vocabulary that marks an item as asking for a reply is language-
   // specific — an English author writes "RSVP" or "Reply", never "회신" — so
   // the pattern comes from the dictionary rather than being hard-coded here.
   const replyWords = new RegExp(t('finish.replyContactPattern'), 'i');
-  const item = getFormData().items.find((entry) => entry.type === 'link'
+  return invitation.items.find((entry) => entry.type === 'link'
     && replyWords.test(`${entry.label} ${entry.value}`)
     && !entry.url && !/(?:\b0[1-9]\d?[ -]?\d{3,4}[ -]?\d{4}\b|\+[1-9][\d ()-]{7,}\d\b|[^\s@]+@[^\s@]+\.[^\s@]+)/.test(entry.value));
+};
+
+const confirmReplyContact = async (questionKey = 'finish.confirmReplyContact') => {
+  const item = findUnreachableReplyItem(getFormData());
   if (!item) return true;
   const proceed = await askInPage({
-    question: t('finish.confirmReplyContact'),
+    question: t(questionKey),
     acceptLabel: t('finish.confirmReplyContinue')
   });
   if (proceed) return true;
@@ -3081,7 +3188,34 @@ const restoreEditorContent = async () => {
 
   fillForm(state.invitation);
   if (asSavedPreset && showsUntouchedSample() && relocalizeSample()) return;
-  captureAppliedBaseline();
+  captureAppliedBaseline({ isSample: !draftLanguage });
+};
+
+/* Where the gallery opens. An occasion page links here with ?occasion=, which
+   wins over a draft for a different occasion: the draft is kept and the new
+   design waits to be applied. With neither, no occasion is preselected.
+   Returns whether the author should land in the gallery. */
+const openRequestedGallery = () => {
+  const url = globalThis.location?.href ? new URL(globalThis.location.href) : null;
+  const requested = url?.searchParams.get("occasion");
+  if (requested) {
+    // Spent once: a later reload must not override what was chosen since.
+    url.searchParams.delete("occasion");
+    globalThis.history?.replaceState?.(null, "", url.pathname + url.search + url.hash);
+  }
+  const [preset] = TemplateCatalog.getPresetsForOccasion(state.catalog, requested);
+  if (preset) {
+    if (personalDraft && state.activeOccasion === requested) return false;
+    state.activeOccasion = requested;
+    state.pendingTemplateId = preset.id;
+  } else if (personalDraft) {
+    return false;
+  } else {
+    state.activeOccasion = "";
+    state.pendingTemplateId = "";
+  }
+  renderTemplates();
+  return true;
 };
 
 const init = async () => {
@@ -3103,8 +3237,10 @@ const init = async () => {
     await restoreEditorContent();
     mountPublishing();
     renderPreview();
+    const opensGallery = openRequestedGallery();
+    if (!opensGallery) setStudioStage('edit', { moveFocus: false });
     draftReady = true;
-    if (personalDraft) setStudioStage('edit', { moveFocus: false });
+    globalThis.history?.replaceState?.({ studioStage: document.body.dataset.studioStage }, "");
     renderSaved();
 
     let database;
@@ -3541,6 +3677,7 @@ phoneViewport?.addEventListener?.('change', (event) => {
 dom.download.addEventListener("click", async () => {
   if (hasPendingEditorOperation()) return;
   if (!validateForExport()) return;
+  if (!await confirmSampleContent()) return;
   if (!await confirmReplyContact()) return;
   /* Inlining the art and building the document are both awaited, and an
      unhandled rejection inside a listener is invisible: the button would
@@ -3583,6 +3720,17 @@ dom.mobileTabs.forEach((button) => {
 
 document.querySelectorAll('.studio-steps button').forEach(button => button.addEventListener('click', () => setStudioStage(button.dataset.studioStage)));
 document.querySelector('#review-button').addEventListener('click', () => setStudioStage('finish'));
+globalThis.addEventListener?.('popstate', (event) => {
+  const stage = event.state?.studioStage;
+  if (!stage) return;
+  // A stage cannot change under a write in progress; put the entry back.
+  if (hasPendingEditorOperation()) {
+    globalThis.history.pushState({ studioStage: document.body.dataset.studioStage }, "");
+    return;
+  }
+  if (dom.confirmDialog?.open) dom.confirmDialog.close();
+  setStudioStage(stage, { fromHistory: true });
+});
 
 /* Language switching ------------------------------------------------------
    Options are built from the engine's registry, so adding a language means

@@ -91,14 +91,15 @@ const buildOccasionPage = (page) => {
   const block = (pattern) => landing.match(pattern)[0];
   const url = `${ORIGIN}/${page.slug}`;
   const image = `/assets/media/site/${page.image}`;
-  const header = replace(block(/<header class="site-header">[\s\S]*?<\/header>/), /\s*<div class="site-language">[\s\S]*?<\/div>/, "");
+  const header = replace(block(/<header class="site-header">[\s\S]*?<\/header>/), /\s*<div class="site-language">[\s\S]*?<\/div>/, "")
+    .replace('href="/studio"', `href="/studio?occasion=${page.slug}"`);
   const footer = block(/<footer class="site-footer">[\s\S]*?<\/footer>/);
   const icons = block(/<link rel="icon"[\s\S]*?<link rel="apple-touch-icon"[^>]*>/);
   const social = landing.match(/<meta property="og:image[^>]*>/g).join("\n  ").replace(/ data-i18n-attr="[^"]*"/g, "");
   const scripts = landing.slice(landing.indexOf('<script defer src="/assets/analytics/config.js">'), landing.indexOf("</body>")).trimEnd();
   const engine = landing.match(/<script src="\/assets\/(?:shared|i18n)\/[^"]+"><\/script>/g).join("\n  ");
   const others = occasions.filter(({ slug }) => slug !== page.slug);
-  const cta = (placement) => `<a class="site-cta" href="/studio" data-site-event="landing_cta_clicked" data-site-placement="${placement}">${escapeHtml(page.cta)}</a>`;
+  const cta = (placement) => `<a class="site-cta" href="/studio?occasion=${page.slug}" data-site-event="landing_cta_clicked" data-site-placement="${placement}">${escapeHtml(page.cta)}</a>`;
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

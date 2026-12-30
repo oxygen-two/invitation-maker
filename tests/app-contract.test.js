@@ -164,6 +164,7 @@ const makeFileReaderStub = ({ result = "data:image/webp;base64,UklGRg==", fails 
   };
 
 const loadEditorHarness = ({
+  href = "",
   maxItems = 4,
   maxPhotos = 8,
   buildStandaloneHtml = (invitation) => JSON.stringify(invitation),
@@ -671,6 +672,8 @@ const loadEditorHarness = ({
     beginHeroImageDrag: typeof beginHeroImageDrag === "function" ? beginHeroImageDrag : undefined,
     captureAppliedBaseline,
     confirmReplyContact,
+    confirmSampleContent,
+    openRequestedGallery,
     commitItemMove,
     fillForm,
     getHeroImageDragState: () => typeof heroImageDragState === "undefined" ? null : heroImageDragState,
@@ -762,6 +765,7 @@ const loadEditorHarness = ({
       async remove() {}
     },
     URL,
+    ...(href ? { location: { href } } : {}),
     ...(fileReader ? { FileReader: makeFileReaderStub(fileReader, fileReaderReads) } : {}),
     /* Served off disk by path, so a language switch reads the real content
        overlay instead of the Korean base data a second time. */
@@ -2559,8 +2563,8 @@ test("a design applied after a language switch carries no Korean sample text", a
 
     const form = harness.node("#invitation-form").elements;
     assert.equal(harness.api.state.activeTemplate, "color-pop");
-    // A second apply preserves what is on the page, which is English by now.
-    assert.equal(form.title.value, englishSample("modern").title);
+    // Nothing was typed, so the new design brings its own sample.
+    assert.equal(form.title.value, englishSample("color-pop").title);
     for (const field of ["title", "subtitle", "message", "host", "location"]) {
       assert.doesNotMatch(form[field].value, HANGUL, `${field} kept Korean sample text`);
     }
@@ -2974,7 +2978,7 @@ test("a language switch re-seeds the preview frame in the new language", async (
    second assignment anywhere else is how that silently stops holding. */
 test("the applied baseline is only ever assigned inside captureAppliedBaseline", () => {
   const source = read("assets/studio/app.js");
-  const helper = source.slice(source.indexOf("const captureAppliedBaseline = () => {"));
+  const helper = source.slice(source.indexOf("const captureAppliedBaseline = ("));
   const body = helper.slice(0, helper.indexOf("\n};"));
 
   assert.ok(body.includes("state.appliedBaseline = getFormData();"), body);
@@ -3662,6 +3666,75 @@ test("the reply-contact check asks in the page and sends a no back to the editor
   ], null);
   assert.equal(await api.confirmReplyContact(), true);
   assert.equal(dialog.open, false);
+});
+
+test("untouched sample wording is listed before an invitation goes out", async () => {
+  const harness = await startedEditor();
+  const { api, node } = harness;
+  applyDesign(harness, "wedding", "wedding");
+  const form = node("#invitation-form").elements;
+  form.title.value = "지수와 민호의 결혼식";
+
+  const answer = api.confirmSampleContent();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(node("#confirm-dialog").open, true);
+  assert.equal(node("#confirm-dialog-message").textContent, ko("finish.confirmSample"));
+  const listed = node("#confirm-dialog-choices").innerHTML;
+  assert.match(listed, /민준 · 서연/);
+  assert.match(listed, /김민준/);
+  assert.doesNotMatch(listed, /지수와 민호/);
+
+  node("#confirm-dialog-accept").dispatch("click");
+  assert.equal(await answer, true);
+});
+
+test("picking a listed sample goes to its field instead of publishing", async () => {
+  const harness = await startedEditor();
+  const { api, node } = harness;
+  applyDesign(harness, "wedding", "wedding");
+  api.setStudioStage("finish");
+  const { title } = node("#invitation-form").elements;
+  let focused = false;
+  Object.assign(title, { closest: () => null, focus: () => { focused = true; } });
+
+  const answer = api.confirmSampleContent();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const button = { dataset: { confirmChoice: "0" }, closest: () => button };
+  node("#confirm-dialog-choices").dispatch("click", { target: button });
+
+  assert.equal(await answer, false);
+  assert.equal(harness.document.body.dataset.studioStage, "edit");
+  assert.equal(focused, true);
+});
+
+test("a design applied over an untouched sample brings its own words", async () => {
+  const harness = await startedEditor();
+  applyDesign(harness, "birthday", "modern");
+  applyDesign(harness, "wedding", "wedding");
+  const form = harness.node("#invitation-form").elements;
+  assert.equal(form.host.value, "민준 · 서연");
+
+  typeInto(harness, "title", "지수와 민호의 결혼식");
+  applyDesign(harness, "wedding", "modern-vow");
+  assert.equal(form.title.value, "지수와 민호의 결혼식");
+  assert.equal(form.host.value, "민준 · 서연", "one edit makes the whole draft the author's");
+});
+
+test("the gallery opens on the occasion the visitor came for, or on none", async () => {
+  const fresh = await startedEditor();
+  assert.equal(fresh.api.openRequestedGallery(), true);
+  assert.equal(fresh.api.state.activeOccasion, "");
+  assert.equal(fresh.node("#template-list").buttons.length, fresh.api.state.catalog.occasions.length);
+  assert.equal(fresh.node("#gallery-create").disabled, true);
+
+  const arriving = await startedEditor({ href: "https://example.test/studio?occasion=wedding&lang=ko" });
+  assert.equal(arriving.api.openRequestedGallery(), true);
+  assert.equal(arriving.api.state.activeOccasion, "wedding");
+  assert.equal(arriving.api.state.pendingTemplateId, "wedding");
+
+  const unknown = await startedEditor({ href: "https://example.test/studio?occasion=nope" });
+  unknown.api.setPersonalDraft(true);
+  assert.equal(unknown.api.openRequestedGallery(), false, "a draft is not set aside for an unknown occasion");
 });
 
 /* The card header's summary was written three times — once by the renderer,
@@ -5010,10 +5083,10 @@ test("a stage the studio chose for itself does not take focus away", async () =>
 test("the three stage changes nobody asked for pass moveFocus: false", () => {
   const app = read("assets/studio/app.js");
 
-  assert.match(app, /const setStudioStage = \(stage, \{ moveFocus = true \} = \{\}\) => \{/);
+  assert.match(app, /const setStudioStage = \(stage, \{ moveFocus = true, fromHistory = false \} = \{\}\) => \{/);
   // Boot: a restored draft opens the editor before the author has touched
   // anything, so focus belongs wherever the browser left it.
-  assert.match(app, /if \(personalDraft\) setStudioStage\('edit', \{ moveFocus: false \}\);/);
+  assert.match(app, /if \(!opensGallery\) setStudioStage\('edit', \{ moveFocus: false \}\);/);
   // Both export guards move to the editor only to put focus on the field that
   // is wrong; the heading would take it straight back off them.
   for (const guard of ["validateForExport", "confirmReplyContact"]) {

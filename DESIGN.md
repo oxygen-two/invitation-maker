@@ -155,3 +155,11 @@
 - Finish choices use line SVG icons in the accent colour plus a chevron; no emoji.
 - Phone editor/preview switch is a full-width segmented control; the fixed action bar uses the studio surface, not invitation cream.
 - Invitations: `word-break: keep-all` across the whole card; wider than 480px the card gets 24px corners and more top/bottom room. Phones are unchanged.
+
+# Creation flow — 2026-12-30
+
+- An occasion page links to `/studio?occasion=<id>`; the gallery opens on that occasion. A draft for another occasion is kept until a design is applied. With no occasion and no draft, no chip is preselected and the gallery shows the first design of each occasion.
+- Stages are browser history entries: Back goes finish → edit → gallery before it leaves the studio.
+- Before a download or a public link, sample wording that was never changed is listed in the confirm dialog; picking an entry goes to its field. Continuing as is stays possible, because a sample sentence can be what the author means.
+- A sample nobody edited is replaced when another design is applied. One edit makes the whole draft the author's, and it is carried over as before.
+- Phones: the edit/preview switch is sticky on the edit stage, and the studio's bottom bar waits while the consent banner is open at 600px and below.
