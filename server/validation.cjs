@@ -167,7 +167,7 @@ const validateItem = (item, index) => {
   if (!isPlainObject(item)) throw badRequest(`${path} must be an object`);
   optionalString(item.id, `${path}.id`);
   optionalString(item.type, `${path}.type`);
-  if (!["course", "photo", "notice", "profile", "link"].includes(item.type)) {
+  if (!["course", "photo", "notice", "profile", "link", "family", "account"].includes(item.type)) {
     throw badRequest(`${path}.type must be a supported item type`);
   }
   if (item.type === "course") validateStopFields(item, path);
@@ -190,6 +190,17 @@ const validateItem = (item, index) => {
     optionalString(item.label, `${path}.label`);
     optionalString(item.value, `${path}.value`);
     optionalString(item.url, `${path}.url`);
+  }
+  if (item.type === "family") {
+    optionalString(item.parents, `${path}.parents`);
+    optionalString(item.relation, `${path}.relation`);
+    optionalString(item.name, `${path}.name`);
+  }
+  if (item.type === "account") {
+    optionalString(item.label, `${path}.label`);
+    optionalString(item.bank, `${path}.bank`);
+    optionalString(item.number, `${path}.number`);
+    optionalString(item.holder, `${path}.holder`);
   }
 };
 

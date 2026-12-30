@@ -24,6 +24,7 @@
     "peony-tribute": "peony-tribute",
     "red-silk": "red-silk",
     "silver-afterglow": "silver-afterglow",
+    "single-photo": "romantic-story-cover",
     "sunny-classroom": "sunny-classroom"
   });
   const BASE = "/assets/invitation/template-art";

@@ -56,14 +56,18 @@ const ITEM_LABEL_KEYS = Object.freeze({
   photo: "content.typePhoto",
   notice: "content.typeNotice",
   profile: "content.typeProfile",
-  link: "content.typeLink"
+  link: "content.typeLink",
+  family: "content.typeFamily",
+  account: "content.typeAccount"
 });
 const itemTypeLabel = (type) => t(ITEM_LABEL_KEYS[type] || ITEM_LABEL_KEYS.course);
 const ITEM_FOCUS_SELECTORS = Object.freeze({
   course: '[data-course-field="time"]',
   notice: '[data-notice-field="heading"]',
   profile: '[data-profile-field="name"]',
-  link: '[data-link-field="label"]'
+  link: '[data-link-field="label"]',
+  family: '[data-family-field="parents"]',
+  account: '[data-account-field="label"]'
 });
 
 const state = {
@@ -363,6 +367,7 @@ let previewStyleTarget = previewFrame ? null : dom.preview;
 let previewScroller = previewFrame ? null : dom.preview;
 
 const handlePreviewClick = (event) => {
+  InvitationCore.handleAccountCopy(event);
   const retryButton = event.target.closest?.("[data-retry-map]");
   if (!retryButton) return;
   const panel = retryButton.closest("[data-map-key]");
@@ -419,6 +424,10 @@ const mountPreviewFrame = () => new Promise((resolve) => {
     // Intro overlays are played on demand rather than baked into the seed, so
     // their stylesheet has to be added the same way the studio document gets it.
     InvitationIntro.ensureStyles(frameDocument);
+    // The seed asks only for its own two fonts. The studio's link carries every
+    // font an author can pick, so any later choice is drawn in that font.
+    const studioFonts = document.querySelector('link[href^="https://fonts.googleapis.com/css2"]');
+    if (studioFonts) frameDocument.head.append(frameDocument.importNode(studioFonts));
     frameDocument.addEventListener("click", handlePreviewClick);
     previewDoc = frameDocument;
     previewHost = root;
@@ -501,6 +510,23 @@ const createEmptyItem = (type) => {
         value: "",
         url: ""
       };
+    case "family":
+      return {
+        id: createItemId("family"),
+        type: "family",
+        parents: "",
+        relation: "",
+        name: ""
+      };
+    case "account":
+      return {
+        id: createItemId("account"),
+        type: "account",
+        label: "",
+        bank: "",
+        number: "",
+        holder: ""
+      };
     default:
       return null;
   }
@@ -549,6 +575,21 @@ const readItemFromCard = (card) => {
         label: value("label"),
         value: value("value"),
         url: value("url")
+      };
+    }
+    case "family": {
+      const value = (field) => card.querySelector(`[data-family-field="${field}"]`).value;
+      return { id, type, parents: value("parents"), relation: value("relation"), name: value("name") };
+    }
+    case "account": {
+      const value = (field) => card.querySelector(`[data-account-field="${field}"]`).value;
+      return {
+        id,
+        type,
+        label: value("label"),
+        bank: value("bank"),
+        number: value("number"),
+        holder: value("holder")
       };
     }
     case "course":
@@ -752,6 +793,29 @@ const renderLinkFields = (item, bodyId, isOpen) => `
   </div>
 `;
 
+/* One line of text per field; the family and account cards have nothing else. */
+const renderTextFields = (type, item, fields, hint, bodyId, isOpen) => `
+  <div id="${bodyId}" class="link-editor-grid" data-item-body${isOpen ? "" : " hidden"}>
+    ${fields.map(([field, wide]) => {
+      const key = `content.${type}${field[0].toUpperCase()}${field.slice(1)}`;
+      return `
+    <label${wide ? ' class="full"' : ""}>
+      <span>${escapeHtml(t(key))}</span>
+      <input data-${type}-field="${field}" type="text" value="${escapeHtml(item[field])}" autocomplete="off" placeholder="${escapeHtml(t(`${key}Placeholder`))}">
+    </label>`;
+    }).join("")}
+    <small class="link-editor-hint full">${escapeHtml(t(hint))}</small>
+  </div>
+`;
+
+const renderFamilyFields = (item, bodyId, isOpen) => renderTextFields(
+  "family", item, [["parents", true], ["relation"], ["name"]], "content.familyHint", bodyId, isOpen
+);
+
+const renderAccountFields = (item, bodyId, isOpen) => renderTextFields(
+  "account", item, [["label", true], ["bank"], ["holder"], ["number", true]], "content.accountHint", bodyId, isOpen
+);
+
 const renderItemFields = (item, bodyId, isOpen) => {
   switch (item.type) {
     case "photo":
@@ -762,6 +826,10 @@ const renderItemFields = (item, bodyId, isOpen) => {
       return renderProfileFields(item, bodyId, isOpen);
     case "link":
       return renderLinkFields(item, bodyId, isOpen);
+    case "family":
+      return renderFamilyFields(item, bodyId, isOpen);
+    case "account":
+      return renderAccountFields(item, bodyId, isOpen);
     case "course":
     default:
       return renderCourseFields(item, bodyId, isOpen);
@@ -844,7 +912,12 @@ const syncAddItemAvailability = (items) => {
   const photoCount = items.filter((item) => item.type === "photo").length;
   const itemsFull = items.length >= InvitationCore.MAX_ITEMS;
   dom.addCourse.disabled = itemsFull;
-  dom.addItemButtons.forEach((button) => { button.disabled = itemsFull; });
+  const occasionId = TemplateCatalog.getOccasionForTemplate(state.catalog, state.activeTemplate);
+  dom.addItemButtons.forEach((button) => {
+    button.disabled = itemsFull;
+    const occasions = button.dataset.occasions;
+    if (occasions) button.hidden = !occasions.split(" ").includes(occasionId);
+  });
   const busy = hasPendingEditorOperation();
   dom.addPhoto.disabled = busy || itemsFull || photoCount >= InvitationCore.MAX_PHOTOS;
   dom.download.disabled = busy;
@@ -870,6 +943,10 @@ const getItemPrimarySummary = (item) => {
       return firstFilled(item.name, item.role) || t("content.summaryProfile");
     case "link":
       return firstFilled(item.label, item.value, item.url) || t("content.summaryLink");
+    case "family":
+      return firstFilled(item.name, item.parents) || t("content.summaryFamily");
+    case "account":
+      return firstFilled(item.label, item.holder, item.number) || t("content.summaryAccount");
     case "course":
     default:
       return firstFilled(item.place) || t("content.summaryCourse");
@@ -886,6 +963,10 @@ const getItemSecondarySummary = (item) => {
       return firstFilled(item.role) || "PROFILE";
     case "link":
       return firstFilled(item.value, item.url) || "LINK";
+    case "family":
+      return firstFilled(item.parents) || "FAMILY";
+    case "account":
+      return firstFilled(item.bank) || "ACCOUNT";
     case "course":
     default:
       return `${firstFilled(item.time) || t("content.timeUnset")} · ${firstFilled(item.label) || "PLACE"}`;
@@ -912,6 +993,10 @@ const getDeleteItemName = (item, index) => {
       return item.name.trim() || item.role.trim() || t("content.fallbackProfile", { index: position });
     case "link":
       return item.label.trim() || item.value.trim() || item.url.trim() || t("content.fallbackLink", { index: position });
+    case "family":
+      return item.name.trim() || item.parents.trim() || t("content.fallbackFamily", { index: position });
+    case "account":
+      return item.label.trim() || item.holder.trim() || t("content.fallbackAccount", { index: position });
     case "course":
     default:
       return item.place.trim() || t("content.fallbackCourse", { index: position });
@@ -2389,7 +2474,8 @@ const ITEM_TYPE_LABELS = {
   course: 'content.typeCourse',
   notice: 'content.typeNotice',
   profile: 'content.typeProfile',
-  link: 'content.typeLink'
+  link: 'content.typeLink',
+  family: 'content.typeFamily'
 };
 const SAMPLE_FIELD_LABELS = {
   title: 'editor.title',
@@ -2751,6 +2837,8 @@ const getFocusedItemContext = () => {
   if (activeElement.dataset.noticeField) selector = `[data-notice-field="${activeElement.dataset.noticeField}"]`;
   if (activeElement.dataset.profileField) selector = `[data-profile-field="${activeElement.dataset.profileField}"]`;
   if (activeElement.dataset.linkField) selector = `[data-link-field="${activeElement.dataset.linkField}"]`;
+  if (activeElement.dataset.familyField) selector = `[data-family-field="${activeElement.dataset.familyField}"]`;
+  if (activeElement.dataset.accountField) selector = `[data-account-field="${activeElement.dataset.accountField}"]`;
   return selector ? { itemId: card.dataset.itemId, selector } : null;
 };
 

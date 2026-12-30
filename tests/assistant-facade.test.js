@@ -31,7 +31,7 @@ test("listOccasions returns the catalog in the requested language", () => {
   const { assistant } = build({ createMessage: okModel });
   const result = assistant.listOccasions({ language: "en" });
   assert.equal(result.occasions.find((o) => o.id === "wedding").name, "Wedding");
-  assert.equal(result.templates.length, 30);
+  assert.equal(result.templates.length, 33);
 });
 
 test("listOccasions works without a repository", () => {
@@ -39,7 +39,7 @@ test("listOccasions works without a repository", () => {
   const assistant = createAssistant({ engine: null, quota, catalog, repository: null, config: DEFAULT_ASSISTANT_CONFIG });
   const result = assistant.listOccasions({ language: "ko" });
   assert.equal(result.occasions.length, 12);
-  assert.equal(result.templates.length, 30);
+  assert.equal(result.templates.length, 33);
 });
 
 test("draft reserves quota, calls the engine, and keeps the slot on success", async () => {

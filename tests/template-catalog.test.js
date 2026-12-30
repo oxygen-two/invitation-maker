@@ -55,11 +55,11 @@ test("production catalog adds six birthday presets without replacing the origina
   ];
 
   assert.equal(catalog.occasions.length, 12);
-  assert.equal(catalog.templates.length, 30);
+  assert.equal(catalog.templates.length, 33);
   for (const occasion of catalog.occasions) {
     assert.equal(
       TemplateCatalog.getPresetsForOccasion(catalog, occasion.id).length,
-      occasion.id === "birthday" ? 8 : 2,
+      ({ birthday: 8, wedding: 5 })[occasion.id] ?? 2,
       `${occasion.id} preset count`
     );
   }

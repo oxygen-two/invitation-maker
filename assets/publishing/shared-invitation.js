@@ -205,14 +205,17 @@
       hostMapApps(frame, root, fetch);
       renderFrame(frame, data.invitation, { language: data.language || FRAME_LANGUAGE });
       showInAppNotice(document, { invitation: data.invitation, userAgent, href: location?.href, say });
+      setStatus("");
       // Formatted for the reader — an expiry date is the product telling the
       // guest something, not part of the author's document.
-      setStatus(data.expiresAt
-        ? say("expires", {
+      const expiry = document.querySelector("#shared-invitation-expiry");
+      if (expiry && data.expiresAt) {
+        expiry.textContent = say("expires", {
           date: I18n?.formatTimestamp(data.expiresAt, reader)
             || data.expiresAt
-        })
-        : "");
+        });
+        expiry.hidden = false;
+      }
       return data;
     } catch (error) {
       reportFault("shared_fetch", error, { kind: "network" });

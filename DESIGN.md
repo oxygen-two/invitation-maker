@@ -170,3 +170,12 @@
 - Each stage shows one heading. The page `h1` is visible only on 03, where nothing else names the stage.
 - The desktop gallery pins the selected design at full size beside the cards, with the one apply button above it. Before a design is picked, the cards take the whole width.
 - Studio text: 14px or more for anything that explains, 12px or more for labels and metadata.
+
+## Guest invitation — 2026-12-30
+
+- Nothing from the product sits above a guest's invitation. The expiry line is the last thing on the page, under the frame.
+- A Korean title is always upright: Korean type has no italic, and a slanted one is the browser faking it. Latin titles keep the design's italic.
+- 일시 / 장소 / 초대하는 사람 follow the language the invitation was built in, like the rest of its fixed wording.
+- Two item types only some occasions offer (`data-occasions` in `studio.html`): `family` ("김영수 · 박미경의 아들 민준", weddings) and `account` (weddings, first birthdays, 60th and 70th birthdays). An account is folded until a guest opens it. No sample ships with an account number, because someone could send money to it.
+- 하얀 편지, 은은한 가지 and 사진 한 장 are the restrained weddings: white paper, regular weight, no particles, no intro, one idea each (type, a drawn branch, a framed photograph).
+- The preview frame loads every font the studio offers, so a font picked after the page opened is previewed in that font.

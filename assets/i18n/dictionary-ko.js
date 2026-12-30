@@ -298,7 +298,31 @@
       linkValue: "표시값",
       linkUrl: "URL",
       linkUrlPlaceholder: "https://open.kakao.com/… 또는 tel:010…",
-      linkHint: "표시값이나 URL에 전화번호를 적으면 초대장에 전화·문자 버튼이, 카카오톡 링크를 적으면 카카오톡 버튼이 생겨요. 라벨에 '회신'이나 '참석'이 들어가면 문자에 회신 양식이 미리 채워져요."
+      linkHint: "표시값이나 URL에 전화번호를 적으면 초대장에 전화·문자 버튼이, 카카오톡 링크를 적으면 카카오톡 버튼이 생겨요. 라벨에 '회신'이나 '참석'이 들어가면 문자에 회신 양식이 미리 채워져요.",
+      addFamily: "+ 부모님",
+      addAccount: "+ 계좌번호",
+      typeFamily: "부모님",
+      typeAccount: "계좌번호",
+      fallbackFamily: "부모님 {index}",
+      fallbackAccount: "계좌번호 {index}",
+      summaryFamily: "부모님과 자녀 이름을 적어 주세요",
+      summaryAccount: "계좌번호를 적어 주세요",
+      familyParents: "부모님 성함",
+      familyParentsPlaceholder: "김영수 · 박미경",
+      familyRelation: "관계",
+      familyRelationPlaceholder: "아들, 장녀",
+      familyName: "이름",
+      familyNamePlaceholder: "민준",
+      familyHint: "‘김영수 · 박미경의 아들 민준’처럼 한 줄로 보여요. 신랑과 신부를 하나씩 추가해 주세요. 고인이시면 성함 앞에 故를 적어 주세요.",
+      accountLabel: "제목",
+      accountLabelPlaceholder: "신랑측 계좌번호",
+      accountBank: "은행",
+      accountBankPlaceholder: "은행 이름",
+      accountHolder: "예금주",
+      accountHolderPlaceholder: "받는 분 이름",
+      accountNumber: "계좌번호",
+      accountNumberPlaceholder: "숫자와 -",
+      accountHint: "접힌 상태로 보이고, 손님이 펼쳐서 복사할 수 있어요. 공개 링크를 받은 사람은 누구나 이 계좌번호를 볼 수 있어요."
     },
 
     /* Failures that reach a person as a sentence. The modules that raise them
@@ -339,6 +363,14 @@
        map.unavailable are reused here rather than duplicated: the invitation
        and the studio say the same sentence about the same map. */
     invitation: {
+      metaDate: "일시",
+      metaPlace: "장소",
+      metaHost: "초대하는 사람",
+      familyRelation: "{parents}의 {relation}",
+      accountLabel: "마음 전하실 곳",
+      accountCopy: "복사",
+      accountCopied: "계좌번호를 복사했어요.",
+      accountCopyFailed: "복사하지 못했어요. 번호를 길게 눌러 복사해 주세요.",
       noticeEyebrow: "안내",
       mapRegionLabel: "약속 장소 지도",
       openMap: "장소 지도 열기",

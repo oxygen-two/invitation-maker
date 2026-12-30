@@ -1520,3 +1520,36 @@ test("every inline script in a standalone invitation parses", () => {
   assert.ok(scripts.length >= 2);
   for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source), source.slice(0, 120));
 });
+
+test("a family line reads as one sentence in each language", () => {
+  const items = [{ id: "family-1", type: "family", parents: "김영수 · <박미경>", relation: "아들", name: "민준" }];
+  const korean = InvitationCore.renderInvitationBody({ items }, { language: "ko" });
+  assert.match(korean, /<span>김영수 · &lt;박미경&gt;의 아들<\/span> <strong>민준<\/strong>/);
+
+  const english = InvitationCore.renderInvitationBody(
+    { items: [{ id: "family-1", type: "family", parents: "Peter & Joan", relation: "Son", name: "Henry" }] },
+    { language: "en" }
+  );
+  assert.match(english, /<span>Son of Peter &amp; Joan<\/span> <strong>Henry<\/strong>/);
+
+  const parentsOnly = InvitationCore.renderInvitationBody({ items: [{ type: "family", parents: "김영수", name: "민준" }] }, { language: "ko" });
+  assert.match(parentsOnly, /<span>김영수<\/span> <strong>민준<\/strong>/);
+  assert.equal(normalizeInvitation({ items: [{ type: "family", relation: "아들" }] }).items.length, 0);
+});
+
+test("an account is folded, escaped, and copyable only when it has a number", () => {
+  const account = { id: "account-1", type: "account", label: "신랑측", bank: "가나<은행>", number: "000-0000", holder: "김민준" };
+  const html = buildStandaloneHtml({ items: [account] }, { language: "ko" });
+  assert.match(html, /<details class="invite-account">/);
+  assert.match(html, /data-copy-account="가나&lt;은행&gt; 000-0000"/);
+  assert.match(html, /<script>document\.addEventListener\("click"/);
+
+  const withoutNumber = InvitationCore.renderInvitationBody({ items: [{ ...account, number: "" }] }, { language: "ko" });
+  assert.doesNotMatch(withoutNumber, /data-copy-account/);
+  assert.doesNotMatch(buildStandaloneHtml({ items: [] }), /document\.addEventListener\("click"/);
+});
+
+test("the date, place and host labels follow the invitation's language", () => {
+  assert.match(InvitationCore.renderInvitationBody({}, { language: "ko" }), /<span>일시<\/span>[\s\S]*<span>장소<\/span>[\s\S]*<span>초대하는 사람<\/span>/);
+  assert.match(InvitationCore.renderInvitationBody({}, { language: "en" }), /<span>Date<\/span>[\s\S]*<span>Place<\/span>[\s\S]*<span>Host<\/span>/);
+});

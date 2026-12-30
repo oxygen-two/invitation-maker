@@ -96,7 +96,8 @@
     profile: ["name", "description"],
     course: ["place", "note"],
     notice: ["body"],
-    link: ["value"]
+    link: ["value"],
+    family: ["parents", "name"]
   };
   // A datetime-local input drops the seconds the catalog writes.
   const sampleText = (source, key) => {

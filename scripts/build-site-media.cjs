@@ -109,7 +109,7 @@ const startClean = (context) => context.addInitScript(([key, answer]) => {
 }, [CONSENT_KEY, "denied"]);
 
 const newStudioContext = async (browser, viewport, language) => {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: language.locale });
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: language.locale, timezoneId: "Asia/Seoul" });
   await startClean(context);
   return context;
 };
@@ -150,6 +150,13 @@ const acceptInPageConfirm = async (page) => {
   return true;
 };
 
+// A web font that has not arrived yet is photographed as its fallback.
+const settleFonts = async (page) => {
+  await page.waitForTimeout(700);
+  for (const frame of page.frames()) await frame.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(500);
+};
+
 // Applying a design has two different UIs depending on viewport width. Above
 // 900px the gallery renders every design live at card size and one apply
 // button, "#apply-template-button", sits under the grid. At or below 900px the
@@ -175,7 +182,7 @@ const applyDesign = async (page, { id, occasion }, width) => {
   // preview tab until it's switched to below, so wait for the card to be
   // attached to the DOM rather than the default "visible" state.
   await page.frameLocator("#preview").locator(`.invitation-card[data-template="${id}"]`).waitFor({ state: "attached" });
-  await page.waitForTimeout(300); // let fonts inside the frame settle
+  await settleFonts(page);
 };
 
 // One full pass over the studio in one language: six phone cards and the three
@@ -227,12 +234,9 @@ const captureLanguage = async (browser, language) => {
       await phone.locator("#open-download-dialog-button").click();
       const downloadPromise = phone.waitForEvent("download");
       await phone.locator("#download-button").click();
-      // bloom-portrait's default RSVP item carries no phone or email, so the
-      // studio asks the author to double check before exporting. That question
-      // used to be window.confirm, which the dialog handler above answered; it
-      // is an in-page <dialog> now, and nothing else releases the download —
-      // this is exactly where the run hung when main moved it.
-      await acceptInPageConfirm(phone);
+      // An untouched sample is asked about twice before it leaves the studio:
+      // once for the sample wording, once for the missing reply contact.
+      while (await acceptInPageConfirm(phone));
       const download = await downloadPromise;
       const exportedHtml = fs.readFileSync(await download.path(), "utf8");
       const sample = exportedHtml.replace(/<head>/i, '<head>\n<meta name="robots" content="noindex">');
@@ -254,26 +258,12 @@ const captureLanguage = async (browser, language) => {
   await desktop.locator('[data-occasion-id="birthday"]').click();
   await desktop.locator('[data-template-id="bloom-portrait"]').click();
   await desktop.locator('[data-template-id="bloom-portrait"]').waitFor({ state: "visible" });
-  // Step 01 illustrates picking a design AND applying it, so the capture
-  // must wait for the apply row to have caught up with the card that was
-  // just tapped, not just for the card. There is no preview frame to wait
-  // for here: the desktop gallery renders every design live in its own card,
-  // so studio.css hides #preview for the whole gallery stage and the panel
-  // that used to hold it now only hosts the apply prompt. "#template-summary"
-  // is that prompt — it names the selected design, so it is filled in by the
-  // same render that marks the card selected, and unlike the hidden frame it
-  // is actually in the picture.
-  await desktop.locator("#apply-template-button").waitFor({ state: "visible" });
+  // Step 01 illustrates picking a design AND applying it. The preview beside
+  // the grid is pinned, so scrolling to the chosen card keeps the preview and
+  // its apply button in the picture.
   await desktop.waitForFunction(() => document.querySelector("#template-summary")?.textContent.trim().length > 0);
-  // The gallery grid at 1440x900 puts the selected card and the apply
-  // prompt below the fold together — scrolling back to (0,0) would hide
-  // #apply-template-button entirely, and the button is the point of this
-  // step's screenshot (the guide's prose walks the reader through pressing
-  // it). scrollIntoViewIfNeeded() on the button also pushes the top bar
-  // well out of frame, so unlike steps 02/03 this capture does NOT reset
-  // scroll to the top — the studio-bar's "사용법" link is still shown, just
-  // by the step 02/03 captures below and not by this one.
-  await desktop.locator("#apply-template-button").scrollIntoViewIfNeeded();
+  await desktop.locator('[data-template-id="bloom-portrait"]').scrollIntoViewIfNeeded();
+  await settleFonts(desktop);
   await desktop.screenshot({ path: path.join(mediaDir, `guide-step-01-2x${language.suffix}.jpg`), fullPage: false, ...JPEG_OPTIONS });
   await desktop.locator("#apply-template-button").click();
   await desktop.frameLocator("#preview").locator(".invitation-card").waitFor();
@@ -284,7 +274,7 @@ const captureLanguage = async (browser, language) => {
   // waiting for it (rather than a timeout) proves the finish stage's own
   // markup, not just the stage-nav button, has actually rendered.
   await desktop.locator("#save-button").waitFor({ state: "visible" });
-  await desktop.waitForTimeout(300); // let fonts settle
+  await settleFonts(desktop);
   await desktop.evaluate(() => window.scrollTo(0, 0));
   await desktop.screenshot({ path: path.join(mediaDir, `guide-step-03-2x${language.suffix}.jpg`), ...JPEG_OPTIONS });
   await desktopContext.close();

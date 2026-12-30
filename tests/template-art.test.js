@@ -23,7 +23,8 @@ const decorated = [
   "first-chapter",
   "little-star",
   "baby-garden",
-  "home-warm"
+  "home-warm",
+  "single-photo"
 ];
 const sourceFiles = [
   "silver-afterglow.webp",

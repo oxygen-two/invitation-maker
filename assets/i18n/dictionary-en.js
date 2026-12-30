@@ -300,7 +300,31 @@
       linkValue: "Shown as",
       linkUrl: "URL",
       linkUrlPlaceholder: "https://open.kakao.com/… or tel:+1…",
-      linkHint: "Put a phone number in Shown as or URL and the invitation gets Call and Text buttons; a KakaoTalk link gets a KakaoTalk button. If the label says RSVP or reply, the text opens with a reply already drafted."
+      linkHint: "Put a phone number in Shown as or URL and the invitation gets Call and Text buttons; a KakaoTalk link gets a KakaoTalk button. If the label says RSVP or reply, the text opens with a reply already drafted.",
+      addFamily: "+ Parents",
+      addAccount: "+ Bank details",
+      typeFamily: "Parents",
+      typeAccount: "Bank details",
+      fallbackFamily: "Parents {index}",
+      fallbackAccount: "Bank details {index}",
+      summaryFamily: "Add the parents and their child",
+      summaryAccount: "Add an account number",
+      familyParents: "Parents' names",
+      familyParentsPlaceholder: "Daniel & Laura Fletcher",
+      familyRelation: "Relation",
+      familyRelationPlaceholder: "Son, daughter",
+      familyName: "Name",
+      familyNamePlaceholder: "Noah",
+      familyHint: "Shown on one line, like \"Son of Daniel & Laura Fletcher, Noah\". Add one for each side of the family.",
+      accountLabel: "Heading",
+      accountLabelPlaceholder: "For the groom",
+      accountBank: "Bank",
+      accountBankPlaceholder: "Bank name",
+      accountHolder: "Account holder",
+      accountHolderPlaceholder: "Name on the account",
+      accountNumber: "Account number",
+      accountNumberPlaceholder: "Digits and dashes",
+      accountHint: "Guests see it folded, then open it and copy the number. Anyone with the public link can see this account number."
     },
 
     /* Failures that reach a person as a sentence. The modules that raise them
@@ -336,6 +360,14 @@
        HTML at build time, so it is rendered in the author's language and
        travels with the document. */
     invitation: {
+      metaDate: "Date",
+      metaPlace: "Place",
+      metaHost: "Host",
+      familyRelation: "{relation} of {parents}",
+      accountLabel: "Gift details",
+      accountCopy: "Copy",
+      accountCopied: "Account number copied.",
+      accountCopyFailed: "Couldn't copy. Press and hold the number to copy it.",
       noticeEyebrow: "Notice",
       mapRegionLabel: "Map of the venue",
       openMap: "Open in maps",
