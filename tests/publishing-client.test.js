@@ -413,11 +413,15 @@ test("the library list and the dialog list are one list", async () => {
   await library.click("bbb", "revoke-confirm");
   assert.deepEqual(library.statusMessages, [publishCopy("deleting"), publishCopy("deleted")]);
 
-  // The same words, in the same order, from the dialog's own revoke button.
+  // The same words, in the same order, from the dialog's own revoke button —
+  // which asks on the link's card rather than taking it down at once.
   await dialog.clickPublish();
   dialogStatuses.length = 0;
   dialog.click("#revoke-publication-link");
-  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(records.map((entry) => entry.id), ["aaa"], "the result panel's button asks first");
+  await dialog.list.dispatch("click", {
+    target: dialog.list.querySelector('[data-publish-action="revoke-confirm"][data-publication-id="aaa"]')
+  });
 
   assert.deepEqual(dialogStatuses, [publishCopy("deleting"), publishCopy("deleted")]);
   assert.equal(dialog.root.querySelector("#publish-result-link").hidden, true,
@@ -515,10 +519,28 @@ test("the panel points at each link's own expiry instead of repeating the rule",
 test('"2MB max" is replaced by a hint an author can act on', () => {
   const harness = createPublishingMountHarness();
 
-  assert.ok(harness.root.innerHTML.includes(publishCopy("limitHint")));
+  assert.match(require("node:fs").readFileSync(require("node:path").join(__dirname, "../studio.html"), "utf8"), /data-i18n="publish\.limitHint"/);
   assert.match(publishCopy("limitHint"), /압축/);
   assert.doesNotMatch(harness.root.innerHTML, /data-i18n="publish\.limit"/);
   assert.doesNotMatch(harness.root.innerHTML, /2MB/);
+});
+
+test("once a link exists, sending it leads and making another one steps back", async () => {
+  const statuses = [];
+  const harness = createPublishingMountHarness({
+    client: { list: () => [], publish: async () => ({ id: "aaa", url: "/i/aaa", expiresAt: "2027-02-06T15:00:00.000Z" }) },
+    statusMessages: statuses
+  });
+  const button = harness.root.querySelector("#publish-button");
+
+  assert.equal(harness.root.dataset.published, undefined);
+  await harness.clickPublish();
+
+  assert.equal(harness.root.dataset.published, "true");
+  assert.equal(button.textContent, publishCopy("publishAgain"));
+  const date = InvitationPublishing.formatExpiry("2027-02-06T15:00:00.000Z");
+  assert.ok(statuses.at(-1).includes(publishCopy("expiresOn").replace("{date}", date)),
+    "the date says what happens on it");
 });
 
 test("the system share sheet is offered only where the browser has one", () => {
@@ -917,7 +939,7 @@ test("mount renders an independent finish section and forwards validate/getValue
   assert.match(root.innerHTML, /publish-result-link/);
   assert.match(root.innerHTML, /published-list/);
   assert.ok(root.innerHTML.includes(publishCopy("consent")));
-  assert.match(publishCopy("consent"), /누구나 볼 수 있고/);
+  assert.match(publishCopy("consent"), /누구나 볼 수 있어요/);
   // The static copy is bound as well as rendered, so the engine's applyDom
   // pass retranslates the panel on a language change without a remount.
   assert.match(root.innerHTML, /data-i18n="publish\.consent"/);

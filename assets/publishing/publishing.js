@@ -233,6 +233,9 @@
     if (!value) return t("noExpiry");
     return I18n?.formatTimestamp(value) ?? t("expiryUnknown");
   };
+  // A bare date beside a link does not say what happens on it.
+  const describeExpiry = (value) =>
+    value && I18n?.formatTimestamp(value) ? t("expiresOn", { date: formatExpiry(value) }) : formatExpiry(value);
   const { escapeHtml } = (() => {
     if (typeof module !== "undefined" && module.exports) return require("../shared/text.js");
     return root.InvitationText;
@@ -247,31 +250,33 @@
   const copy = (key) => escapeHtml(t(key));
   /* The panel has no heading of its own. It is mounted inside a dialog already
      titled "Share a link", and a second "SHARE / Public link" heading under it
-     only made the author read the same word three times (audit B-9). What the
-     author actually needs before deciding opens the panel instead: who can see
-     the page, how long the link lasts, and what happens to the photos. The
-     expiry rule is the one in docs/publishing.md — it used to be promised
-     AFTER publishing, which is too late to be a decision. */
+     only made the author read the same word three times (audit B-9). Before
+     publishing it says who can see the page and offers the one button; how long
+     the link lasts is stated by the dialog around it. Once there is a link,
+     data-published hides that and leaves sending it as the main action — making
+     another link moves below, for an author who edited after sharing. */
   const renderShell = (rootNode, { canShare } = {}) => {
     rootNode.innerHTML = `
       <p class="publishing-consent" ${bind("consent")}>${copy("consent")}</p>
-      <p class="publishing-limit" ${bind("limitHint")}>${copy("limitHint")}</p>
+      <p id="publish-status" class="publishing-status" role="status" aria-live="polite"></p>
       <div class="publishing-actions">
-        <button id="publish-button" class="primary-button" type="button" autofocus ${bind("publishButton")}>${copy("publishButton")}</button>
-        <a id="publish-result-link" class="publication-link" href="#" target="_blank" rel="noopener noreferrer" hidden ${bind("openLink")}>${copy("openLink")}</a>
-        <button id="copy-publication-link" class="secondary-button" type="button" hidden ${bind("copyLink")}>${copy("copyLink")}</button>
-        ${canShare ? `<button id="share-publication-link" class="secondary-button" type="button" hidden ${bind("share")}>${copy("share")}</button>` : ""}
+        ${canShare ? `<button id="share-publication-link" class="primary-button" type="button" hidden ${bind("share")}>${copy("share")}</button>` : ""}
+        <button id="copy-publication-link" class="${canShare ? "secondary-button" : "primary-button"}" type="button" hidden ${bind("copyLink")}>${copy("copyLink")}</button>
         <button id="copy-publication-message" class="secondary-button" type="button" hidden ${bind("copyMessage")}>${copy("copyMessage")}</button>
+        <a id="publish-result-link" class="publication-link" href="#" target="_blank" rel="noopener noreferrer" hidden ${bind("openLink")}>${copy("openLink")}</a>
         <button id="revoke-publication-link" class="secondary-button" type="button" hidden ${bind("revokeLink")}>${copy("revokeLink")}</button>
       </div>
-      <p id="publish-status" class="publishing-status" role="status" aria-live="polite"></p>
       <div id="publication-qr" class="publishing-qr" hidden>
         <canvas id="publication-qr-canvas" class="publishing-qr-canvas" role="img" data-i18n-attr="aria-label:publish.qrLabel" aria-label="${copy("qrLabel")}"></canvas>
       </div>
-      <div>
-        <h3 class="publication-list-title" ${bind("listTitle")}>${copy("listTitle")}</h3>
-        <div id="published-list" class="publication-list"></div>
+      <div class="publishing-create">
+        <p class="publishing-again" ${bind("againHint")}>${copy("againHint")}</p>
+        <button id="publish-button" class="primary-button" type="button" autofocus ${bind("publishButton")}>${copy("publishButton")}</button>
       </div>
+      <details id="published-list-section" class="publishing-list">
+        <summary><h3 class="publication-list-title" ${bind("listTitle")}>${copy("listTitle")}</h3></summary>
+        <div id="published-list" class="publication-list"></div>
+      </details>
     `;
   };
 
@@ -293,7 +298,7 @@
         <article class="publication-card" data-publication-id="${escapeHtml(item.id)}">
           <div>
             <strong>${escapeHtml(item.title)}</strong>
-            <span>${formatExpiry(item.expiresAt)}</span>
+            <span>${escapeHtml(describeExpiry(item.expiresAt))}</span>
           </div>
           <div class="publication-card-actions">
             <a data-publish-action="open" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("cardOpen"))}</a>
@@ -440,7 +445,7 @@
     });
 
     render();
-    return { copyUrl, render, revoke };
+    return { askRevoke: openRevokeConfirm, copyUrl, render };
   };
 
   const mountPublicationList = ({
@@ -492,6 +497,7 @@
     const qrBox = rootNode.querySelector("#publication-qr");
     const qrCanvas = rootNode.querySelector("#publication-qr-canvas");
     const listNode = rootNode.querySelector("#published-list");
+    const listSection = rootNode.querySelector("#published-list-section");
     let latestUrl = "";
     let latestId = "";
     let latestTitle = "";
@@ -508,7 +514,11 @@
       client,
       clipboard,
       location,
-      onRevoked: (revokedId) => { if (revokedId === latestId) hideResult(); },
+      onRevoked: (revokedId) => {
+        if (revokedId === latestId) hideResult();
+        // An empty list is not shown, so it cannot take the focus itself.
+        publishButton.focus?.();
+      },
       setStatus
     });
     const renderList = publicationList.render;
@@ -527,6 +537,15 @@
         if (qrBox) qrBox.hidden = true;
       }
     };
+    /* The key moves with the text, so a language change keeps whichever of the
+       two labels the button is wearing. */
+    const setPublished = (published) => {
+      const key = published ? "publishAgain" : "publishButton";
+      if (published) rootNode.dataset.published = "true";
+      else delete rootNode.dataset.published;
+      if (publishButton.dataset) publishButton.dataset.i18n = `publish.${key}`;
+      publishButton.textContent = t(key);
+    };
     const showResult = (result) => {
       latestUrl = result.url;
       latestId = result.id;
@@ -537,6 +556,7 @@
       if (messageButton) messageButton.hidden = false;
       if (revokeButton) revokeButton.hidden = false;
       renderQr(linkUrl(result.url));
+      setPublished(true);
     };
     const hideResult = () => {
       link.hidden = true;
@@ -549,6 +569,7 @@
       latestId = "";
       latestTitle = "";
       latestDate = "";
+      setPublished(false);
     };
     const shareLink = async () => {
       if (!latestUrl || typeof share !== "function") return;
@@ -602,8 +623,9 @@
         latestTitle = getTitle(value);
         latestDate = String(value?.dateLabel || "").trim();
         showResult(result);
-        setStatus(`${t(recovering ? "recovered" : "published")} ${formatExpiry(result.expiresAt)}.`);
+        setStatus(`${t(recovering ? "recovered" : "published")} ${describeExpiry(result.expiresAt)}.`);
         renderList();
+        (shareButton || copyButton).focus?.();
       } catch (error) {
         const status = statusCodeFromError(error);
         reportFault("publish", error, { kind: status ? "network" : "handled", status });
@@ -619,7 +641,10 @@
     shareButton?.addEventListener("click", () => { shareLink(); });
     messageButton?.addEventListener("click", () => { copyMessage(); });
     revokeButton?.addEventListener("click", () => {
-      if (latestId) publicationList.revoke(latestId);
+      if (!latestId) return;
+      // The question is asked on the link's own card, so the list has to be open.
+      if (listSection) listSection.open = true;
+      publicationList.askRevoke(latestId);
     });
     syncBusy();
     return { renderList };

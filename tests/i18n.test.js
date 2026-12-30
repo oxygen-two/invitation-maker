@@ -84,8 +84,7 @@ test("English copy carries no leftover Korean, and Korean copy is actually Korea
   // Guard the other direction too: a key accidentally copied from en into ko
   // would otherwise show an English sentence to a Korean reader.
   const englishOnlyInKorean = new Set([
-    "meta.title", "meta.ogLocale", "maker.eyebrow", "preview.eyebrow",
-    "library.eyebrow", "content.linkUrl", "finish.replyContactPattern",
+    "meta.title", "meta.ogLocale", "content.linkUrl", "finish.replyContactPattern",
     // The shared.html error eyebrows are decorative small-caps set in English
     // on Korean invitations too, matching the generated error pages. Same
     // reasoning as the INVITATION / DATE / PLACE words in the template art.

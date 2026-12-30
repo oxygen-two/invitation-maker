@@ -2170,7 +2170,7 @@ test("phone top bar keeps logo, status, guide and language on one row", () => {
   const css = read("assets/studio/studio.css");
   // U4 (2026-09-18 review): the desktop column stack cost ~165px at 390px.
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.studio-bar-meta\s*\{[^}]*flex-direction:\s*row/);
-  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.studio-bar a span\s*\{[^}]*display:\s*none/);
+  assert.match(css, /\.studio-bar a span\s*\{[^}]*display:\s*none/);
   // Wrap, not overflow, on the narrowest phones.
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.studio-bar\s*\{[^}]*flex-wrap:\s*wrap/);
 });
@@ -4778,9 +4778,10 @@ test("the sample sheet is a bottom sheet with a safe-area floor and no motion wh
   assert.match(css, /\.studio-sheet-actions\s*\{[^}]*env\(safe-area-inset-bottom\)/s);
   assert.match(css, /\.studio-sheet-actions button\s*\{[^}]*min-height:\s*44px/s);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[^}]*\{[^}]*\.studio-sheet[^}]*animation: none/s);
-  // The gallery stage keeps the preview panel only to host the apply prompt:
-  // the frame itself is hidden there, and the sheet is the full-size view.
-  assert.match(css, /body\[data-studio-stage="gallery"\] #preview \{ display: none; \}/);
+  // A desktop has room for the design at full size beside the cards; a phone
+  // hides that panel and the sheet is the full-size view.
+  assert.doesNotMatch(css, /body\[data-studio-stage="gallery"\] #preview\b[^{]*\{ display: none/);
+  assert.match(css, /body\[data-studio-stage="gallery"\]\[data-mobile-view="editor"\] \.preview-panel \{ display: none; \}/);
 });
 
 test("the phone preview frame is as wide as the phone", () => {

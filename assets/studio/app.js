@@ -283,7 +283,10 @@ const setStudioStage = (stage, { moveFocus = true, fromHistory = false } = {}) =
   if (moveFocus) heading?.focus?.({ preventScroll: true });
   const stageStatus = document.querySelector('#studio-stage-status');
   if (stageStatus) stageStatus.textContent = t('status.stageChanged', { stage: stageHeadingText(stage) });
-  if (stage === 'gallery') requestAnimationFrame(syncTemplateThumbnailScales);
+  if (stage === 'gallery') {
+    renderGalleryPreview();
+    requestAnimationFrame(syncTemplateThumbnailScales);
+  }
   if (stage === 'library') {
     renderLibraryPublications();
     requestAnimationFrame(fillSavedThumbnails);
@@ -1918,11 +1921,10 @@ const applyPreviewPalette = (invitation) => {
   target.setAttribute("style", InvitationCore.getInvitationStyle(invitation));
 };
 
-/* `reveal` is what the desktop gallery has always done: swap to the preview
-   and put the cursor on the apply button. On a phone the sample now opens in
-   #sample-sheet instead (B-3), and yanking the page to the preview tab behind
-   the sheet would leave the author somewhere they never asked to be — so the
-   panel is still kept in sync, quietly, and the sheet does the revealing. */
+/* `reveal` swaps to the preview tab and puts the cursor on the apply button. It
+   is only for a phone that cannot open #sample-sheet (B-3): with the sheet, or
+   on a desktop where the preview sits beside the cards, moving the page would
+   leave the author somewhere they never asked to be. */
 const renderSamplePreview = ({ reveal = true } = {}) => {
   const preset = TemplateCatalog.getPreset(state.catalog, state.pendingTemplateId);
   const sample = PresetApplication.prepare({ current: getFormData(), preset }).next;
@@ -1953,8 +1955,8 @@ const renderSamplePreview = ({ reveal = true } = {}) => {
    changed is that the sheet no longer drops a section the design asked for.
    Everything else is the sample the preview panel shows.
 
-   Nothing opens above 900px: the desktop gallery already renders every design
-   live and full width, so there is nothing a sheet would add. */
+   Nothing opens above 900px: the desktop gallery shows the selected design at
+   full size beside the cards, so there is nothing a sheet would add. */
 const sampleSheet = document.querySelector('#sample-sheet');
 const sampleSheetFrame = document.querySelector('#sample-sheet-frame');
 const sampleSheetTitle = document.querySelector('#sample-sheet-title');
@@ -2175,6 +2177,18 @@ const undoTemplateApplication = () => {
   renderTemplates();
   renderPreview();
   focusPresetCard(restored.templateId);
+};
+
+/* Beside the desktop gallery's cards sits the selected design at full size: the
+   sample while it is only being considered, the author's own draft once the
+   design is theirs. */
+const showsPendingSample = () => document.body.dataset.studioStage === "gallery"
+  && Boolean(state.pendingTemplateId)
+  && (!personalDraft || state.pendingTemplateId !== state.activeTemplate);
+
+const renderGalleryPreview = () => {
+  if (showsPendingSample()) renderSamplePreview({ reveal: false });
+  else if (state.pendingTemplateId) renderPreview();
 };
 
 const renderPreview = () => {
@@ -3215,6 +3229,7 @@ const openRequestedGallery = () => {
     state.pendingTemplateId = "";
   }
   renderTemplates();
+  renderGalleryPreview();
   return true;
 };
 
@@ -3551,6 +3566,7 @@ dom.occasions.addEventListener("click", (event) => {
   state.activeOccasion = button.dataset.occasionId;
   state.pendingTemplateId = presets[0].id;
   renderTemplates();
+  renderGalleryPreview();
 });
 
 // The phone-only fade at the row's trailing edge (studio.css) lives on a
@@ -3570,6 +3586,10 @@ dom.templates.addEventListener("click", (event) => {
   if (!setPendingTemplate(button.dataset.templateId)) return;
   renderTemplates();
   focusPresetCard(state.pendingTemplateId);
+  if (!phoneViewport?.matches) {
+    renderGalleryPreview();
+    return;
+  }
   const opened = openSampleSheet(state.pendingTemplateId);
   renderSamplePreview({ reveal: !opened });
 });
@@ -3639,10 +3659,16 @@ bindDialog(dom.downloadDialog, dom.openDownloadDialog);
    absorb: expiry is extended to a week after the event date, so a past date
    gets no extension at all. Said, not enforced — the author may mean it. */
 dom.openShareDialog?.addEventListener("click", () => {
-  const warning = dom.shareDialog?.querySelector?.("#share-dialog-past-date");
-  if (!warning) return;
   const dateTime = dom.form?.elements?.dateTime?.value || "";
-  warning.hidden = !globalThis.PresetApplication?.isPastDateTime?.(dateTime);
+  const isPast = Boolean(globalThis.PresetApplication?.isPastDateTime?.(dateTime));
+  const warning = dom.shareDialog?.querySelector?.("#share-dialog-past-date");
+  if (warning) warning.hidden = !isPast;
+  const lasts = dom.shareDialog?.querySelector?.("#share-dialog-lasts");
+  if (lasts) {
+    const key = dateTime && !isPast ? "finish.shareLastsDated" : "finish.shareLastsUndated";
+    lasts.dataset.i18n = key;
+    lasts.textContent = t(key);
+  }
 });
 bindDialog(dom.shareDialog, dom.openShareDialog);
 
@@ -3778,6 +3804,7 @@ const handleLanguageChange = async () => {
     await mountPreviewFrame();
     renderTemplates();
     renderPreview();
+    if (showsPendingSample()) renderGalleryPreview();
   }
 
   renderSaved();

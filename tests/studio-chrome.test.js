@@ -41,7 +41,7 @@ test("the document background is the studio paper, not an invitation palette", (
 });
 
 test("editor components that used to inherit invitation colours are pinned to chrome tokens", () => {
-  for (const selector of [".add-item-button", ".range-heading", ".panel-title .eyebrow", ".library-panel .eyebrow", ".upload-box label", ".hero-image-empty", ".hero-image-select-button"]) {
+  for (const selector of [".add-item-button", ".range-heading", ".upload-box label", ".hero-image-empty", ".hero-image-select-button"]) {
     assert.ok(studio.includes(selector), `${selector} has no chrome rule`);
   }
 });

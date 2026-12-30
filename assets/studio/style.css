@@ -493,7 +493,7 @@ textarea {
 
 .occasion-group-label {
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -515,7 +515,7 @@ textarea {
   border-radius: 8px;
   background: var(--white);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
   transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
@@ -604,14 +604,14 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   overflow-wrap: anywhere;
   color: var(--wine-900);
   font-family: "Gowun Batang", serif;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 
 .template-card-copy p {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -623,7 +623,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   border: 1px solid rgba(217, 172, 84, .42);
   border-radius: 6px;
   background: rgba(246, 221, 166, .32);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -679,7 +679,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   min-width: 0;
   margin: 0;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -691,7 +691,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   border-radius: 8px;
   background: var(--wine-800);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -747,7 +747,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
 .editor-group > summary small {
   color: var(--ink-soft);
   font-family: "Noto Sans KR", sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -929,7 +929,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   place-items: center;
   padding: 24px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-align: center;
 }
@@ -988,7 +988,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   min-height: 20px;
   margin: 0;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -1028,7 +1028,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   padding: 0;
   margin-bottom: 6px;
   color: var(--wine-700);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -1119,7 +1119,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
 
 .content-editor-header > span {
   color: var(--wine-700);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -1186,7 +1186,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--cream-100);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -1243,7 +1243,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   display: block;
   overflow: hidden;
   color: var(--wine-800);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1252,7 +1252,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
 .editor-form .content-item-heading > span:last-child {
   overflow: hidden;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1327,7 +1327,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
 
 .link-editor-hint {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -1338,12 +1338,12 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   border: 1px dashed var(--line);
   border-radius: 8px;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .editor-form span {
   color: var(--wine-700);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -1372,7 +1372,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
 
 .editor-form small {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .action-row {
@@ -1390,7 +1390,7 @@ input, textarea, select { scroll-margin-block:120px 160px; }
   min-height: 20px;
   margin: -10px 22px 18px;
   color: var(--wine-700);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .add-item-button:disabled {
@@ -1876,7 +1876,7 @@ a:focus-visible {
 
 .upload-box label {
   color: var(--wine-700);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -1893,7 +1893,7 @@ a:focus-visible {
   min-height: 18px;
   margin: 0;
   color: var(--wine-700);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .saved-list {
@@ -1961,7 +1961,7 @@ a:focus-visible {
 .library-published-body {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 @media (max-width: 560px) {
@@ -1985,7 +1985,7 @@ a:focus-visible {
 .empty-state,
 .error-panel p {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .saved-source {
@@ -1997,7 +1997,7 @@ a:focus-visible {
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--cream-100);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -2011,7 +2011,7 @@ a:focus-visible {
 .saved-actions button {
   min-height: 44px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .error-panel code {
@@ -2051,7 +2051,7 @@ a:focus-visible {
     border-radius: 6px;
     background: transparent;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
   }
 
