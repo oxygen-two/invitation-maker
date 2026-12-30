@@ -76,15 +76,12 @@
     },
 
     maker: {
-      eyebrow: "Make it personal",
       headingGallery: "어떤 날을 초대할까요?",
-      headingEdit: "나만의 초대장을 완성하세요",
-      intro: "마음에 드는 디자인에 나만의 이야기를 담아보세요."
+      headingEdit: "나만의 초대장을 완성하세요"
     },
 
     gallery: {
       pickerLabel: "초대장 템플릿 선택",
-      occasionQuestion: "어떤 날인가요?",
       occasionListLabel: "행사 유형",
       groupCelebrate: "축하",
       groupMilestone: "인생의 순간",
@@ -387,15 +384,13 @@
     },
 
     preview: {
-      eyebrow: "Preview",
       heading: "미리보기",
       frameTitle: "초대장 미리보기"
     },
 
     finish: {
       compareLink: "세 가지 방식의 차이 보기",
-      persistenceLead: "보관함은 이 브라우저에만 저장돼요.",
-      persistenceBody: "브라우저 데이터를 지우거나 시크릿(프라이빗) 모드를 쓰면 보관함의 초안이 함께 사라져요. 오래 보관하고 싶다면 아래에서 파일로 저장하거나 링크를 만들어 두세요.",
+      persistence: "보관함은 이 브라우저에만 저장돼요. 오래 두려면 파일이나 링크로도 남겨 두세요.",
       saveTitle: "보관함에 저장",
       saveDesc: "이 브라우저의 보관함에 넣어 두고 이어서 고쳐요.",
       downloadTitle: "파일로 저장",
@@ -407,6 +402,9 @@
       downloadDialogStrong: "이 파일이 끝까지 남는 사본",
       downloadDialogTail: "이에요 — 브라우저 보관함과 달리 기기를 바꾸거나 저장 공간을 지워도 파일만 있으면 언제든 다시 열 수 있어요.",
       downloadButton: "HTML 다운로드",
+      shareLastsDated: "행사가 끝나고 일주일 뒤까지 열려요.",
+      shareLastsUndated: "마지막으로 열린 뒤 7일, 길어도 30일까지 열려요.",
+      shareDialogMore: "공개 기간과 링크 내리기 자세히 보기",
       shareDialogLead: "공개 링크는 서버에 보관되어 이 브라우저를 지워도 계속 열려요. 다만",
       shareDialogStrong: "링크를 내릴 수 있는 권한은 이 브라우저에만 저장",
       shareDialogTail: "되니, 나중에 링크를 내리려면 지금 이 브라우저로 다시 들어와야 해요.",
@@ -429,12 +427,14 @@
        studio's language like every other control here. Nothing in this section
        reaches a guest. */
     publish: {
-      consent: "공개 링크를 만들면 주소를 아는 사람은 누구나 볼 수 있고, 만료일은 아래 목록에서 확인할 수 있어요.",
+      consent: "주소를 아는 사람은 누구나 볼 수 있어요.",
       limitHint: "사진은 자동으로 압축해서 페이지를 가볍게 유지해요.",
       publishButton: "공개 링크 만들기",
+      publishAgain: "새 링크 만들기",
+      againHint: "내용을 고쳤다면 새 링크를 만들어 주세요. 이미 보낸 링크의 내용은 바뀌지 않아요.",
       openLink: "링크 열기",
       copyLink: "링크 복사",
-      share: "공유 시트 열기",
+      share: "초대장 보내기",
       copyMessage: "초대 메시지 복사",
       qrLabel: "공개 링크 QR 코드",
       revokeLink: "링크 내리기",
@@ -448,6 +448,7 @@
       confirmRevokeAccept: "링크 내리기",
       defaultTitle: "공개 초대장",
 
+      expiresOn: "{date}까지 열려요",
       noExpiry: "자동 만료 없음",
       expiryUnknown: "만료일 확인 필요",
 
@@ -483,7 +484,6 @@
     },
 
     library: {
-      eyebrow: "Library",
       heading: "보관함",
       emptyTitle: "보관함이 아직 비어 있어요",
       emptyBody: "여기서 완성한 초대장이나 다운로드한 HTML 파일을 끌어다 놓으면 보관함에 모여요.",

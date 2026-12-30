@@ -74,15 +74,12 @@
     },
 
     maker: {
-      eyebrow: "Make it personal",
       headingGallery: "What are you celebrating?",
-      headingEdit: "Make the invitation yours",
-      intro: "Pick a design you love and fill it with your own story."
+      headingEdit: "Make the invitation yours"
     },
 
     gallery: {
       pickerLabel: "Choose an invitation template",
-      occasionQuestion: "What is the occasion?",
       occasionListLabel: "Occasion",
       groupCelebrate: "Celebrate",
       groupMilestone: "Milestones",
@@ -377,18 +374,13 @@
     },
 
     preview: {
-      /* Korean pairs the English eyebrow "Preview" with a Korean heading. In
-         English that pairing becomes the same word twice, so the eyebrow
-         carries a different sense of the section instead. */
-      eyebrow: "Live",
       heading: "Preview",
       frameTitle: "Invitation preview"
     },
 
     finish: {
       compareLink: "See how the three differ",
-      persistenceLead: "The library lives in this browser only.",
-      persistenceBody: "Clearing your browser data or using private mode removes the drafts in your library along with it. To keep one for the long term, save it as a file or make a link below.",
+      persistence: "The library lives in this browser only. To keep an invitation for the long term, save a file or make a link too.",
       saveTitle: "Save to library",
       saveDesc: "Keep it in this browser's library and come back to it.",
       downloadTitle: "Save as a file",
@@ -400,6 +392,9 @@
       downloadDialogStrong: "This file is the copy that lasts",
       downloadDialogTail: " — unlike the browser library, it survives changing devices or clearing storage. Keep the file and you can always open it again.",
       downloadButton: "Download HTML",
+      shareLastsDated: "It stays open until a week after your event.",
+      shareLastsUndated: "It stays open 7 days after it was last opened, and 30 days at the most.",
+      shareDialogMore: "More about how long links last and taking them down",
       shareDialogLead: "A public link is kept on the server, so it keeps working even if you clear this browser. But",
       shareDialogStrong: "only this browser can revoke the link",
       shareDialogTail: ", so come back here on this browser when you want to take it down.",
@@ -417,12 +412,14 @@
     /* The publish panel. The studio talking to the author, so it follows the
        studio's language. Nothing in this section reaches a guest. */
     publish: {
-      consent: "A public link lets anyone who has the address open it, and its expiry date appears in the list below.",
+      consent: "Anyone who has the address can open it.",
       limitHint: "Photos are compressed so the page stays small.",
       publishButton: "Create a public link",
+      publishAgain: "Create a new link",
+      againHint: "Changed something? Create a new link. A link you already sent keeps its original content.",
       openLink: "Open link",
       copyLink: "Copy link",
-      share: "Share…",
+      share: "Send invitation",
       copyMessage: "Copy invitation message",
       qrLabel: "QR code for the public link",
       revokeLink: "Revoke",
@@ -436,6 +433,7 @@
       confirmRevokeAccept: "Take it down",
       defaultTitle: "Shared invitation",
 
+      expiresOn: "Open until {date}",
       noExpiry: "No automatic expiry",
       expiryUnknown: "Expiry needs checking",
 
@@ -471,7 +469,6 @@
     },
 
     library: {
-      eyebrow: "Saved",
       heading: "My invitations",
       emptyTitle: "No invitations yet",
       emptyBody: "Finish a design here, or drop in an HTML file you downloaded, and it will show up in this list.",

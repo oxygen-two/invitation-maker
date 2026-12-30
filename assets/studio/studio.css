@@ -23,6 +23,7 @@
   --studio-control-line: #cfc3c7;    /* borders of things you can touch */
   --studio-focus: #8a3552;           /* focus-visible ring */
   --studio-focus-ring: rgba(138, 53, 82, .28);
+  --studio-qr-ground: #ffffff;       /* a camera needs a light quiet zone in either scheme */
   --studio-warn-bg: #fbf6ea;         /* "this only lives in this browser" */
   --studio-warn-line: #e7dcc0;
   --studio-warn-ink: #5b4c26;
@@ -48,6 +49,44 @@
   --studio-tint-sand: #f7efdf;
   --studio-tint-sand-ink: #6b5216;
 }
+/* The same roles on the site's dark ground (assets/site/site.css). The accent
+   is light here, so anything set on it takes --studio-accent-ink, never the
+   surface colour. The -rgb triples that feed scrims and shadows stay dark. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --studio-paper: #161214;
+    --studio-surface: #1f191b;
+    --studio-surface-alt: #282023;
+    --studio-surface-sunken: #110d0f;
+    --studio-ink: #f3eced;
+    --studio-ink-muted: #b9aeb1;
+    --studio-ink-soft: #a99da1;
+    --studio-accent: #f0a9bd;
+    --studio-accent-deep: #f7ccd8;
+    --studio-accent-ink: #2a0614;
+    --studio-line: #2e2729;
+    --studio-line-strong: #3b3235;
+    --studio-control-line: #5a4d52;
+    --studio-focus: #f0a9bd;
+    --studio-focus-ring: #f0a9bd4d;
+    --studio-warn-bg: #2a2418;
+    --studio-warn-line: #4a3f26;
+    --studio-warn-ink: #e8d9ae;
+    --studio-danger: #f28b97;
+    --studio-ink-rgb: 0, 0, 0;
+    --studio-accent-deep-rgb: 0, 0, 0;
+    --studio-surface-rgb: 31, 25, 27;
+    --studio-tint-rose: #3a2029;
+    --studio-tint-rose-ink: #f5b8ca;
+    --studio-tint-sky: #1d2a38;
+    --studio-tint-sky-ink: #a9cdf0;
+    --studio-tint-sage: #1f2e25;
+    --studio-tint-sage-ink: #a9d3b7;
+    --studio-tint-sand: #33291a;
+    --studio-tint-sand-ink: #e6cd95;
+  }
+}
 
 /* B-1. The invitation palette painted the document itself: <html> takes
    `var(--page-bg-b)` from style.css, and <html> is what backs the viewport, so
@@ -62,24 +101,20 @@ html { background: var(--studio-paper); }
    !important, and carrying one only hid that. */
 body { background: var(--studio-paper); color: var(--studio-ink); font-family: 'Noto Sans KR', sans-serif; padding: 0 0 40px; }
 body::before, body::after { display: none; }
-.studio-bar { max-width: 1320px; margin: auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.studio-bar a { color: var(--studio-accent-deep); font-size: 22px; font-weight: 700; text-decoration: none; letter-spacing: -.8px; }
-.studio-bar a span { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; margin-top: 4px; }
-#draft-status { font-size: 12px; color: var(--studio-ink-muted); max-width: 230px; }
-/* Language lives in the top bar, stacked over the draft status, so it never
-   sits in the same row as .studio-steps — the three stages stay the only
-   thing reading as primary navigation. Stacking also keeps the bar's right
-   column as narrow as its widest child, which is what stops the 320px
-   viewport from overflowing once "Invitation Studio" and a status line are
-   already competing for the row. */
-.studio-bar-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; }
+.studio-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 8px 32px; border-bottom: 1px solid var(--studio-line); background: var(--studio-surface); }
+.studio-bar { display: contents; }
+.studio-bar > a { justify-self: start; }
+.studio-bar a { color: var(--studio-accent-deep); font-size: 20px; font-weight: 700; text-decoration: none; letter-spacing: -.6px; white-space: nowrap; }
+.studio-bar a span { display: none; }
+#draft-status { margin: 0; font-size: 12px; line-height: 1.4; color: var(--studio-ink-muted); max-width: 170px; text-align: right; word-break: keep-all; }
+.studio-bar-meta { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; }
 .studio-language { display: flex; align-items: center; gap: 6px; }
 .studio-language::before { content: "🌐"; font-size: 13px; line-height: 1; }
 .studio-language label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
 #language-select { min-height: 44px; padding: 4px 8px; border: 1px solid var(--studio-control-line); border-radius: 999px; background: var(--studio-surface); color: var(--studio-ink-muted); font: inherit; font-size: 12px; cursor: pointer; }
-.studio-steps { display: flex; justify-content: center; gap: 8px; padding: 12px 20px; border-block: 1px solid var(--studio-line); background: var(--studio-surface); }
-.studio-steps button { border: 0; border-radius: 999px; min-height: 44px; padding: 10px 24px; background: transparent; color: var(--studio-ink-muted); font: inherit; font-size: 13px; cursor: pointer; }
-.studio-steps button[aria-pressed="true"] { color: var(--studio-surface); background: var(--studio-accent); }
+.studio-steps { grid-column: 2; grid-row: 1; display: flex; justify-content: center; gap: 4px; }
+.studio-steps button { border: 0; border-radius: 999px; min-height: 44px; padding: 10px 18px; background: transparent; color: var(--studio-ink-muted); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.studio-steps button[aria-pressed="true"] { color: var(--studio-accent-ink); background: var(--studio-accent); }
 /* Getting past the chrome, and knowing where you are ----------------------
    The studio parks two rows of navigation — .studio-steps and, on a phone,
    .mobile-view-tabs — between the top of the document and the work, and was
@@ -90,22 +125,18 @@ body::before, body::after { display: none; }
 .skip:focus { top: 10px; }
 
 /* The stage banner is the one heading no stage rule can hide, and it sits
-   outside .app-shell so the grid inside is exactly what it always was. It is
-   deliberately quiet — 01 and 02 still lead with the display line inside
-   .maker-header, which is now the h2 beneath this — but it is real text in
-   the real reading order, and on 03 and the library it is the only thing on
-   the page that says which stage you are looking at.
-   The status line beside it is heard, not seen: what it says is what the
-   heading above it already shows, so showing it twice would only be noise. */
+   outside .app-shell so the grid inside is exactly what it always was. Only 03
+   shows it: every other stage opens with a heading of its own, and the pressed
+   step already names the stage, so there it stays for the reading order alone. */
 .studio-stage-banner { width: min(1256px, calc(100% - 64px)); margin: 28px auto 0; }
-body[data-studio-stage="library"] .studio-stage-banner { max-width: 820px; }
-.studio-stage-heading { margin: 0; color: var(--studio-ink-soft); font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+body:not([data-studio-stage="finish"]) .studio-stage-banner { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.studio-stage-heading { margin: 0; color: var(--studio-ink); font-family: inherit; font-size: 20px; font-weight: 700; }
 .studio-stage-heading:focus-visible { outline: 3px solid var(--studio-focus); outline-offset: 6px; }
 /* Never display:none — a live region has to be in the accessibility tree
    before the text changes or the change is never announced. */
 .studio-stage-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
 .studio-stage-banner + .app-shell { margin-top: 14px; }
-.app-shell { width: min(1256px, calc(100% - 64px)); margin: 32px auto; gap: 32px; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); }
+.app-shell { width: min(1256px, calc(100% - 64px)); margin: 28px auto; gap: 32px; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); }
 /* The preview column only ever shows a phone-width invitation (480px), so on a
    desktop it was holding 300px of empty sunken panel beside it while the form
    next to it stayed at 440px and wrapped its own heading. Wider screens give
@@ -118,22 +149,16 @@ body[data-studio-stage="library"] .studio-stage-banner { max-width: 820px; }
   .app-shell { width: min(1360px, calc(100% - 64px)); grid-template-columns: minmax(320px, 620px) minmax(0, 1fr); }
 }
 .maker-panel, .library-panel { background: var(--studio-surface); border: 1px solid var(--studio-line); box-shadow: none; border-radius: 20px; }
-.maker-header { background: none; color: var(--studio-ink); padding: 32px; border-bottom: 1px solid var(--studio-line); }
-.maker-header h2 { font-family: inherit; font-size: clamp(24px, 3vw, 34px); line-height: 1.35; letter-spacing: -1.2px; }
+.maker-header { background: none; color: var(--studio-ink); padding: 24px 28px; border-bottom: 1px solid var(--studio-line); }
+.maker-header h2 { font-family: inherit; font-size: 26px; line-height: 1.35; letter-spacing: -.8px; }
 .maker-header h2 { color: var(--studio-ink); }
-/* The one load-bearing !important in this file. style.css paints the header's
-   closing sentence as `.maker-header p:last-child` — specificity (0,2,1),
-   which outranks this rule's (0,1,1) whatever the load order is, so ordering
-   alone cannot win here the way it does for the two rules around it. */
-.maker-header p, .maker-header .eyebrow { color: var(--studio-ink-soft) !important; }
-.maker-header p { font-family: 'Noto Sans KR', sans-serif; }
 .editor-group-body { background: var(--studio-surface); }
 .mobile-view-tabs button[aria-pressed="true"] { background: var(--studio-accent); }
-.maker-header .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; }
 .preview-panel { top: 24px; background: var(--studio-surface-sunken); border: 0; border-radius: 20px; box-shadow: none; padding: 24px; }
 /* A definite height, not just max-height: flex only hands leftover space to the
    frame when the column itself knows how tall it is, and without it the frame
    collapsed to its min-height and the panel stopped filling the screen. */
+body[data-studio-stage="gallery"] .preview-panel,
 body[data-studio-stage="edit"] .preview-panel,
 body[data-studio-stage="finish"] .preview-panel { height: calc(100vh - 48px); }
 .panel-title { flex: 0 0 auto; color: var(--studio-ink); }
@@ -142,7 +167,7 @@ body[data-studio-stage="finish"] .preview-panel { height: calc(100vh - 48px); }
    absorbs whatever height is left under the panel title and the pending-design
    notice. Nothing here sets a fixed height: a tall invitation scrolls inside
    its own document rather than stretching the column past the viewport. */
-.preview-frame { width: min(480px, 100%); margin-inline: auto; }
+.preview-frame { width: min(480px, 100%); margin-inline: auto; color-scheme: light; }
 .editor-group { border-color: var(--studio-line-strong); background: var(--studio-surface); border-radius: 12px; }
 .editor-group summary { color: var(--studio-accent-deep); }
 .editor-form input, .editor-form textarea, .editor-form select { background: var(--studio-surface); color: var(--studio-ink); border-color: var(--studio-control-line); font-size: 16px; border-radius: 8px; }
@@ -155,8 +180,9 @@ body[data-studio-stage="finish"] .preview-panel { height: calc(100vh - 48px); }
    invitation palette (they would otherwise inherit --ink-soft / --line). */
 .occasion-group-label { color: var(--studio-ink-muted); }
 .occasion-group + .occasion-group { border-left-color: var(--studio-line); }
-.occasion-chip.is-active { background: var(--studio-accent); color: var(--studio-surface); border-color: var(--studio-accent); }
+.occasion-chip.is-active { background: var(--studio-accent); color: var(--studio-accent-ink); border-color: var(--studio-accent); }
 .template-card { border-color: var(--studio-line-strong); box-shadow: none; border-radius: 14px; }
+.template-card:hover { border-color: var(--studio-control-line); }
 .template-card.is-active { border-color: var(--studio-accent); box-shadow: 0 0 0 2px var(--studio-accent); }
 .template-card-copy { background: var(--studio-surface); color: var(--studio-accent-deep); }
 .template-list { max-height: none; overflow: visible; gap: 20px; }
@@ -167,41 +193,37 @@ body[data-studio-stage="finish"] .preview-panel { height: calc(100vh - 48px); }
 body[data-studio-stage="edit"] #review-button { display: block; }
 .picker-label, .editor-group summary span, .editor-form label > span, .panel-title h2 { color: var(--studio-accent); }
 .mobile-view-tabs { box-shadow: none; border-color: var(--studio-line); background: var(--studio-surface); }
-.action-row .primary-button, #apply-template-button, .studio-dialog-primary { background: var(--studio-accent); color: var(--studio-surface); border-color: var(--studio-accent); }
+.action-row .primary-button, #apply-template-button, .studio-dialog-primary { background: var(--studio-accent); color: var(--studio-accent-ink); border-color: var(--studio-accent); }
 /* Stage alignment --------------------------------------------------------
-   01 / 02 / 03 all lay out inside the same .app-shell box — width
-   min(1256px, 100% - 64px), centred — so stepping between them never shifts
-   the content column sideways or changes how wide it is. 01 fills that box
-   with one column of design cards; 02 and 03 split it into the same
-   editor + sticky preview pair. */
-body[data-studio-stage="gallery"] .app-shell { grid-template-columns: 1fr; }
-body[data-studio-stage="gallery"] .maker-panel { background: transparent; border: 0; }
-body[data-studio-stage="gallery"] .maker-header { padding: 12px 0 32px; border: 0; }
-body[data-studio-stage="gallery"] .template-picker { padding: 0; }
-body[data-studio-stage="gallery"] .template-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+   01 / 02 / 03 all lay out inside the same .app-shell box, so stepping between
+   them never shifts the content sideways. All three put the work on the left
+   and the invitation, pinned at full size, on the right; 01 gives its cards
+   more of the width. Until a design is picked there is nothing to show at full
+   size, so the cards take the whole row. */
+body[data-studio-stage="gallery"] .app-shell { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); }
+body[data-studio-stage="gallery"] .maker-panel { overflow: visible; background: transparent; border: 0; }
+body[data-studio-stage="gallery"] .maker-header { padding: 0 0 18px; border: 0; }
+body[data-studio-stage="gallery"] .template-picker { padding: 0; border: 0; }
+body[data-studio-stage="gallery"] .occasion-list { flex-wrap: wrap; gap: 12px 14px; }
+body[data-studio-stage="gallery"] .occasion-group { padding: 0; border: 0; }
+body[data-studio-stage="gallery"] .template-list:has(.template-card:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 901px) {
+  body[data-studio-stage="gallery"]:has(.template-card):not(:has(.template-card.is-active)) .app-shell { grid-template-columns: 1fr; }
+  body[data-studio-stage="gallery"]:has(.template-card):not(:has(.template-card.is-active)) .preview-panel { display: none; }
+  body[data-studio-stage="gallery"]:has(.template-card):not(:has(.template-card.is-active)) .template-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 body[data-studio-stage="gallery"] .editor-form,
 body[data-studio-stage="gallery"] .action-row,
 body[data-studio-stage="gallery"] .save-status,
 body[data-studio-stage="gallery"] .library-panel,
 body[data-studio-stage="edit"] .template-picker,
 body[data-studio-stage="edit"] .library-panel { display: none; }
-/* 01 already shows every design as a live card. Repeating the selected one at
-   full size below the grid added roughly a thousand pixels of scroll carrying
-   nothing new, so the preview frame is hidden on this stage — the panel stays
-   only to host the apply prompt, which is the one thing on it the gallery still
-   needs. Below 900px the cards are two-up and small, so tapping one raises the
-   design at full size in the #sample-sheet bottom sheet instead. */
-body[data-studio-stage="gallery"] .preview-panel {
-  grid-column: 1;
-  grid-row: auto;
-  position: relative;
-  display: block;
-  max-height: none;
-  background: transparent;
-  padding: 0;
-}
 body[data-studio-stage="gallery"] .preview-panel .panel-title,
-body[data-studio-stage="gallery"] #preview { display: none; }
+body:not([data-studio-stage="gallery"]) .template-apply-row { display: none; }
+.preview-panel .template-apply-row { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: min(430px, 100%); margin: 0 auto 16px; padding: 0; border: 0; background: none; }
+.preview-panel .template-apply-row p { flex: 1 1 100%; margin: 0; word-break: keep-all; text-wrap: balance; }
+.preview-panel .template-apply-row button { min-height: 48px; border-radius: 999px; }
+.preview-panel .template-apply-row #apply-template-button { flex: 1 1 auto; }
 
 body[data-studio-stage="finish"] .maker-header,
 body[data-studio-stage="finish"] .template-picker,
@@ -240,24 +262,23 @@ body[data-studio-stage="library"] .app-shell { display: block; max-width: 820px;
 .maker-panel .editor-group > summary::after { content: '+'; }
 .maker-panel .editor-group[open] > summary::after { content: '−'; transform: none; }
 .publishing-panel { padding: 24px; border-top: 1px solid var(--studio-line); background: var(--studio-surface); }
-.publishing-limit { display: block; margin-top: 6px; color: var(--studio-ink-soft); font-size: 12px; }
-.publishing-consent, .publishing-status, .publication-empty { margin: 0; color: var(--studio-ink-muted); font-size: 13px; line-height: 1.6; }
-.publishing-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 10px; }
+.publishing-consent, .publishing-status, .publication-empty { margin: 0; color: var(--studio-ink-muted); font-size: 14px; line-height: 1.6; }
+.publishing-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .publication-link, .publication-card-actions a, .publication-card-actions button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 8px 12px; border: 1px solid var(--studio-control-line); border-radius: 8px; background: var(--studio-surface); color: var(--studio-accent); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
 /* An element carrying both a `hidden` attribute and a class-driven `display`
    loses to the class unless `[hidden]` is scoped back in — keep publish
    result controls (link/copy/revoke) actually hidden until there's a link. */
 .publishing-actions > [hidden] { display: none; }
-.publication-list-title { margin: 22px 0 10px; color: var(--studio-accent); font-size: 14px; }
+.publication-list-title { display: inline; margin: 0; font-size: 14px; font-weight: 600; }
 .publication-list { display: grid; gap: 10px; }
 .publication-card { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--studio-line); border-radius: 8px; background: var(--studio-surface-alt); }
 .publication-card strong, .publication-card span { display: block; overflow-wrap: anywhere; }
 .publication-card strong { color: var(--studio-accent-deep); font-size: 14px; }
-.publication-card span { color: var(--studio-ink-soft); font-size: 12px; }
+.publication-card span { color: var(--studio-ink-soft); font-size: 13px; }
 .publication-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Empty it has no line box and so no height, which is what lets it stay in
    the document — and in the accessibility tree — between messages. */
-.publication-status { margin: 0; color: var(--studio-ink-muted); font-size: 13px; line-height: 1.6; }
+.publication-status { margin: 0; color: var(--studio-ink-muted); font-size: 14px; line-height: 1.6; }
 .publication-status:not(:empty) { margin-top: 10px; }
 /* Taking a link down is the one irreversible thing the library does, and the
    address is already in other people's hands. The question is asked inside
@@ -265,84 +286,45 @@ body[data-studio-stage="library"] .app-shell { display: block; max-width: 820px;
    never covers the thing being decided. */
 .publication-confirm { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--studio-warn-line); border-radius: 8px; background: var(--studio-warn-bg); }
 .publication-confirm[hidden] { display: none; }
-.publication-confirm-text { margin: 0; color: var(--studio-warn-ink); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.publication-confirm-text { margin: 0; color: var(--studio-warn-ink); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .publication-confirm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.publication-confirm-actions button { min-height: 44px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.publication-confirm-actions button { min-height: 44px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .publication-confirm-keep { color: var(--studio-accent); border: 1px solid var(--studio-control-line); background: var(--studio-surface); }
 .publication-confirm-revoke { color: var(--studio-accent-ink); border: 1px solid var(--studio-danger); background: var(--studio-danger); }
 /* The publishing panel now also lives inside a studio-dialog; keep its
    buttons on the chrome palette instead of the selected template's colors. */
-.publishing-panel .primary-button { background: var(--studio-accent); color: var(--studio-surface); border-color: var(--studio-accent); }
+.publishing-panel .primary-button { background: var(--studio-accent); color: var(--studio-accent-ink); border-color: var(--studio-accent); }
 .publishing-panel .secondary-button { color: var(--studio-accent); border-color: var(--studio-control-line); }
 
 /* Finish-stage export & share -------------------------------------------
-   The three things you can DO with a finished invitation — save to the
-   library, save to a file, share a link — read as one decision, so they
-   sit together as three peer cards at the top of the stage. 보관함에 저장
-   (#save-button) has no extra caveat to disclose, so it acts immediately
-   on click like the other two used to only after opening a dialog; 파일로
-   저장 / 링크로 공유 keep opening their dialogs because each has a real
-   consequence worth a sentence of explanation (a permanent file vs. a
-   revoke right that only exists in this browser) before the click that
-   commits to it.
-   #save-button physically still lives inside .action-row (shared with the
-   sticky mobile action bar in the edit stage) and the dialog openers still
-   live inside .finish-choice-row — both wrappers are dissolved with
-   `display: contents` here so their buttons become direct flex children of
-   .maker-panel and can share one row via `order`, with no DOM move and so
-   no effect on any other stage. */
-body[data-studio-stage="finish"] .maker-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 10px;
-  padding: 22px;
-}
+   Sending the invitation is what the author came to do, so sharing a link is
+   the one filled choice; a file and the library sit under it as two quieter
+   cards. .action-row and .finish-actions are dissolved with `display: contents`
+   so #save-status can sit between the choices and the note. */
+body[data-studio-stage="finish"] .maker-panel { display: grid; align-content: start; gap: 14px; padding: 22px; }
 body[data-studio-stage="finish"] .action-row,
-body[data-studio-stage="finish"] .finish-actions,
-body[data-studio-stage="finish"] .finish-choice-row {
-  display: contents;
+body[data-studio-stage="finish"] .finish-actions { display: contents; }
+.finish-choice-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.finish-choice-row > [hidden] { display: none; }
+body[data-studio-stage="finish"] #save-status { order: 1; margin: 0; padding: 0; }
+body[data-studio-stage="finish"] #save-status:empty { display: none; }
+.finish-persistence-note { order: 2; margin: 0; color: var(--studio-ink-muted); font-size: 14px; line-height: 1.6; }
+.finish-persistence-note a { display: inline-block; color: var(--studio-accent); font-weight: 600; }
+.finish-choice-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; border: 1px solid var(--studio-line-strong); border-radius: 14px; background: var(--studio-surface); text-align: left; font: inherit; cursor: pointer; }
+.finish-choice-card:hover:not(:disabled) { border-color: var(--studio-accent); background: var(--studio-surface-alt); }
+.finish-choice-card:disabled { opacity: .6; cursor: wait; }
+.finish-choice-icon { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--studio-accent); background: var(--studio-surface-alt); }
+.finish-choice-icon svg { width: 20px; height: 20px; }
+.finish-choice-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.finish-choice-title { color: var(--studio-accent-deep); font-size: 15px; font-weight: 700; }
+.finish-choice-desc { color: var(--studio-ink-muted); font-size: 14px; line-height: 1.5; }
+#open-share-dialog-button { grid-column: 1 / -1; flex-direction: row; align-items: center; padding: 22px 20px; border-color: var(--studio-accent); background: var(--studio-accent); }
+#open-share-dialog-button:hover { border-color: var(--studio-accent-deep); background: var(--studio-accent-deep); }
+#open-share-dialog-button :is(.finish-choice-title, .finish-choice-desc) { color: var(--studio-accent-ink); }
+#open-share-dialog-button .finish-choice-title { font-size: 17px; }
+@media (prefers-reduced-motion: no-preference) {
+  .finish-choice-card { transition: border-color .15s ease, background-color .15s ease; }
 }
-/* One choice per row: the finish column is the same width as the editor column
-   in 02, too narrow to fit three cards side by side without them reading as
-   cramped. */
-body[data-studio-stage="finish"] #save-button,
-body[data-studio-stage="finish"] #open-download-dialog-button,
-body[data-studio-stage="finish"] #open-share-dialog-button {
-  order: 1;
-  flex: 1 1 100%;
-}
-body[data-studio-stage="finish"] #save-status { order: 2; flex: 1 1 100%; margin: 0; }
-body[data-studio-stage="finish"] .finish-persistence-note { order: 3; flex: 1 1 100%; }
-body[data-studio-stage="finish"] .finish-compare { order: 4; flex: 1 1 100%; }
-.finish-persistence-note { margin: 0; padding: 14px 16px; border: 1px solid var(--studio-warn-line); border-radius: 12px; background: var(--studio-warn-bg); color: var(--studio-warn-ink); font-size: 13px; line-height: 1.6; }
-.finish-persistence-note strong { display: block; margin-bottom: 4px; color: var(--studio-warn-ink); }
-.finish-choice-row > [hidden], .finish-actions > [hidden] { display: none; }
-/* Card look is scoped to the finish stage: #save-button reuses this same
-   markup pattern but also renders (as a plain compact secondary-button,
-   its look elsewhere) in the edit-stage bottom action bar, where it must
-   NOT pick up the big card treatment below. */
-body[data-studio-stage="finish"] .finish-choice-card,
-body[data-studio-stage="finish"] #save-button {
-  display: flex; align-items: flex-start; gap: 12px; min-height: 84px; padding: 16px;
-  border: 1px solid var(--studio-line); border-radius: 14px; background: var(--studio-surface); text-align: left;
-  font: inherit; cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 120ms ease;
-}
-body[data-studio-stage="finish"] .finish-choice-card:hover,
-body[data-studio-stage="finish"] #save-button:hover:not(:disabled) { border-color: var(--studio-accent); background: var(--studio-surface-alt); }
-body[data-studio-stage="finish"] .finish-choice-card:active,
-body[data-studio-stage="finish"] #save-button:active:not(:disabled) { transform: scale(.98); }
-body[data-studio-stage="finish"] #save-button:disabled { opacity: .6; cursor: wait; }
-body[data-studio-stage="finish"] .finish-choice-icon { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--studio-surface-sunken); font-size: 18px; }
-body[data-studio-stage="finish"] .finish-choice-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-body[data-studio-stage="finish"] .finish-choice-title { color: var(--studio-accent-deep); font-size: 14px; font-weight: 800; }
-body[data-studio-stage="finish"] .finish-choice-desc { color: var(--studio-ink-soft); font-size: 12px; line-height: 1.5; }
-/* Outside the finish stage #save-button is the compact secondary-button in
-   the editor's action row again; keep the card's icon/description hidden
-   there so only its plain "보관함에 저장" label shows, matching before. */
-body:not([data-studio-stage="finish"]) #save-button .finish-choice-icon,
-body:not([data-studio-stage="finish"]) #save-button .finish-choice-desc { display: none; }
 
 /* Studio dialogs (native <dialog>, no dependency) ------------------------ */
 .studio-dialog { width: min(440px, calc(100vw - 32px)); max-height: min(620px, 86vh); margin: auto; padding: 0; border: 0; border-radius: 20px; box-shadow: var(--studio-shadow); overflow-y: auto; background: var(--studio-surface); color: var(--studio-ink); }
@@ -352,12 +334,23 @@ body:not([data-studio-stage="finish"]) #save-button .finish-choice-desc { displa
 .studio-dialog-close { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--studio-ink-muted); font-size: 16px; line-height: 1; cursor: pointer; }
 .studio-dialog-close:hover { background: var(--studio-surface-alt); color: var(--studio-accent-deep); }
 .studio-dialog-body { display: flex; flex-direction: column; gap: 16px; padding: 16px 22px 24px; }
-.studio-dialog-body p { margin: 0; color: var(--studio-ink-muted); font-size: 13px; line-height: 1.7; }
+.studio-dialog-body p { margin: 0; color: var(--studio-ink-muted); font-size: 14px; line-height: 1.7; }
 .studio-dialog-body p strong { color: var(--studio-accent-deep); }
 /* W2-2. The retention sentence that opens the share dialog, before anything
    has been published. Static markup in studio.html rather than part of the
    panel publishing.js renders, so it is readable the moment the dialog opens. */
 .share-dialog-warning { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--studio-warn-line); border-radius: 8px; background: var(--studio-warn-bg); color: var(--studio-warn-ink); font-size: 14px; font-weight: 600; }
+.share-dialog-more { border-top: 1px solid var(--studio-line); padding-top: 6px; }
+.share-dialog-more > summary, .publishing-list > summary { min-height: 44px; align-content: center; color: var(--studio-ink-muted); font-size: 14px; cursor: pointer; }
+.share-dialog-more > p + p { margin-top: 10px; }
+.studio-dialog-body:has(#publishing-panel[data-published]) > :is(.share-dialog-lasts, .share-dialog-warning) { display: none; }
+.publishing-create { display: grid; gap: 10px; margin-top: 14px; }
+.publishing-again { display: none; }
+[data-published] .publishing-consent { display: none; }
+[data-published] .publishing-create { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--studio-line); }
+[data-published] .publishing-again { display: block; }
+.publishing-panel[data-published] #publish-button { color: var(--studio-accent); border-color: var(--studio-control-line); background: var(--studio-surface); }
+.publishing-list:has(.publication-empty) { display: none; }
 .share-dialog-privacy a { color: var(--studio-accent); font-weight: 650; }
 .studio-dialog-body .publishing-panel { padding: 0; border-top: 0; }
 .studio-dialog-primary { width: 100%; }
@@ -395,15 +388,13 @@ body[data-studio-stage="library"] .studio-footer {
   padding: 20px 0 0;
   border-top: 1px solid var(--studio-line);
   color: var(--studio-ink-soft);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1px;
 }
 .studio-footer-note { letter-spacing: 0; }
 
 #gallery-dock { display: none; }
-.studio-bar a.studio-guide-link { font-size: 12px; color: var(--studio-accent); font-weight: 600; letter-spacing: 0; min-height: 44px; display: inline-flex; align-items: center; }
-.finish-compare { margin: 6px 0 0; font-size: 13px; }
-.finish-compare a { color: var(--studio-accent); font-weight: 600; }
+.studio-bar a.studio-guide-link { font-size: 13px; color: var(--studio-accent); font-weight: 600; letter-spacing: 0; min-height: 44px; display: inline-flex; align-items: center; }
 .studio-footer-links { display: flex; gap: 14px; }
 .studio-footer-links a { color: inherit; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -423,15 +414,13 @@ body[data-studio-stage="library"] .studio-footer {
    sits on the soft ink rather than the accent — which stays reserved for
    things you can press and for the headings that name them. */
 .eyebrow { color: var(--studio-ink-soft); }
-.panel-title .eyebrow,
-.library-panel .eyebrow { color: var(--studio-ink-soft); }
 .panel-title h2,
 .library-panel h2 { color: var(--studio-accent); }
 
 /* Design gallery */
 .template-card { color: var(--studio-ink-soft); }
 .template-card-heading strong { color: var(--studio-accent-deep); }
-.template-chip-status { color: var(--studio-ink-muted); }
+.template-chip-status { color: var(--studio-ink-muted); border-color: var(--studio-line-strong); background: var(--studio-surface-alt); }
 .template-card.is-applied::after { background: var(--studio-accent); }
 .template-chip:focus-visible { outline-color: var(--studio-focus); }
 /* The thumbnail bed is chrome behind every card, so it must not take the
@@ -456,9 +445,11 @@ body[data-studio-stage="library"] .studio-footer {
    (ink). Both used to be the invitation's wine. */
 .range-heading { color: var(--studio-ink); }
 .editor-form .range-heading output { color: var(--studio-ink); }
-.replay-intro-button { color: var(--studio-accent); }
+.replay-intro-button { color: var(--studio-accent); border-color: var(--studio-control-line); background: var(--studio-surface); }
 .replay-intro-button:disabled { color: var(--studio-ink-soft); }
 .map-provider-field legend { color: var(--studio-accent); }
+.editor-form .map-provider-option,
+.checkbox-field { border-color: var(--studio-control-line); background: var(--studio-surface); }
 .editor-form .map-provider-option span { color: var(--studio-ink); }
 .editor-form .map-provider-option:has(input:checked) { border-color: var(--studio-accent); background: var(--studio-accent); }
 .editor-form .map-provider-option:has(input:checked) span { color: var(--studio-accent-ink); }
@@ -482,7 +473,7 @@ body[data-studio-stage="library"] .studio-footer {
    meta, and a red one read as an error state. */
 .content-editor-header > span { color: var(--studio-accent); }
 .add-item-button { color: var(--studio-accent-ink); border-color: var(--studio-accent); background: var(--studio-accent); }
-.content-item-card { border-color: var(--studio-line-strong); }
+.content-item-card { border-color: var(--studio-line-strong); background: var(--studio-surface); }
 .content-item-card.is-open { border-color: var(--studio-accent); }
 .content-item-card.is-open .content-item-header { border-bottom-color: var(--studio-line); background: var(--studio-surface-alt); }
 /* .content-item-position is painted once, in the B-6 item-card block below,
@@ -512,6 +503,8 @@ body[data-studio-stage="library"] .studio-footer {
 .secondary-button:hover,
 .saved-actions button:hover { color: var(--studio-accent-deep); border-color: var(--studio-control-line); background: var(--studio-surface-alt); }
 .save-status { color: var(--studio-ink-muted); }
+/* On a phone this one floats over the form, and style.css draws its box. */
+body[data-mobile-view="editor"] .save-status:not(:empty) { border-color: var(--studio-line); background: var(--studio-surface); }
 button:focus-visible,
 a:focus-visible { outline-color: var(--studio-focus); }
 
@@ -558,7 +551,7 @@ a:focus-visible { outline-color: var(--studio-focus); }
    scrolling chip row with a faded right edge below it. */
 .content-editor-header { display: block; }
 .content-editor-commands { display: grid; gap: 8px; justify-content: stretch; }
-.content-editor-commands .add-item-button { min-width: 0; padding-inline: 6px; color: var(--studio-accent-ink); border-color: var(--studio-accent); background: var(--studio-accent); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.content-editor-commands .add-item-button { min-width: 0; padding-inline: 6px; color: var(--studio-accent-ink); border-color: var(--studio-accent); background: var(--studio-accent); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* `min-content` rather than 0 as the column floor: the editor column is about
    390px wide whatever the viewport is, and five flat 1fr tracks there clip
    "+ Contact" and "+ 연락처·링크" to an ellipsis. This keeps the five even
@@ -589,7 +582,7 @@ a:focus-visible { outline-color: var(--studio-focus); }
    its menu and its delete confirmation open. */
 .content-item-menu-list[hidden], .content-item-confirm[hidden] { display: none; }
 .content-item-menu-list { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); display: grid; min-width: 184px; padding: 6px; border: 1px solid var(--studio-line-strong); border-radius: 12px; background: var(--studio-surface); box-shadow: 0 14px 34px rgba(var(--studio-ink-rgb), .16); }
-.content-item-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 10px; color: var(--studio-ink); border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; text-align: start; white-space: nowrap; cursor: pointer; }
+.content-item-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 10px; color: var(--studio-ink); border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 14px; text-align: start; white-space: nowrap; cursor: pointer; }
 .content-item-menu-item:hover { background: var(--studio-surface-alt); }
 .content-item-menu-icon { width: 16px; color: var(--studio-ink-muted); font-size: 15px; text-align: center; }
 .content-item-menu-item[aria-disabled="true"] { color: var(--studio-ink-soft); opacity: .45; cursor: not-allowed; }
@@ -601,9 +594,9 @@ a:focus-visible { outline-color: var(--studio-focus); }
    thing being decided — which is exactly what confirm() did on a phone. */
 .content-item-confirm { display: grid; gap: 10px; padding: 12px; border-top: 1px solid var(--studio-line); background: var(--studio-warn-bg); }
 .content-item-card.is-confirming { border-color: var(--studio-danger); }
-.content-item-confirm-text { margin: 0; color: var(--studio-warn-ink); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.content-item-confirm-text { margin: 0; color: var(--studio-warn-ink); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .content-item-confirm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.content-item-confirm-actions button { min-height: 44px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.content-item-confirm-actions button { min-height: 44px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .content-item-confirm-cancel { color: var(--studio-accent); border: 1px solid var(--studio-control-line); background: var(--studio-surface); }
 .content-item-confirm-delete { color: var(--studio-accent-ink); border: 1px solid var(--studio-danger); background: var(--studio-danger); }
 
@@ -650,7 +643,7 @@ a:focus-visible { outline-color: var(--studio-focus); }
 .studio-sheet::backdrop { background: var(--studio-scrim); }
 .studio-sheet-header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10px 12px 20px; border-bottom: 1px solid var(--studio-line); background: var(--studio-surface); }
 .studio-sheet-heading { min-width: 0; }
-.studio-sheet-heading .eyebrow { margin: 0 0 2px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+.studio-sheet-heading .eyebrow { margin: 0 0 2px; font-family: inherit; font-size: 12px; letter-spacing: 0; text-transform: none; }
 .studio-sheet-heading h2 { margin: 0; color: var(--studio-accent-deep); font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
 .studio-sheet-close { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--studio-ink-muted); font-size: 16px; line-height: 1; cursor: pointer; }
 .studio-sheet-close:hover { background: var(--studio-surface-alt); color: var(--studio-accent-deep); }
@@ -692,7 +685,7 @@ a:focus-visible { outline-color: var(--studio-focus); }
 .publishing-qr-canvas { width: min(100%, 320px); height: auto; image-rendering: auto; }
 /* Date (W1-3) — the "write it my own way" drawer under the date picker. */
 .date-custom-field { border: 1px solid var(--studio-line); border-radius: 8px; background: var(--studio-surface); }
-.date-custom-field > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; color: var(--studio-accent); font-size: 13px; font-weight: 700; cursor: pointer; }
+.date-custom-field > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; color: var(--studio-accent); font-size: 14px; font-weight: 700; cursor: pointer; }
 .date-custom-field > summary:focus-visible { outline: 2px solid var(--studio-focus); outline-offset: 2px; }
 .date-custom-field > label { padding: 0 14px; }
 .date-custom-field > small { display: block; padding: 6px 14px 14px; color: var(--studio-ink-soft); }
@@ -713,7 +706,7 @@ a:focus-visible { outline-color: var(--studio-focus); }
 }
 .library-empty-icon { width: 128px; height: auto; margin-bottom: 8px; }
 .library-empty-title { color: var(--studio-ink); font-size: 16px; font-weight: 700; }
-.library-empty-body { max-width: 34ch; color: var(--studio-ink-soft); font-size: 13px; line-height: 1.6; }
+.library-empty-body { max-width: 34ch; color: var(--studio-ink-soft); font-size: 14px; line-height: 1.6; }
 .library-empty-start {
   min-height: 44px;
   margin-top: 10px;
@@ -723,7 +716,7 @@ a:focus-visible { outline-color: var(--studio-focus); }
   border-radius: 999px;
   background: var(--studio-accent);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -778,6 +771,14 @@ a:focus-visible { outline-color: var(--studio-focus); }
 .draft-status-icon { display: none; flex: none; color: var(--studio-accent); }
 .draft-status-icon.is-warning { color: var(--studio-danger); }
 .draft-status-short { display: none; }
+/* Between the phone layout and a wide desktop the one-row header has no room
+   for the sentence, so it shows the same icon and short label. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  #draft-status { display: flex; align-items: center; gap: 4px; }
+  .draft-status-icon { display: inline-flex; }
+  .draft-status-short { display: inline; }
+  #draft-status-text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
+}
 
 /* The consent banner (assets/site/consent.js) --------------------------------
    The banner brings its own CSS and fixes itself to the bottom of the viewport
@@ -826,7 +827,6 @@ body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
       invitation's own 430px width (at 480px the guest stylesheet showed its
       page background as two pink bars beside the card), with a device-like
       radius and shadow. */
-.studio-stage-heading { color: var(--studio-ink-muted); font-size: 13px; letter-spacing: 0; text-transform: none; }
 .maker-panel .picker-label,
 .picker-label { margin-bottom: 12px; color: var(--studio-ink); font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -.01em; text-transform: none; }
 .occasion-group-label { letter-spacing: 0; font-size: 12px; font-weight: 700; }
@@ -838,18 +838,6 @@ body { padding-bottom: calc(40px + var(--consent-height, 0px)); }
 .content-editor-commands .add-item-button:hover { color: var(--studio-accent-deep); border-color: var(--studio-accent); border-style: solid; background: var(--studio-surface-alt); }
 
 .preview-frame { width: min(430px, 100%); border-radius: 28px; box-shadow: 0 0 0 1px var(--studio-line), 0 30px 60px -24px rgba(var(--studio-ink-rgb), .35); }
-
-/* Finish choices: line icons in the accent colour instead of three emoji that
-   each rendered in a different platform style, and a chevron that says the
-   whole card is the button. */
-body[data-studio-stage="finish"] .finish-choice-card { position: relative; padding-right: 44px; }
-body[data-studio-stage="finish"] .finish-choice-card::after { position: absolute; top: 50%; right: 18px; width: 8px; height: 8px; border-top: 2px solid var(--studio-ink-soft); border-right: 2px solid var(--studio-ink-soft); transform: translateY(-50%) rotate(45deg); content: ""; }
-body[data-studio-stage="finish"] .finish-choice-card:hover { border-color: var(--studio-accent); box-shadow: 0 10px 24px -14px rgba(var(--studio-accent-deep-rgb), .45); }
-body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px; border-radius: 12px; color: var(--studio-accent); background: var(--studio-surface-alt); box-shadow: inset 0 0 0 1px var(--studio-line); }
-.finish-choice-icon svg { width: 20px; height: 20px; }
-@media (prefers-reduced-motion: no-preference) {
-  body[data-studio-stage="finish"] .finish-choice-card { transition: border-color .15s ease, box-shadow .15s ease; }
-}
 
 /* Phone layout (max-width: 900px) ----------------------------------------
    One block, and the only one. This query used to be opened five separate
@@ -872,20 +860,14 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
    visual change rather than a cleanup. */
 @media (max-width: 900px) {
   /* Top bar. One row on a phone (U4 in the 2026-09-18 service review): the
-     logo on the left, then status, guide and language side by side on the
-     right. The desktop stack — status over guide over language, beside a
-     two-line logo — spent about 165px of a 390px phone before the step bar.
-     The tagline goes at every stage here, not just in 편집, because it was
-     the second line that set the row's height. `flex-wrap` is the 320px
-     fallback: the meta group drops under the logo instead of overflowing. */
-  .studio-bar { padding: 4px 12px; gap: 4px 8px; flex-wrap: wrap; }
-  .studio-bar a { font-size: 16px; letter-spacing: -.5px; white-space: nowrap; }
-  .studio-bar a span { display: none; }
-  .studio-bar a.studio-guide-link { font-size: 12px; }
+     logo on the left, then status, guide and language on the right, with the
+     steps in a sticky row of their own. `flex-wrap` is the 320px fallback: the
+     meta group drops under the logo instead of overflowing. */
+  .studio-top { display: contents; }
+  .studio-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; gap: 4px 8px; flex-wrap: wrap; }
+  .studio-bar a { font-size: 16px; letter-spacing: -.5px; }
   .studio-bar-meta { flex-direction: row; align-items: center; gap: 4px 6px; margin-left: auto; }
   .studio-language { gap: 2px; }
-  .maker-header .eyebrow,
-  .maker-header > p:last-child { display: none; }
   .studio-language::before { font-size: 12px; }
   /* Touch target stays at the 44px guideline on phones even though the control
      itself reads small; padding carries the height, not the font size. 12px is
@@ -921,13 +903,12 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
   .draft-status-short { display: inline; }
 
   /* Stage switcher and shell */
-  .studio-steps { gap: 2px; padding: 8px; position: sticky; top: 0; z-index: 30; }
-  .studio-steps button { padding: 10px 12px; font-size: 12px; }
+  .studio-steps { gap: 2px; padding: 8px; position: sticky; top: 0; z-index: 30; border-block: 1px solid var(--studio-line); background: var(--studio-surface); }
+  .studio-steps button { padding: 10px 11px; font-size: 13px; }
   .app-shell { width: calc(100% - 32px); margin: 24px auto; display: block; }
   .studio-stage-banner { width: calc(100% - 32px); margin-top: 20px; }
   .studio-stage-banner + .app-shell { margin-top: 10px; }
   body[data-studio-stage="edit"] .app-shell { margin-block: 12px; }
-  .maker-header { padding: 24px; }
   body[data-studio-stage="edit"] .maker-header { padding: 16px 20px; }
   body[data-studio-stage="edit"] .maker-header h2 { font-size: 21px; margin: 0; }
   /* 12px 16px then a later `margin-block: 8px`: one margin, stated once. */
@@ -937,9 +918,9 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
   .mobile-view-tabs button[data-mobile-view="library"] { display: none; }
 
   /* Gallery: two-up cards, and one dock pinned to the floor */
-  body[data-studio-stage="gallery"] .template-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; gap: 14px; }
+  body[data-studio-stage="gallery"] .occasion-list { flex-wrap: nowrap; }
+  body[data-studio-stage="gallery"] .template-list, body[data-studio-stage="gallery"] .template-list:has(.template-card:nth-child(3)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; gap: 14px; }
   .template-thumbnail-viewport { height: 240px; }
-  .template-apply-row { margin-block: 20px; }
   body[data-studio-stage="gallery"] .template-apply-row { display: none; }
   /* `top: auto; inset-inline: 0` rather than an `inset: auto 0 0` shorthand.
      The dock's floor is the consent banner's business, set once above as
@@ -949,10 +930,10 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
      That is the accident this consolidation exists to remove, and moving the
      block reversed it: the dock sat under the banner instead of above it. */
   body[data-studio-stage="gallery"] #gallery-dock { display: grid; gap: 8px; position: fixed; top: auto; inset-inline: 0; z-index: 40; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--studio-surface); border-top: 1px solid var(--studio-line-strong); box-shadow: 0 -4px 20px rgba(var(--studio-accent-deep-rgb), .06); }
-  #gallery-selection { color: var(--studio-ink-muted); font-size: 12px; overflow-wrap: anywhere; }
+  #gallery-selection { color: var(--studio-ink-muted); font-size: 13px; overflow-wrap: anywhere; }
   #gallery-dock > div { display: flex; gap: 8px; }
-  #gallery-dock button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--studio-control-line); border-radius: 10px; background: var(--studio-surface); color: var(--studio-accent); font: inherit; font-size: 13px; cursor: pointer; }
-  #gallery-dock #gallery-create { flex: 1; background: var(--studio-accent); color: var(--studio-surface); }
+  #gallery-dock button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--studio-control-line); border-radius: 10px; background: var(--studio-surface); color: var(--studio-accent); font: inherit; font-size: 14px; cursor: pointer; }
+  #gallery-dock #gallery-create { flex: 1; background: var(--studio-accent); color: var(--studio-accent-ink); }
   #gallery-dock button:disabled { opacity: .5; cursor: wait; }
   body[data-mobile-view="editor"] #gallery-back { display: none; }
 
@@ -973,7 +954,7 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
     background: linear-gradient(to right, transparent, var(--studio-paper));
   }
   body[data-studio-stage="edit"] .action-row { display: flex; flex-direction: row; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); gap: 8px; }
-  .action-row button { min-width: 0; flex: 1; font-size: 13px; }
+  .action-row button { min-width: 0; flex: 1; font-size: 14px; }
   .publishing-actions > * { flex: 1 1 160px; }
 
   /* Honest preview width (B-4) -------------------------------------------
@@ -1007,16 +988,16 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
      each stacked full-width rather than squeezed into a 3-up row. */
   body[data-studio-stage="finish"] .app-shell { display: flex; flex-direction: column; gap: 16px; }
   body[data-studio-stage="finish"] .preview-panel { display: block; order: -1; }
-  body[data-studio-stage="finish"] #save-button,
-  body[data-studio-stage="finish"] #open-download-dialog-button,
-  body[data-studio-stage="finish"] #open-share-dialog-button { flex-basis: 100%; }
-  .finish-choice-row { grid-template-columns: 1fr; }
   body[data-studio-stage="finish"] .studio-footer,
   body[data-studio-stage="library"] .studio-footer {
     width: calc(100% - 32px);
     margin: 4px auto calc(24px + env(safe-area-inset-bottom));
     padding-top: 16px;
+    flex-wrap: wrap;
+    gap: 0 16px;
   }
+  .studio-footer-links { order: 1; flex: 1 1 100%; flex-wrap: wrap; gap: 0 18px; }
+  .studio-footer-links a { white-space: nowrap; }
 
   /* Stage floor: room for the stage's own fixed furniture, the home
      indicator, and whatever the consent banner is currently occupying. */
@@ -1054,14 +1035,16 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
 
 /* The share panel: one full-width primary, then a grid of tinted tiles. */
 .studio-dialog .publishing-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.studio-dialog .publishing-actions > #publish-button { grid-column: 1 / -1; min-height: 54px; border-radius: 999px; font-size: 15px; }
-.studio-dialog .publishing-actions > :is(.publication-link, .secondary-button) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 16px; font-size: 13px; font-weight: 700; text-align: left; text-decoration: none; line-height: 1.3; }
+.studio-dialog :is(#publish-button, .publishing-actions > .primary-button) { grid-column: 1 / -1; min-height: 54px; border-radius: 999px; font-size: 15px; }
+.studio-dialog .publishing-panel:not([data-published]) .publishing-actions { display: none; }
+.studio-dialog .publishing-actions > :is(.publication-link, .secondary-button) { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 16px; font-size: 14px; font-weight: 700; text-align: left; text-decoration: none; line-height: 1.3; }
 .studio-dialog .publishing-actions > [hidden] { display: none; }
 .studio-dialog .publishing-actions > :is(.publication-link, .secondary-button)::before { content: ""; flex: 0 0 auto; width: 20px; height: 20px; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
 .studio-dialog #publish-result-link { background: var(--studio-tint-sky); color: var(--studio-tint-sky-ink); }
 .studio-dialog #publish-result-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 11 13'/%3E%3Cpath d='M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); }
-.studio-dialog #copy-publication-link { background: var(--studio-tint-rose); color: var(--studio-tint-rose-ink); }
-.studio-dialog #copy-publication-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E"); }
+.studio-dialog #copy-publication-link.primary-button ~ #revoke-publication-link { grid-column: 1 / -1; }
+.studio-dialog #copy-publication-link:not(.primary-button) { background: var(--studio-tint-rose); color: var(--studio-tint-rose-ink); }
+.studio-dialog #copy-publication-link:not(.primary-button)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E"); }
 .studio-dialog #share-publication-link { background: var(--studio-tint-sage); color: var(--studio-tint-sage-ink); }
 .studio-dialog #share-publication-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='m8 7 4-4 4 4'/%3E%3Cpath d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='m8 7 4-4 4 4'/%3E%3Cpath d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7'/%3E%3C/svg%3E"); }
 .studio-dialog #copy-publication-message { background: var(--studio-tint-sand); color: var(--studio-tint-sand-ink); }
@@ -1071,6 +1054,6 @@ body[data-studio-stage="finish"] .finish-choice-icon { width: 40px; height: 40px
 .studio-dialog .publishing-actions > :is(.publication-link, .secondary-button):hover { filter: brightness(.97); }
 .studio-dialog .publishing-status:not(:empty) { padding: 10px 14px; border-radius: 12px; background: var(--studio-surface-alt); color: var(--studio-ink); font-weight: 600; }
 .studio-dialog .publishing-qr { width: fit-content; margin: 16px auto 4px; padding: 16px; border: 0; border-radius: 22px; background: var(--studio-tint-rose); }
-.studio-dialog .publishing-qr-canvas { width: min(100%, 208px); border-radius: 10px; border: 8px solid var(--studio-surface); background: var(--studio-surface); }
+.studio-dialog .publishing-qr-canvas { width: min(100%, 208px); border-radius: 10px; border: 8px solid var(--studio-qr-ground); background: var(--studio-qr-ground); }
 .studio-dialog .publication-card { border-radius: 16px; }
 .studio-dialog .publication-card-actions :is(a, button) { border-radius: 999px; }

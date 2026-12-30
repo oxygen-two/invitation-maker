@@ -783,14 +783,18 @@ test("the share dialog states the retention rule in its own static markup", () =
   const dialog = studio.match(/<dialog id="share-dialog"[\s\S]*?<\/dialog>/)[0];
   assert.match(dialog, /data-i18n="finish\.shareDialogPrivacy"/);
   assert.match(dialog, /<a href="\/privacy" data-i18n="finish\.privacyLink">/);
-  // It has to be readable before anything is published, so it lives in the
-  // dialog itself rather than in the panel publishing.js renders.
-  assert.ok(dialog.indexOf("finish.shareDialogPrivacy") < dialog.indexOf('id="publishing-panel"'));
+  // How long the link lasts has to be readable before anything is published, so
+  // the sentence sits above the panel publishing.js renders; the full rule is
+  // one tap away below it.
+  const lasts = dialog.indexOf('id="share-dialog-lasts"');
+  assert.ok(lasts > 0 && lasts < dialog.indexOf('id="publishing-panel"'));
   assert.doesNotMatch(read("assets/publishing/publishing.js"), /shareDialogPrivacy/);
 
   const ko = require("../assets/i18n/dictionary-ko.js");
   assert.match(ko.finish.shareDialogPrivacy, /7일/);
   assert.match(ko.finish.shareDialogPrivacy, /30일/);
+  assert.match(ko.finish.shareLastsDated, /일주일/);
+  assert.match(ko.finish.shareLastsUndated, /7일.*30일/);
 });
 
 test("the sitemap lists the two legal pages", () => {
